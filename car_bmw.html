@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car Access & BCM UART Visualizer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js & GLTFLoader -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <!-- Pre-rigged 2019 BMW X5 xDrive30d GLB payload (enables zero-CORS file:// & HTTP loading) -->
+  <script src="./bmw_x5_model.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f3f4f6;
+      overflow-x: hidden;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      70% { transform: scale(1.28); opacity: 0; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+    .hotspot-ring {
+      animation: pulse-ring 2.2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+    }
+    .keyfob-btn {
+      transition: transform 0.1s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .keyfob-btn:active, .keyfob-btn.is-pressed {
+      transform: scale(0.94);
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col bg-slate-100 text-slate-800 select-none overflow-hidden">
+
+  <!-- TOP HEADER BAR (TI BLE Toolbox - Car Access Style) -->
+  <header class="bg-[#cc0000] text-white shadow-md z-30 flex-shrink-0">
+    <div class="max-w-full mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Left Title & Brand -->
+      <div class="flex items-center space-x-2.5">
+        <div class="bg-white/15 p-2 rounded-lg backdrop-blur-sm">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight">BCM Toolbox - Car Access 3D</h1>
+            <span class="hidden md:inline-block text-[10px] font-mono-code font-semibold uppercase tracking-wider bg-black/25 px-2 py-0.5 rounded-full">Fob_CmdReqType UART</span>
+          </div>
+          <p class="text-[11px] text-red-100 hidden lg:block">Mô phỏng Body Control Module: Khóa cửa • Gập gương • Cốp sau • Đề nổ • Kính nhấn giữ</p>
+        </div>
+      </div>
+
+      <!-- Right Hardware UART Connection Controls -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- Turn Signal Live Indicator Pill -->
+        <div id="hud-blinker-pill" class="flex items-center gap-1.5 bg-black/25 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-white/15 transition-colors">
+          <span id="hud-blinker-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400 transition-all"></span>
+          <span class="hidden sm:inline">Xi nhan</span>
+        </div>
+
+        <!-- Connection Status Badge -->
+        <div id="uart-status-badge" class="flex items-center gap-1.5 bg-black/25 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-white/15">
+          <span id="uart-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <span id="uart-status-text" class="text-[11px] sm:text-xs">Chưa kết nối</span>
+        </div>
+
+        <!-- RX Mode Selector (ASCII vs Raw Byte) -->
+        <select id="uart-rx-mode" title="Chế độ đọc dữ liệu UART từ MCU" class="bg-white/15 hover:bg-white/25 text-white text-[11px] font-mono-code font-semibold px-2 py-1.5 rounded-lg border border-white/20 focus:outline-none cursor-pointer">
+          <option value="ascii" selected class="text-slate-900">RX: ASCII (\n)</option>
+          <option value="auto" class="text-slate-900">RX: Auto (ASCII/Byte)</option>
+          <option value="raw" class="text-slate-900">RX: Raw Enum Byte</option>
+        </select>
+
+        <!-- Baud Rate Selector -->
+        <select id="baud-rate" title="Tốc độ Baud" class="bg-white/15 hover:bg-white/25 text-white text-[11px] font-mono-code font-semibold px-2 py-1.5 rounded-lg border border-white/20 focus:outline-none cursor-pointer">
+          <option value="9600" class="text-slate-900">9600</option>
+          <option value="38400" class="text-slate-900">38400</option>
+          <option value="57600" class="text-slate-900">57600</option>
+          <option value="115200" selected class="text-slate-900">115200</option>
+          <option value="921600" class="text-slate-900">921600</option>
+        </select>
+
+        <!-- Connect / Disconnect Button -->
+        <button id="btn-uart-connect" class="flex items-center gap-1.5 bg-white text-[#cc0000] hover:bg-red-50 active:scale-95 transition font-bold text-xs px-3 py-1.5 rounded-lg shadow-sm cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span id="btn-uart-text">Kết nối UART</span>
+        </button>
+
+        <!-- Toggle Sidebar Drawer -->
+        <button id="btn-toggle-panel" class="bg-black/25 hover:bg-black/40 text-white p-1.5 rounded-lg border border-white/15 transition cursor-pointer" title="Ẩn/Hiện bảng điều khiển UART">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+    <!-- LEFT / CENTER: 3D CAR VIEWPORT -->
+    <div id="viewport-container" class="relative flex-1 bg-gradient-to-b from-[#f4f5f7] via-[#eaedf1] to-[#dfe3e8] overflow-hidden">
+      <!-- Three.js Canvas Mount -->
+      <div id="three-canvas-wrapper" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+      <!-- 3D Projected Floating Circular '+' Hotspots -->
+      <div id="hotspots-layer" class="pointer-events-none absolute inset-0 overflow-hidden z-10"></div>
+
+      <!-- Top-Left Camera Angle Preset Toolbar -->
+      <div class="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-1 bg-white/90 backdrop-blur-md p-1.5 rounded-xl shadow-sm border border-slate-200/80">
+        <span class="text-[11px] font-semibold text-slate-500 px-1.5 hidden sm:inline">Góc nhìn:</span>
+        <button data-cam="default" class="cam-btn active bg-[#cc0000] text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg shadow-xs transition cursor-pointer">
+          3/4 Mũi Tên Xanh
+        </button>
+        <button data-cam="side" class="cam-btn text-slate-700 hover:bg-slate-100 text-[11px] font-medium px-2 py-1 rounded-lg transition cursor-pointer">
+          Ngang Xe
+        </button>
+        <button data-cam="rear34" class="cam-btn text-slate-700 hover:bg-slate-100 text-[11px] font-medium px-2 py-1 rounded-lg transition cursor-pointer">
+          Cốp Sau 3/4
+        </button>
+        <button data-cam="top" class="cam-btn text-slate-700 hover:bg-slate-100 text-[11px] font-medium px-2 py-1 rounded-lg transition cursor-pointer">
+          Từ Trên
+        </button>
+      </div>
+
+      <!-- Top-Right Live BCM Telemetry HUD -->
+      <div class="absolute top-3 right-3 z-20 bg-white/92 backdrop-blur-md p-2.5 rounded-2xl shadow-md border border-slate-200/90 text-[11px] space-y-1.5 min-w-[195px] sm:min-w-[225px]">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+          <span class="font-bold text-slate-800 uppercase tracking-wider text-[10px]">Trạng Thái BCM Live</span>
+          <span id="hud-last-cmd" class="font-mono-code text-[10px] font-bold text-[#cc0000] bg-red-50 px-1.5 py-0.5 rounded">FOB_NO_REQ_CMD</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <!-- Engine Status -->
+          <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70">
+            <div class="text-[9px] text-slate-400 uppercase font-semibold">Động cơ (IGN)</div>
+            <div id="hud-engine" class="font-bold text-slate-600 flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-slate-400"></span> OFF (Tắt)
+            </div>
+          </div>
+          <!-- Door Lock Status -->
+          <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70">
+            <div class="text-[9px] text-slate-400 uppercase font-semibold">Khóa Cửa</div>
+            <div id="hud-lock" class="font-bold text-emerald-700">UNLOCKED</div>
+          </div>
+          <!-- Side Mirrors Status -->
+          <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70">
+            <div class="text-[9px] text-slate-400 uppercase font-semibold">Gương Chiếu Hậu</div>
+            <div id="hud-mirror" class="font-bold text-slate-700">MỞ (Unfolded)</div>
+          </div>
+          <!-- Trunk Status -->
+          <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70">
+            <div class="text-[9px] text-slate-400 uppercase font-semibold">Cốp Xe (Trunk)</div>
+            <div id="hud-trunk" class="font-bold text-slate-700">ĐÓNG (Closed)</div>
+          </div>
+        </div>
+        <!-- Windows Linear Position Bar -->
+        <div class="bg-slate-50 px-2 py-1.5 rounded-lg border border-slate-200/70">
+          <div class="flex justify-between items-center mb-1">
+            <span class="text-[10px] font-semibold text-slate-600">Kính xe (100% Đóng kín):</span>
+            <span id="hud-win-text" class="font-mono-code font-bold text-sky-700">100% (Dừng)</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="hud-win-bar" class="h-full bg-sky-600 transition-all duration-75" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Floating Interactive Smart Keyfob Bar -->
+      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 bg-slate-900/95 text-white backdrop-blur-md px-3 py-2.5 rounded-2xl shadow-2xl border border-slate-700/90 max-w-[96%]">
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <!-- 1. Lock 1x -->
+          <button onclick="dispatchFobCommand('FOB_DOOR_LOCK_CMD', 'KEYFOB')" 
+            class="keyfob-btn flex flex-col items-center justify-center bg-slate-800 hover:bg-rose-600 border border-slate-700 hover:border-rose-400 px-3 py-1.5 rounded-xl min-w-[78px] cursor-pointer">
+            <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span class="text-[11px] font-bold">Khóa (1x)</span>
+            <span class="text-[9px] font-mono-code text-slate-400">LOCK_CMD</span>
+          </button>
+
+          <!-- 2. Unlock 1x -->
+          <button onclick="dispatchFobCommand('FOB_DOOR_UNLOCK_CMD', 'KEYFOB')" 
+            class="keyfob-btn flex flex-col items-center justify-center bg-slate-800 hover:bg-emerald-600 border border-slate-700 hover:border-emerald-400 px-3 py-1.5 rounded-xl min-w-[78px] cursor-pointer">
+            <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+            </svg>
+            <span class="text-[11px] font-bold">Mở Khóa (1x)</span>
+            <span class="text-[9px] font-mono-code text-slate-400">UNLOCK_CMD</span>
+          </button>
+
+          <!-- 3. Trunk 2x -->
+          <button onclick="dispatchFobCommand('FOB_TRUNK_LOCK_CMD', 'KEYFOB')" 
+            class="keyfob-btn flex flex-col items-center justify-center bg-slate-800 hover:bg-amber-600 border border-slate-700 hover:border-amber-400 px-3 py-1.5 rounded-xl min-w-[78px] cursor-pointer">
+            <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span class="text-[11px] font-bold">Cốp Xe (2x)</span>
+            <span class="text-[9px] font-mono-code text-slate-400">TRUNK_CMD</span>
+          </button>
+
+          <!-- 4. Remote Start -->
+          <button onclick="dispatchFobCommand('FOB_START_CMD', 'KEYFOB')" 
+            class="keyfob-btn flex flex-col items-center justify-center bg-slate-800 hover:bg-indigo-600 border border-slate-700 hover:border-indigo-400 px-3 py-1.5 rounded-xl min-w-[78px] cursor-pointer">
+            <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span class="text-[11px] font-bold">Đề Nổ (Giữ)</span>
+            <span class="text-[9px] font-mono-code text-slate-400">START_CMD</span>
+          </button>
+
+          <div class="h-8 w-[1px] bg-slate-700 hidden sm:block"></div>
+
+          <!-- 5. Hold Window Down (Press & Hold -> sends FOB_NO_REQ_CMD on release) -->
+          <button id="btn-hold-win-down"
+            class="keyfob-btn flex flex-col items-center justify-center bg-sky-900/80 hover:bg-sky-600 border border-sky-600/70 px-3 py-1.5 rounded-xl min-w-[88px] cursor-pointer">
+            <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+            <span class="text-[11px] font-bold">Giữ Hạ Kính</span>
+            <span class="text-[9px] font-mono-code text-sky-300">WIN_DOWN</span>
+          </button>
+
+          <!-- 6. Hold Window Up (Press & Hold -> sends FOB_NO_REQ_CMD on release) -->
+          <button id="btn-hold-win-up"
+            class="keyfob-btn flex flex-col items-center justify-center bg-teal-900/80 hover:bg-teal-600 border border-teal-600/70 px-3 py-1.5 rounded-xl min-w-[88px] cursor-pointer">
+            <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+            </svg>
+            <span class="text-[11px] font-bold">Giữ Nâng Kính</span>
+            <span class="text-[9px] font-mono-code text-teal-300">WIN_UP</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Toast Notification Banner -->
+      <div id="toast-container" class="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1.5 w-[90%] max-w-md"></div>
+
+      <!-- Model Attribution Badge (CC BY-NC-SA 4.0) -->
+      <div class="pointer-events-auto absolute top-[54px] left-3 z-10 text-[9px] text-slate-500/85 bg-white/75 backdrop-blur-xs px-2 py-0.5 rounded-full border border-slate-200/60">
+        3D Model: <a href="https://sketchfab.com/3d-models/2019-bmw-x5-xdrive30d-850fb32f984c4630969840fc61f44902" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-800">2019 BMW X5 xDrive30d</a> by Ddiaz Design (CC BY-NC-SA 4.0)
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR: KEYFOB LOGIC SIMULATOR, UART TERMINAL & ENUM DOCS -->
+    <aside id="control-sidebar" class="w-full lg:w-[430px] xl:w-[460px] bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col h-[48vh] lg:h-full z-20 shadow-xl transition-all duration-200">
+      
+      <!-- Sidebar Tabs -->
+      <div class="flex border-b border-slate-200 bg-slate-50 px-2 pt-2 gap-1 flex-shrink-0">
+        <button data-tab="controls" class="sidebar-tab active flex-1 py-2 px-2.5 text-xs font-semibold rounded-t-lg border-t border-x border-slate-200 bg-white text-[#cc0000] cursor-pointer">
+          Giả Lập Keyfob & BCM
+        </button>
+        <button data-tab="monitor" class="sidebar-tab flex-1 py-2 px-2.5 text-xs font-semibold rounded-t-lg text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-center gap-1.5">
+          <span>UART Monitor</span>
+          <span id="rx-counter-badge" class="bg-slate-200 text-slate-700 text-[10px] px-1.5 py-0.2 rounded-full font-mono-code">0</span>
+        </button>
+        <button data-tab="protocol" class="sidebar-tab flex-1 py-2 px-2.5 text-xs font-semibold rounded-t-lg text-slate-600 hover:text-slate-900 cursor-pointer">
+          Enum & Code C
+        </button>
+      </div>
+
+      <!-- TAB 1: KEYFOB SCENARIOS & BCM STATE -->
+      <div id="tab-controls" class="tab-content flex-1 overflow-y-auto p-3.5 space-y-3">
+        
+        <!-- TX Echo Setting -->
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+          <div>
+            <div class="text-xs font-semibold text-slate-800">Gửi phản hồi lệnh xuống UART TX</div>
+            <div class="text-[11px] text-slate-500">Đồng bộ khi thao tác nút giả lập trên Web</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="chk-tx-echo" checked class="sr-only peer">
+            <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#cc0000]"></div>
+          </label>
+        </div>
+
+        <!-- Scenario 1: Lock & Unlock -->
+        <div class="border border-slate-200 rounded-xl p-3 space-y-2 bg-white shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800">1. Khóa & Mở Khóa Cửa Xe</span>
+            <span class="text-[10px] font-mono-code bg-slate-100 text-slate-600 px-2 py-0.5 rounded">Nháy xi nhan 1x</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            • <strong>Khóa (1x):</strong> Khóa cửa, gập gương, tự nâng hết kính lên, tắt máy.<br>
+            • <strong>Mở khóa (1x):</strong> Mở khóa cửa, mở gương chiếu hậu (không nổ máy).
+          </p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="dispatchFobCommand('FOB_DOOR_LOCK_CMD', 'KEYFOB')" class="py-2 px-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-semibold text-xs transition cursor-pointer">
+              FOB_DOOR_LOCK_CMD (0)
+            </button>
+            <button onclick="dispatchFobCommand('FOB_DOOR_UNLOCK_CMD', 'KEYFOB')" class="py-2 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-semibold text-xs transition cursor-pointer">
+              FOB_DOOR_UNLOCK_CMD (1)
+            </button>
+          </div>
+        </div>
+
+        <!-- Scenario 2 & 3: Trunk & Remote Start -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+          <!-- Trunk -->
+          <div class="border border-slate-200 rounded-xl p-3 space-y-2 bg-white shadow-2xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800">2. Đóng / Mở Cốp Xe (Nhấn 2 lần)</span>
+              <span class="text-[10px] font-mono-code bg-amber-50 text-amber-700 px-2 py-0.5 rounded">Toggle</span>
+            </div>
+            <p class="text-[11px] text-slate-500">Đang đóng → Mở cốp; Đang mở → Đóng cốp + nháy xi nhan 1x.</p>
+            <button onclick="dispatchFobCommand('FOB_TRUNK_LOCK_CMD', 'KEYFOB')" class="w-full py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-semibold text-xs transition cursor-pointer">
+              FOB_TRUNK_LOCK_CMD / FOB_TRUNK_CMD (4)
+            </button>
+          </div>
+
+          <!-- Remote Start -->
+          <div class="border border-slate-200 rounded-xl p-3 space-y-2 bg-white shadow-2xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800">3. Đề Nổ Từ Xa (Nhấn giữ)</span>
+              <span class="text-[10px] font-mono-code bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded">Remote Start</span>
+            </div>
+            <p class="text-[11px] text-slate-500">Khởi động động cơ (IGN ON), mở gương chiếu hậu, nháy xi nhan 1x.</p>
+            <button onclick="dispatchFobCommand('FOB_START_CMD', 'KEYFOB')" class="w-full py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold text-xs transition cursor-pointer">
+              FOB_START_CMD (6)
+            </button>
+          </div>
+        </div>
+
+        <!-- Scenario 4: Remote Window Hold -->
+        <div class="border border-sky-200 rounded-xl p-3 space-y-2 bg-sky-50/50 shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-950">4. Lên / Xuống Kính Từ Xa (Nhấn Giữ)</span>
+            <span class="text-[10px] font-mono-code bg-sky-100 text-sky-800 px-2 py-0.5 rounded font-bold">Yêu cầu: Tắt máy</span>
+          </div>
+          <p class="text-[11px] text-slate-600 leading-relaxed">
+            • <strong>Nhấn giữ Hạ kính:</strong> Mở gương + hạ kính từ từ (<code class="font-mono-code text-[10px]">FOB_WINDOW_DOWN_CMD</code>).<br>
+            • <strong>Nhấn giữ Nâng kính:</strong> Gập gương + nâng kính từ từ (<code class="font-mono-code text-[10px]">FOB_WINDOW_UP_CMD</code>).<br>
+            • <strong>Nhả nút:</strong> Gửi <code class="font-mono-code text-[10px]">FOB_NO_REQ_CMD</code> để dừng kính ngay lập tức.
+          </p>
+          <div class="grid grid-cols-3 gap-1.5 pt-1">
+            <button id="side-btn-win-down" class="keyfob-btn py-2 px-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold text-[11px] transition cursor-pointer">
+              Giữ Hạ (2)
+            </button>
+            <button id="side-btn-win-up" class="keyfob-btn py-2 px-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-[11px] transition cursor-pointer">
+              Giữ Nâng (3)
+            </button>
+            <button onclick="dispatchFobCommand('FOB_NO_REQ_CMD', 'KEYFOB')" class="py-2 px-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white font-semibold text-[11px] transition cursor-pointer">
+              Dừng (5)
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB 2: LIVE UART SERIAL MONITOR -->
+      <div id="tab-monitor" class="tab-content hidden flex-1 flex flex-col overflow-hidden bg-slate-900 text-slate-100">
+        <!-- Terminal Toolbar -->
+        <div class="flex items-center justify-between px-3 py-2 bg-slate-800 border-b border-slate-700 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="font-mono-code text-emerald-400 font-semibold">UART RX/TX LOG</span>
+            <label class="flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer">
+              <input type="checkbox" id="chk-autoscroll" checked class="rounded accent-rose-600">
+              <span>Cuộn tự động</span>
+            </label>
+          </div>
+          <button id="btn-clear-log" class="text-[11px] bg-slate-700 hover:bg-slate-600 text-slate-200 px-2.5 py-1 rounded transition cursor-pointer">
+            Xóa Log
+          </button>
+        </div>
+
+        <!-- Log Output Stream -->
+        <div id="serial-log-output" class="flex-1 overflow-y-auto p-3 font-mono-code text-[11px] leading-relaxed space-y-1">
+          <div class="text-slate-400">[SYSTEM] Hỗ trợ nhận Enum String (VD: FOB_DOOR_LOCK_CMD\n) hoặc giá trị số (0..6 / byte 0x00..0x06).</div>
+          <div class="text-slate-400">[SYSTEM] Nhấn "Kết nối UART" trên thanh đỏ để kết nối vi điều khiển.</div>
+        </div>
+
+        <!-- Manual Command Input -->
+        <form id="manual-cmd-form" class="p-2.5 bg-slate-800 border-t border-slate-700 flex gap-2">
+          <input type="text" id="manual-cmd-input" placeholder="Nhập tên enum hoặc số 0..6 (VD: FOB_TRUNK_LOCK_CMD)" 
+            class="flex-1 bg-slate-950 text-emerald-300 placeholder-slate-500 font-mono-code text-xs px-3 py-2 rounded-lg border border-slate-700 focus:outline-none focus:border-rose-500" />
+          <button type="submit" class="bg-[#cc0000] hover:bg-red-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition cursor-pointer">
+            Gửi
+          </button>
+        </form>
+      </div>
+
+      <!-- TAB 3: MCU C ENUM PROTOCOL GUIDE -->
+      <div id="tab-protocol" class="tab-content hidden flex-1 overflow-y-auto p-3.5 space-y-3 text-xs">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-900">
+          <p class="font-semibold mb-1">💡 Hỗ trợ cả 2 kiểu truyền UART từ Vi điều khiển:</p>
+          <p class="text-[11px] leading-relaxed">
+            1. <strong>Chuỗi ASCII kết thúc bằng <code>\n</code></strong>: Gửi tên enum (ví dụ <code>FOB_DOOR_LOCK_CMD\n</code>) hoặc ký tự số (<code>0\n</code> .. <code>6\n</code>).<br>
+            2. <strong>Byte nhị phân thô (1 byte)</strong>: Gửi trực tiếp giá trị <code>uint8_t</code> của <code>Fob_CmdReqType</code> qua <code>HAL_UART_Transmit</code>.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-slate-800 mb-1.5">Bảng ánh xạ Fob_CmdReqType</h3>
+          <div class="bg-slate-900 text-slate-200 p-2.5 rounded-xl font-mono-code text-[11px] space-y-1 overflow-x-auto">
+            <div><span class="text-emerald-400">0</span> | <span class="text-rose-400">FOB_DOOR_LOCK_CMD</span>   <span class="text-slate-400">// Khóa, gập gương, nâng kính, tắt máy</span></div>
+            <div><span class="text-emerald-400">1</span> | <span class="text-rose-400">FOB_DOOR_UNLOCK_CMD</span> <span class="text-slate-400">// Mở khóa cửa, mở gương (không nổ máy)</span></div>
+            <div><span class="text-emerald-400">2</span> | <span class="text-sky-400">FOB_WINDOW_DOWN_CMD</span> <span class="text-slate-400">// Giữ hạ kính + mở gương (khi tắt máy)</span></div>
+            <div><span class="text-emerald-400">3</span> | <span class="text-sky-400">FOB_WINDOW_UP_CMD</span>   <span class="text-slate-400">// Giữ nâng kính + gập gương (khi tắt máy)</span></div>
+            <div><span class="text-emerald-400">4</span> | <span class="text-amber-400">FOB_TRUNK_LOCK_CMD</span>  <span class="text-slate-400">// Toggle Đóng / Mở cốp sau (FOB_TRUNK_CMD)</span></div>
+            <div><span class="text-emerald-400">5</span> | <span class="text-slate-300">FOB_NO_REQ_CMD</span>      <span class="text-slate-400">// Nhả nút -> Dừng nâng/hạ kính ngay</span></div>
+            <div><span class="text-emerald-400">6</span> | <span class="text-indigo-400">FOB_START_CMD</span>       <span class="text-slate-400">// Đề nổ từ xa + mở gương chiếu hậu</span></div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-slate-800 mb-1.5">Code C mẫu trên MCU (STM32 / TI / ESP32)</h3>
+          <pre class="bg-slate-900 text-slate-200 p-2.5 rounded-xl font-mono-code text-[11px] overflow-x-auto leading-relaxed"><code>typedef enum 
+{
+    FOB_DOOR_LOCK_CMD = 0,
+    FOB_DOOR_UNLOCK_CMD,
+    FOB_WINDOW_DOWN_CMD,
+    FOB_WINDOW_UP_CMD,
+    FOB_TRUNK_LOCK_CMD,
+    FOB_NO_REQ_CMD,
+    FOB_START_CMD
+} Fob_CmdReqType;
+
+// Cách 1: Gửi trực tiếp 1 byte enum qua UART
+void Send_FobCmd_Byte(Fob_CmdReqType cmd) {
+    uint8_t data = (uint8_t)cmd;
+    HAL_UART_Transmit(&huart1, &data, 1, 100);
+}
+
+// Cách 2: Gửi chuỗi ASCII kèm '\n'
+void Send_FobCmd_String(Fob_CmdReqType cmd) {
+    printf("%d\r\n", (int)cmd);
+}</code></pre>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    // =========================================================================
+    // 1. BCM VEHICLE STATE MACHINE & ENUM DEFINITIONS
+    // =========================================================================
+    const ENUM_BY_INDEX = {
+      0: 'FOB_DOOR_LOCK_CMD',
+      1: 'FOB_DOOR_UNLOCK_CMD',
+      2: 'FOB_WINDOW_DOWN_CMD',
+      3: 'FOB_WINDOW_UP_CMD',
+      4: 'FOB_TRUNK_LOCK_CMD',
+      5: 'FOB_NO_REQ_CMD',
+      6: 'FOB_START_CMD'
+    };
+
+    const ENUM_INDEX_MAP = {
+      'FOB_DOOR_LOCK_CMD': 0,
+      'FOB_DOOR_UNLOCK_CMD': 1,
+      'FOB_DOOR_OPEN_CMD': 1,
+      'FOB_WINDOW_DOWN_CMD': 2,
+      'FOB_WINDOW_UP_CMD': 3,
+      'FOB_TRUNK_LOCK_CMD': 4,
+      'FOB_TRUNK_CMD': 4,
+      'FOB_NO_REQ_CMD': 5,
+      'FOB_START_CMD': 6
+    };
+
+    const DOORS_CONFIG = [
+      { id: 'FL', name: 'Cửa Trước Trái (Tài)', side: 'left', isFront: true },
+      { id: 'RL', name: 'Cửa Sau Trái', side: 'left', isFront: false },
+      { id: 'FR', name: 'Cửa Trước Phải (Phụ)', side: 'right', isFront: true },
+      { id: 'RR', name: 'Cửa Sau Phải', side: 'right', isFront: false }
+    ];
+
+    const bcmState = {
+      engineOn: false,          // false = OFF, true = ON (Nổ máy)
+      doorsLocked: false,       // true = LOCKED, false = UNLOCKED
+      mirrorsFolded: false,     // true = Folded inward, false = Unfolded outward
+      trunkOpen: false,         // true = Open (~58 deg), false = Closed
+      // Window position: 100 = 100% Closed (Up), 0 = 0% Closed / Fully Open (Down)
+      windowPos: 100,
+      windowMotion: 'STOP',     // 'STOP' | 'UP' | 'DOWN'
+      autoRollUpActive: false,  // Auto full roll-up triggered by FOB_DOOR_LOCK_CMD
+      lastCmd: 'FOB_NO_REQ_CMD',
+      // Turn signal blink timer (flashes 1 time cleanly on valid action)
+      blinkerTimer: 0,
+      doors: {
+        FL: { ajar: false, currentAngle: 0, targetAngle: 0 },
+        FR: { ajar: false, currentAngle: 0, targetAngle: 0 },
+        RL: { ajar: false, currentAngle: 0, targetAngle: 0 },
+        RR: { ajar: false, currentAngle: 0, targetAngle: 0 }
+      }
+    };
+
+    const MAX_DOOR_ANGLE = 0.96;
+    const MAX_TRUNK_ANGLE = 1.02;
+    const WINDOW_SPEED_PCT_PER_SEC = 38.0; // Smooth realistic window regulator speed
+
+    // =========================================================================
+    // 2. THREE.JS 3D SCENE & 2019 BMW X5 xDrive30d RIGGED MODEL
+    //    Model Credit: "2019 BMW X5 xDrive30d" by Ddiaz Design (CC BY-NC-SA 4.0)
+    //    https://sketchfab.com/3d-models/2019-bmw-x5-xdrive30d-850fb32f984c4630969840fc61f44902
+    // =========================================================================
+    let scene, camera, renderer;
+    let carGroup, chassisVibrationGroup;
+    const doorPivots = {};
+    const windowMeshes = {};
+    const mirrorPivots = {};
+    let trunkPivot = null;
+    const hotspotAnchors = {};
+
+    // Dynamic Emissive Materials for Headlights, Taillights & Turn Signals
+    let headlightMat = null, headlightInnerMat = null;
+    let taillightMat = null, taillightGlassMat = null;
+    let blinkerMat = null;
+
+    // Camera spherical orbit state
+    const cameraTarget = new THREE.Vector3(0, 0.78, 0);
+    const camSpherical = {
+      radius: 7.2,
+      theta: 0.42,
+      phi: 1.05
+    };
+    const targetSpherical = { ...camSpherical };
+
+    let isDragging = false;
+    let prevPointer = { x: 0, y: 0 };
+
+    function initThreeJS() {
+      const container = document.getElementById('three-canvas-wrapper');
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+
+      scene = new THREE.Scene();
+
+      camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+      updateCameraPosition(true);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+      container.appendChild(renderer.domElement);
+
+      setupLighting();
+      buildEnvironmentFloor();
+      loadBMWX5Model();
+      setupCameraInteraction(container);
+
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    function createStudioEnvironment() {
+      // Procedural studio softbox environment map for realistic car paint, chrome & glass reflections
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      pmremGenerator.compileEquirectangularShader();
+
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0xdbe3ec);
+
+      // Soft studio dome gradient
+      const domeGeo = new THREE.SphereGeometry(20, 32, 16);
+      const domeMat = new THREE.MeshBasicMaterial({ color: 0xe6ecf2, side: THREE.BackSide });
+      envScene.add(new THREE.Mesh(domeGeo, domeMat));
+
+      // Overhead studio softboxes
+      const boxMatBright = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const topStrip1 = new THREE.Mesh(new THREE.PlaneGeometry(14, 4), boxMatBright);
+      topStrip1.position.set(0, 10, 0);
+      topStrip1.rotation.x = Math.PI / 2;
+      envScene.add(topStrip1);
+
+      const sideStripL = new THREE.Mesh(new THREE.PlaneGeometry(16, 3.5), new THREE.MeshBasicMaterial({ color: 0xf8fafc }));
+      sideStripL.position.set(0, 4.5, 11);
+      sideStripL.rotation.y = Math.PI;
+      envScene.add(sideStripL);
+
+      const sideStripR = new THREE.Mesh(new THREE.PlaneGeometry(16, 3.5), new THREE.MeshBasicMaterial({ color: 0xf1f5f9 }));
+      sideStripR.position.set(0, 4.5, -11);
+      envScene.add(sideStripR);
+
+      // Dark studio ground bounce for realistic automotive horizon reflection line
+      const floorBounce = new THREE.Mesh(
+        new THREE.PlaneGeometry(32, 32),
+        new THREE.MeshBasicMaterial({ color: 0x334155 })
+      );
+      floorBounce.position.set(0, -1.5, 0);
+      floorBounce.rotation.x = -Math.PI / 2;
+      envScene.add(floorBounce);
+
+      const renderTarget = pmremGenerator.fromScene(envScene, 0.04);
+      scene.environment = renderTarget.texture;
+      pmremGenerator.dispose();
+    }
+
+    function setupLighting() {
+      createStudioEnvironment();
+
+      const hemiLight = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.95);
+      hemiLight.position.set(0, 12, 0);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.45);
+      dirLight.position.set(5.5, 11, 7);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.near = 1;
+      dirLight.shadow.camera.far = 30;
+      const d = 5.5;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+      dirLight.shadow.bias = -0.0004;
+      scene.add(dirLight);
+
+      const rimLight = new THREE.DirectionalLight(0xe0f2fe, 0.65);
+      rimLight.position.set(-7, 6, -6);
+      scene.add(rimLight);
+    }
+
+    function buildEnvironmentFloor() {
+      const shadowGeo = new THREE.PlaneGeometry(24, 24);
+      const shadowMat = new THREE.ShadowMaterial({ opacity: 0.24 });
+      const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
+      shadowPlane.rotation.x = -Math.PI / 2;
+      shadowPlane.receiveShadow = true;
+      scene.add(shadowPlane);
+
+      const gridHelper = new THREE.GridHelper(16, 24, 0xcbd5e1, 0xe2e8f0);
+      gridHelper.position.y = 0.002;
+      gridHelper.material.opacity = 0.55;
+      gridHelper.material.transparent = true;
+      scene.add(gridHelper);
+    }
+
+    function base64ToArrayBuffer(b64) {
+      const binaryStr = atob(b64);
+      const len = binaryStr.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function mountBMWScene(gltf) {
+      const root = gltf.scene;
+
+      // Locate pre-rigged BMW X5 hierarchical nodes
+      const wheelsNode = root.getObjectByName('Wheels');
+      const chassisNode = root.getObjectByName('Chassis');
+
+      // Mount unsprung Wheels on carGroup (grounded) and sprung Chassis on chassisVibrationGroup
+      if (wheelsNode) {
+        carGroup.add(wheelsNode);
+      }
+      if (chassisNode) {
+        chassisVibrationGroup.add(chassisNode);
+      } else {
+        chassisVibrationGroup.add(root);
+      }
+
+      // Bind Door, Window, Mirror & Trunk pivots
+      ['FL', 'FR', 'RL', 'RR'].forEach(id => {
+        const dPivot = chassisVibrationGroup.getObjectByName(`Door_${id}`);
+        const wNode = chassisVibrationGroup.getObjectByName(`Window_${id}`);
+        if (dPivot) {
+          doorPivots[id] = dPivot;
+
+          // Attach 3D hotspot anchor on outer door panel
+          // FL/RL are on -Z (driver left side), FR/RR are on +Z (passenger right side)
+          const anchor = new THREE.Object3D();
+          const isLeft = (id === 'FL' || id === 'RL');
+          const isFront = (id === 'FL' || id === 'FR');
+          const zOut = isLeft ? -0.22 : 0.22;
+          anchor.position.set(isFront ? -0.58 : -0.56, isFront ? 0.22 : 0.25, zOut);
+          dPivot.add(anchor);
+          hotspotAnchors[id] = anchor;
+        }
+        if (wNode) {
+          windowMeshes[id] = wNode;
+        }
+      });
+
+      mirrorPivots.FL = chassisVibrationGroup.getObjectByName('Mirror_FL');
+      mirrorPivots.FR = chassisVibrationGroup.getObjectByName('Mirror_FR');
+      trunkPivot = chassisVibrationGroup.getObjectByName('Trunk');
+
+      // Tune materials, shadows, glass rendering & bind dynamic emissive light materials
+      carGroup.traverse((obj) => {
+        if (!obj.isMesh) return;
+
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        let isTransparentMesh = false;
+
+        mats.forEach((mat) => {
+          if (!mat) return;
+          const mName = mat.name || '';
+
+          if (mat.transparent || mName.includes('Glass') || mName.includes('glass')) {
+            isTransparentMesh = true;
+            mat.side = THREE.DoubleSide;
+            if (mName === 'Glass' || mName === 'top_glass') {
+              mat.opacity = 0.46;
+              mat.roughness = 0.06;
+              mat.metalness = 0.15;
+              mat.depthWrite = false;
+            } else if (mName === 'Glass_2' || mName === 'L_glass') {
+              mat.opacity = 0.34;
+              mat.roughness = 0.05;
+              mat.depthWrite = false;
+            } else if (mName === 'red_glass' || mName === 'BMW_Taillight_Glass') {
+              mat.opacity = 0.64;
+              mat.roughness = 0.08;
+              mat.depthWrite = false;
+            }
+          }
+
+          if (mName === 'CarPaint') {
+            mat.metalness = 0.35;
+            mat.roughness = 0.18;
+            mat.envMapIntensity = 1.25;
+          } else if (mName === 'chrome' || mName === 'rim_chrome') {
+            mat.metalness = 0.92;
+            mat.roughness = 0.12;
+            mat.envMapIntensity = 1.35;
+          } else if (mName === 'BMW_Headlight_DRL') {
+            headlightMat = mat;
+            mat.color = new THREE.Color(0xf8fafc);
+            mat.emissive = new THREE.Color(0xe0f2fe);
+            mat.emissiveIntensity = 0.10;
+          } else if (mName === 'BMW_Headlight_Inner') {
+            headlightInnerMat = mat;
+            mat.emissive = new THREE.Color(0xdbeafe);
+            mat.emissiveIntensity = 0.05;
+          } else if (mName === 'BMW_Taillight_LED') {
+            taillightMat = mat;
+            mat.color = new THREE.Color(0x991b1b);
+            mat.emissive = new THREE.Color(0xff1e1e);
+            mat.emissiveIntensity = 0.12;
+          } else if (mName === 'BMW_Taillight_Glass') {
+            taillightGlassMat = mat;
+            mat.emissive = new THREE.Color(0xef4444);
+            mat.emissiveIntensity = 0.06;
+          } else if (mName === 'BMW_Blinker_Amber') {
+            blinkerMat = mat;
+            mat.color = new THREE.Color(0xd97706);
+            mat.emissive = new THREE.Color(0xff9900);
+            mat.emissiveIntensity = 0.0;
+          }
+        });
+
+        obj.castShadow = !isTransparentMesh;
+        obj.receiveShadow = true;
+      });
+
+      syncUIWithState();
+    }
+
+    function loadBMWX5Model() {
+      carGroup = new THREE.Group();
+      scene.add(carGroup);
+
+      // Sprung body group (for subtle engine/motor vibration when engineOn = true)
+      chassisVibrationGroup = new THREE.Group();
+      carGroup.add(chassisVibrationGroup);
+
+      const loader = new THREE.GLTFLoader();
+
+      if (window.BMW_X5_GLB_BASE64) {
+        try {
+          const buffer = base64ToArrayBuffer(window.BMW_X5_GLB_BASE64);
+          loader.parse(
+            buffer,
+            '',
+            (gltf) => mountBMWScene(gltf),
+            (err) => {
+              console.error('BMW X5 GLB parse error:', err);
+              showToast('Lỗi nạp mô hình 3D BMW X5', 'error');
+            }
+          );
+          return;
+        } catch (err) {
+          console.warn('Base64 parse fallback to URL fetch:', err);
+        }
+      }
+
+      loader.load(
+        './bmw_x5_rigged.glb',
+        (gltf) => mountBMWScene(gltf),
+        undefined,
+        (err) => {
+          console.error('BMW X5 GLB load error:', err);
+          showToast('Không thể tải file bmw_x5_rigged.glb', 'error');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 3. CAMERA ORBIT & PRESETS
+    // =========================================================================
+    function updateCameraPosition(instant = false) {
+      const lerpFactor = instant ? 1 : 0.12;
+      camSpherical.radius += (targetSpherical.radius - camSpherical.radius) * lerpFactor;
+      camSpherical.theta += (targetSpherical.theta - camSpherical.theta) * lerpFactor;
+      camSpherical.phi += (targetSpherical.phi - camSpherical.phi) * lerpFactor;
+
+      const sinPhi = Math.sin(camSpherical.phi);
+      const x = cameraTarget.x + camSpherical.radius * sinPhi * Math.sin(camSpherical.theta);
+      const y = cameraTarget.y + camSpherical.radius * Math.cos(camSpherical.phi);
+      const z = cameraTarget.z + camSpherical.radius * sinPhi * Math.cos(camSpherical.theta);
+
+      camera.position.set(x, y, z);
+      camera.lookAt(cameraTarget);
+    }
+
+    function setupCameraInteraction(domElement) {
+      domElement.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        prevPointer = { x: e.clientX, y: e.clientY };
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - prevPointer.x;
+        const dy = e.clientY - prevPointer.y;
+        prevPointer = { x: e.clientX, y: e.clientY };
+
+        targetSpherical.theta -= dx * 0.007;
+        targetSpherical.phi = Math.max(0.12, Math.min(Math.PI / 2 - 0.06, targetSpherical.phi - dy * 0.007));
+      });
+
+      window.addEventListener('pointerup', () => {
+        isDragging = false;
+      });
+
+      domElement.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        targetSpherical.radius = Math.max(4.2, Math.min(13.5, targetSpherical.radius + e.deltaY * 0.005));
+      }, { passive: false });
+
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.cam-btn').forEach(b => {
+            b.classList.remove('active', 'bg-[#cc0000]', 'text-white');
+            b.classList.add('text-slate-700', 'hover:bg-slate-100');
+          });
+          btn.classList.add('active', 'bg-[#cc0000]', 'text-white');
+          btn.classList.remove('text-slate-700', 'hover:bg-slate-100');
+
+          const preset = btn.dataset.cam;
+          if (preset === 'default') {
+            targetSpherical.radius = 7.2;
+            targetSpherical.theta = 0.42;
+            targetSpherical.phi = 1.05;
+          } else if (preset === 'side') {
+            targetSpherical.radius = 7.0;
+            targetSpherical.theta = 0.0;
+            targetSpherical.phi = 1.32;
+          } else if (preset === 'rear34') {
+            targetSpherical.radius = 7.2;
+            targetSpherical.theta = -0.82;
+            targetSpherical.phi = 1.00;
+          } else if (preset === 'top') {
+            targetSpherical.radius = 7.6;
+            targetSpherical.theta = 0.0;
+            targetSpherical.phi = 0.14;
+          }
+        });
+      });
+    }
+
+    function onWindowResize() {
+      const container = document.getElementById('three-canvas-wrapper');
+      if (!container || !renderer || !camera) return;
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    }
+
+    // =========================================================================
+    // 4. FLOATING 3D '+' HOTSPOTS & HUD UPDATES
+    // =========================================================================
+    const hotspotElements = {};
+
+    function initHotspots() {
+      const hotspotsLayer = document.getElementById('hotspots-layer');
+
+      DOORS_CONFIG.forEach(door => {
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer transition-transform duration-150 hover:scale-110';
+        el.innerHTML = `
+          <div class="relative flex items-center justify-center">
+            <span id="hs-ring-${door.id}" class="hotspot-ring absolute w-9 h-9 rounded-full bg-white/80 border border-slate-400"></span>
+            <button id="hs-btn-${door.id}" title="Nhấn để mở/khép thử ${door.name}" 
+              class="relative w-9 h-9 rounded-full bg-white/95 hover:bg-white text-slate-900 shadow-lg border-2 border-slate-800 flex items-center justify-center font-bold text-lg transition-colors">
+              <span id="hs-icon-${door.id}">+</span>
+            </button>
+          </div>
+          <div id="hs-badge-${door.id}" class="mt-1 px-2 py-0.5 rounded-full bg-slate-900/85 text-white text-[10px] font-mono-code font-semibold shadow whitespace-nowrap">
+            ${door.id}: Mở khóa
+          </div>
+        `;
+        el.addEventListener('click', () => {
+          if (bcmState.doorsLocked) {
+            showToast('Cửa đang KHÓA (LOCKED)! Hãy gửi FOB_DOOR_UNLOCK_CMD trước.', 'warning');
+            return;
+          }
+          const d = bcmState.doors[door.id];
+          d.ajar = !d.ajar;
+          // FL/RL are on -Z (driver left side), FR/RR are on +Z (passenger right side)
+          const sideSign = (door.id === 'FL' || door.id === 'RL') ? -1 : 1;
+          d.targetAngle = d.ajar ? sideSign * MAX_DOOR_ANGLE : 0;
+          syncUIWithState();
+        });
+        hotspotsLayer.appendChild(el);
+        hotspotElements[door.id] = el;
+      });
+    }
+
+    function updateHotspotsScreenProjection() {
+      const container = document.getElementById('three-canvas-wrapper');
+      if (!container || !camera) return;
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      const tempVec = new THREE.Vector3();
+
+      DOORS_CONFIG.forEach(door => {
+        const anchor = hotspotAnchors[door.id];
+        const el = hotspotElements[door.id];
+        if (!anchor || !el) return;
+
+        anchor.getWorldPosition(tempVec);
+        tempVec.project(camera);
+
+        const x = (tempVec.x * 0.5 + 0.5) * width;
+        const y = (-tempVec.y * 0.5 + 0.5) * height;
+
+        if (tempVec.z > 1) {
+          el.style.display = 'none';
+        } else {
+          el.style.display = 'flex';
+          el.style.left = `${x}px`;
+          el.style.top = `${y}px`;
+        }
+      });
+    }
+
+    function syncUIWithState() {
+      // 1. Update 3D Door Hotspots
+      DOORS_CONFIG.forEach(door => {
+        const d = bcmState.doors[door.id];
+        const badge = document.getElementById(`hs-badge-${door.id}`);
+        const btn = document.getElementById(`hs-btn-${door.id}`);
+        const icon = document.getElementById(`hs-icon-${door.id}`);
+
+        if (bcmState.doorsLocked) {
+          icon.textContent = '🔒';
+          icon.className = 'text-xs';
+          btn.className = 'relative w-9 h-9 rounded-full bg-rose-600 text-white shadow-lg border-2 border-white flex items-center justify-center font-bold transition-colors';
+          badge.textContent = `${door.id}: KHÓA`;
+          badge.className = 'mt-1 px-2 py-0.5 rounded-full bg-rose-700 text-white text-[10px] font-mono-code font-semibold shadow whitespace-nowrap';
+        } else {
+          icon.textContent = d.ajar ? '−' : '+';
+          icon.className = 'text-lg';
+          btn.className = d.ajar
+            ? 'relative w-9 h-9 rounded-full bg-emerald-600 text-white shadow-lg border-2 border-white flex items-center justify-center font-bold transition-colors'
+            : 'relative w-9 h-9 rounded-full bg-white/95 hover:bg-white text-slate-900 shadow-lg border-2 border-slate-800 flex items-center justify-center font-bold transition-colors';
+          badge.textContent = `${door.id}: ${d.ajar ? 'Đang mở' : 'Mở khóa'}`;
+          badge.className = 'mt-1 px-2 py-0.5 rounded-full bg-slate-900/85 text-white text-[10px] font-mono-code font-semibold shadow whitespace-nowrap';
+        }
+      });
+
+      // 2. Update Top-Right BCM Telemetry HUD
+      document.getElementById('hud-last-cmd').textContent = bcmState.lastCmd;
+
+      const hudEngine = document.getElementById('hud-engine');
+      if (bcmState.engineOn) {
+        hudEngine.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> ON (Nổ máy)`;
+        hudEngine.className = 'font-bold text-emerald-700 flex items-center gap-1.5';
+      } else {
+        hudEngine.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> OFF (Tắt)`;
+        hudEngine.className = 'font-bold text-slate-600 flex items-center gap-1.5';
+      }
+
+      const hudLock = document.getElementById('hud-lock');
+      hudLock.textContent = bcmState.doorsLocked ? 'LOCKED (Khóa)' : 'UNLOCKED (Mở)';
+      hudLock.className = bcmState.doorsLocked ? 'font-bold text-rose-600' : 'font-bold text-emerald-700';
+
+      const hudMirror = document.getElementById('hud-mirror');
+      hudMirror.textContent = bcmState.mirrorsFolded ? 'GẬP (Folded)' : 'MỞ (Unfolded)';
+      hudMirror.className = bcmState.mirrorsFolded ? 'font-bold text-amber-700' : 'font-bold text-slate-700';
+
+      const hudTrunk = document.getElementById('hud-trunk');
+      hudTrunk.textContent = bcmState.trunkOpen ? 'MỞ (Open)' : 'ĐÓNG (Closed)';
+      hudTrunk.className = bcmState.trunkOpen ? 'font-bold text-amber-600' : 'font-bold text-slate-700';
+
+      updateWindowHudBar();
+    }
+
+    function updateWindowHudBar() {
+      const pct = Math.round(bcmState.windowPos);
+      let stateLabel = 'Dừng';
+      if (bcmState.windowMotion === 'DOWN') stateLabel = 'Đang hạ...';
+      else if (bcmState.windowMotion === 'UP' || bcmState.autoRollUpActive) stateLabel = 'Đang nâng...';
+
+      document.getElementById('hud-win-text').textContent = `${pct}% (${stateLabel})`;
+      document.getElementById('hud-win-bar').style.width = `${pct}%`;
+    }
+
+    // =========================================================================
+    // 5. EXACT BCM Fob_CmdReqType EXECUTION LOGIC
+    // =========================================================================
+    let rxPacketCount = 0;
+
+    function triggerTurnSignalBlink1x() {
+      // 0.44 seconds total duration for 1 clean crisp amber flash
+      bcmState.blinkerTimer = 0.44;
+    }
+
+    function closeAllAjarDoors() {
+      DOORS_CONFIG.forEach(d => {
+        bcmState.doors[d.id].ajar = false;
+        bcmState.doors[d.id].targetAngle = 0;
+      });
+    }
+
+    function normalizeIncomingCommand(raw) {
+      const trimmed = raw.trim().toUpperCase();
+      if (!trimmed) return null;
+
+      // Check numeric value (e.g., "0", "1", "2", "3", "4", "5", "6" or "0X00".."0X06")
+      if (/^(0X)?[0-6]$/.test(trimmed)) {
+        const idx = trimmed.startsWith('0X') ? parseInt(trimmed, 16) : parseInt(trimmed, 10);
+        return ENUM_BY_INDEX[idx] || null;
+      }
+
+      // Check Enum string name
+      if (ENUM_INDEX_MAP[trimmed] !== undefined) {
+        return ENUM_BY_INDEX[ENUM_INDEX_MAP[trimmed]];
+      }
+
+      return null;
+    }
+
+    function dispatchFobCommand(rawInput, source = 'UART') {
+      const canonicalCmd = normalizeIncomingCommand(rawInput);
+
+      rxPacketCount++;
+      document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+      appendSerialLog(source === 'UART' ? 'RX' : 'CMD', `${rawInput}${canonicalCmd && canonicalCmd !== rawInput.trim().toUpperCase() ? ' → ' + canonicalCmd : ''}`);
+
+      if (!canonicalCmd) {
+        appendSerialLog('WARN', `Lệnh không thuộc Fob_CmdReqType: "${rawInput}"`);
+        showToast(`Lệnh không hợp lệ: ${rawInput}`, 'warning');
+        return;
+      }
+
+      bcmState.lastCmd = canonicalCmd;
+
+      switch (canonicalCmd) {
+        // -----------------------------------------------------------------
+        // 1A. FOB_DOOR_LOCK_CMD:
+        // Khóa cửa, gập gương chiếu hậu, nâng tất cả kính lên nếu đang mở, tắt máy xe, nháy xi nhan 1x
+        // -----------------------------------------------------------------
+        case 'FOB_DOOR_LOCK_CMD': {
+          bcmState.doorsLocked = true;
+          closeAllAjarDoors();
+          bcmState.mirrorsFolded = true;
+          bcmState.engineOn = false;
+          bcmState.windowMotion = 'STOP';
+          if (bcmState.windowPos < 100) {
+            bcmState.autoRollUpActive = true;
+          }
+          triggerTurnSignalBlink1x();
+          showToast('🔒 Khóa cửa • Gập gương • Nâng kín kính • Tắt máy (Xi nhan 1x)');
+          break;
+        }
+
+        // -----------------------------------------------------------------
+        // 1B. FOB_DOOR_UNLOCK_CMD (hoặc FOB_DOOR_OPEN_CMD):
+        // Mở khóa cửa, mở gương chiếu hậu, KHÔNG nổ máy, nháy xi nhan 1x
+        // -----------------------------------------------------------------
+        case 'FOB_DOOR_UNLOCK_CMD': {
+          bcmState.doorsLocked = false;
+          bcmState.mirrorsFolded = false;
+          bcmState.autoRollUpActive = false;
+          bcmState.windowMotion = 'STOP';
+          triggerTurnSignalBlink1x();
+          showToast('🔓 Mở khóa cửa • Mở gương (Không nổ máy • Xi nhan 1x)');
+          break;
+        }
+
+        // -----------------------------------------------------------------
+        // 2. FOB_TRUNK_LOCK_CMD / FOB_TRUNK_CMD:
+        // Đóng -> Mở cốp; Mở -> Đóng cốp, nháy xi nhan 1x
+        // -----------------------------------------------------------------
+        case 'FOB_TRUNK_LOCK_CMD': {
+          bcmState.trunkOpen = !bcmState.trunkOpen;
+          triggerTurnSignalBlink1x();
+          showToast(bcmState.trunkOpen ? '🚗 Mở cốp xe sau (Xi nhan 1x)' : '🚗 Đóng cốp xe sau (Xi nhan 1x)');
+          break;
+        }
+
+        // -----------------------------------------------------------------
+        // 3. FOB_START_CMD:
+        // Đề nổ từ xa: Khởi động xe, mở gương chiếu hậu, nháy xi nhan 1x
+        // -----------------------------------------------------------------
+        case 'FOB_START_CMD': {
+          bcmState.engineOn = true;
+          bcmState.mirrorsFolded = false;
+          bcmState.autoRollUpActive = false;
+          bcmState.windowMotion = 'STOP';
+          triggerTurnSignalBlink1x();
+          showToast('⚡ Đề nổ từ xa: Động cơ ON • Mở gương (Xi nhan 1x)');
+          break;
+        }
+
+        // -----------------------------------------------------------------
+        // 4A. FOB_WINDOW_DOWN_CMD (Nhấn giữ):
+        // Điều kiện: Xe phải đang TẮT MÁY (engineOn === false).
+        // Mở gương chiếu hậu & hạ kính từ từ đến khi gặp FOB_NO_REQ_CMD
+        // -----------------------------------------------------------------
+        case 'FOB_WINDOW_DOWN_CMD': {
+          if (bcmState.engineOn) {
+            bcmState.windowMotion = 'STOP';
+            appendSerialLog('WARN', 'Từ chối FOB_WINDOW_DOWN_CMD: Xe đang nổ máy (IGN ON)!');
+            showToast('⚠️ Xe đang nổ máy! Phải tắt máy trước khi hạ kính từ xa.', 'error');
+            break;
+          }
+          bcmState.mirrorsFolded = false;
+          bcmState.autoRollUpActive = false;
+          if (bcmState.windowMotion !== 'DOWN') {
+            triggerTurnSignalBlink1x();
+          }
+          bcmState.windowMotion = 'DOWN';
+          showToast('⬇️ Đang giữ hạ kính & mở gương... (Nhả nút gửi FOB_NO_REQ_CMD)');
+          break;
+        }
+
+        // -----------------------------------------------------------------
+        // 4B. FOB_WINDOW_UP_CMD (Nhấn giữ):
+        // Điều kiện: Xe phải đang TẮT MÁY (engineOn === false).
+        // Gập gương chiếu hậu & nâng kính từ từ đến khi gặp FOB_NO_REQ_CMD
+        // -----------------------------------------------------------------
+        case 'FOB_WINDOW_UP_CMD': {
+          if (bcmState.engineOn) {
+            bcmState.windowMotion = 'STOP';
+            appendSerialLog('WARN', 'Từ chối FOB_WINDOW_UP_CMD: Xe đang nổ máy (IGN ON)!');
+            showToast('⚠️ Xe đang nổ máy! Phải tắt máy trước khi nâng kính từ xa.', 'error');
+            break;
+          }
+          bcmState.mirrorsFolded = true;
+          bcmState.autoRollUpActive = false;
+          if (bcmState.windowMotion !== 'UP') {
+            triggerTurnSignalBlink1x();
+          }
+          bcmState.windowMotion = 'UP';
+          showToast('⬆️ Đang giữ nâng kính & gập gương... (Nhả nút gửi FOB_NO_REQ_CMD)');
+          break;
+        }
+
+        // -----------------------------------------------------------------
+        // 5. FOB_NO_REQ_CMD:
+        // Ngừng giữ nút -> Dừng nâng/hạ kính ngay lập tức
+        // -----------------------------------------------------------------
+        case 'FOB_NO_REQ_CMD': {
+          if (bcmState.windowMotion !== 'STOP') {
+            bcmState.windowMotion = 'STOP';
+            showToast(`⏹️ Dừng kính tại vị trí ${Math.round(bcmState.windowPos)}% (FOB_NO_REQ_CMD)`);
+          }
+          break;
+        }
+      }
+
+      syncUIWithState();
+
+      // Echo command to UART TX if triggered from Web Keyfob UI
+      if (source === 'KEYFOB' && document.getElementById('chk-tx-echo').checked) {
+        sendSerialTx(canonicalCmd);
+      }
+    }
+
+    // =========================================================================
+    // 6. WEB SERIAL API (SUPPORTS BOTH ASCII LINES & RAW ENUM BYTES)
+    // =========================================================================
+    let serialPort = null;
+    let serialReader = null;
+    let serialWriter = null;
+    let keepReading = false;
+
+    async function toggleSerialConnection() {
+      if (serialPort) {
+        await disconnectSerial();
+      } else {
+        await connectSerial();
+      }
+    }
+
+    async function connectSerial() {
+      if (!('serial' in navigator)) {
+        showToast('Trình duyệt không hỗ trợ Web Serial API. Vui lòng dùng Chrome hoặc Edge!', 'error');
+        appendSerialLog('ERR', 'navigator.serial không khả dụng trên trình duyệt này.');
+        return;
+      }
+
+      try {
+        const baudRate = Number(document.getElementById('baud-rate').value);
+        serialPort = await navigator.serial.requestPort();
+        await serialPort.open({ baudRate });
+
+        updateUartStatusUI(true, baudRate);
+        appendSerialLog('SYSTEM', `Đã kết nối cổng Serial thành công (${baudRate} bps).`);
+        showToast(`Đã kết nối UART (${baudRate} bps)`);
+
+        const textEncoder = new TextEncoderStream();
+        textEncoder.readable.pipeTo(serialPort.writable);
+        serialWriter = textEncoder.writable.getWriter();
+
+        keepReading = true;
+        readSerialBytesLoop();
+      } catch (err) {
+        serialPort = null;
+        appendSerialLog('ERR', `Không thể mở cổng Serial: ${err.message}`);
+        showToast('Hủy hoặc lỗi kết nối UART', 'error');
+      }
+    }
+
+    async function readSerialBytesLoop() {
+      serialReader = serialPort.readable.getReader();
+      const decoder = new TextDecoder();
+      let asciiBuffer = '';
+
+      try {
+        while (keepReading) {
+          const { value, done } = await serialReader.read();
+          if (done) break;
+          if (!value || value.length === 0) continue;
+
+          const rxMode = document.getElementById('uart-rx-mode').value;
+
+          for (let i = 0; i < value.length; i++) {
+            const byte = value[i];
+
+            // Ignore null bytes (0x00) noise on UART line reset when in ASCII mode
+            if (rxMode === 'ascii' && byte === 0) {
+              continue;
+            }
+
+            // Raw binary enum byte 0x00 .. 0x06 sent directly by C firmware
+            if ((rxMode === 'raw' || rxMode === 'auto') && byte >= 0 && byte <= 6 && asciiBuffer.length === 0) {
+              dispatchFobCommand(String(byte), 'UART');
+              continue;
+            }
+
+            // Otherwise accumulate ASCII characters until newline \r or \n
+            const ch = decoder.decode(new Uint8Array([byte]), { stream: true });
+            if (ch === '\n' || ch === '\r') {
+              if (asciiBuffer.trim().length > 0) {
+                dispatchFobCommand(asciiBuffer.trim(), 'UART');
+                asciiBuffer = '';
+              }
+            } else {
+              asciiBuffer += ch;
+            }
+          }
+        }
+      } catch (err) {
+        appendSerialLog('ERR', `Mất kết nối đọc UART: ${err.message}`);
+      } finally {
+        serialReader.releaseLock();
+      }
+    }
+
+    async function disconnectSerial() {
+      keepReading = false;
+      try {
+        if (serialReader) {
+          await serialReader.cancel();
+          serialReader = null;
+        }
+        if (serialWriter) {
+          await serialWriter.close();
+          serialWriter = null;
+        }
+        if (serialPort) {
+          await serialPort.close();
+          serialPort = null;
+        }
+      } catch (e) {
+        console.warn('Serial close warning:', e);
+      }
+      updateUartStatusUI(false);
+      appendSerialLog('SYSTEM', 'Đã ngắt kết nối cổng Serial.');
+      showToast('Đã ngắt kết nối UART');
+    }
+
+    async function sendSerialTx(message) {
+      if (!serialWriter) return;
+      try {
+        await serialWriter.write(message + '\r\n');
+        appendSerialLog('TX', message);
+      } catch (err) {
+        appendSerialLog('ERR', `Lỗi gửi TX: ${err.message}`);
+      }
+    }
+
+    function updateUartStatusUI(connected, baud = '') {
+      const dot = document.getElementById('uart-status-dot');
+      const text = document.getElementById('uart-status-text');
+      const btnText = document.getElementById('btn-uart-text');
+
+      if (connected) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        text.textContent = `UART (${baud})`;
+        btnText.textContent = 'Ngắt kết nối';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        text.textContent = 'Chưa kết nối';
+        btnText.textContent = 'Kết nối UART';
+      }
+    }
+
+    // =========================================================================
+    // 7. HOLD-TO-MOVE BUTTON BINDINGS & UI EVENTS
+    // =========================================================================
+    function bindHoldButton(btnId, holdCommand) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      let isHolding = false;
+
+      const startHold = (e) => {
+        e.preventDefault();
+        if (isHolding) return;
+        isHolding = true;
+        btn.classList.add('is-pressed');
+        dispatchFobCommand(holdCommand, 'KEYFOB');
+      };
+
+      const endHold = (e) => {
+        if (!isHolding) return;
+        isHolding = false;
+        btn.classList.remove('is-pressed');
+        dispatchFobCommand('FOB_NO_REQ_CMD', 'KEYFOB');
+      };
+
+      btn.addEventListener('pointerdown', startHold);
+      btn.addEventListener('pointerup', endHold);
+      btn.addEventListener('pointerleave', endHold);
+      btn.addEventListener('pointercancel', endHold);
+    }
+
+    function appendSerialLog(tag, msg) {
+      const logBox = document.getElementById('serial-log-output');
+      const now = new Date();
+      const timeStr = now.toTimeString().split(' ')[0] + '.' + String(now.getMilliseconds()).padStart(3, '0');
+
+      const row = document.createElement('div');
+      let tagColor = 'text-slate-400';
+      if (tag === 'RX') tagColor = 'text-emerald-400 font-bold';
+      else if (tag === 'TX') tagColor = 'text-sky-400 font-bold';
+      else if (tag === 'CMD') tagColor = 'text-amber-300 font-bold';
+      else if (tag === 'ERR' || tag === 'WARN') tagColor = 'text-rose-400 font-bold';
+
+      row.innerHTML = `<span class="text-slate-500">[${timeStr}]</span> <span class="${tagColor}">[${tag}]</span> <span class="text-slate-100">${escapeHtml(msg)}</span>`;
+      logBox.appendChild(row);
+
+      if (document.getElementById('chk-autoscroll').checked) {
+        logBox.scrollTop = logBox.scrollHeight;
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function showToast(text, type = 'info') {
+      const container = document.getElementById('toast-container');
+      // Keep max 2 toasts on screen for clean UX
+      while (container.children.length >= 2) {
+        container.firstChild.remove();
+      }
+      const toast = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-700' : type === 'warning' ? 'bg-amber-600' : 'bg-slate-900/90';
+      toast.className = `${bg} text-white text-xs font-medium px-3.5 py-1.5 rounded-full shadow-lg backdrop-blur-md transition-opacity duration-300 text-center`;
+      toast.textContent = text;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 2100);
+    }
+
+    function setupUIEvents() {
+      document.getElementById('btn-uart-connect').addEventListener('click', toggleSerialConnection);
+
+      // Bind Hold Buttons (Bottom Keyfob & Right Sidebar)
+      bindHoldButton('btn-hold-win-down', 'FOB_WINDOW_DOWN_CMD');
+      bindHoldButton('btn-hold-win-up', 'FOB_WINDOW_UP_CMD');
+      bindHoldButton('side-btn-win-down', 'FOB_WINDOW_DOWN_CMD');
+      bindHoldButton('side-btn-win-up', 'FOB_WINDOW_UP_CMD');
+
+      // Sidebar Toggle
+      document.getElementById('btn-toggle-panel').addEventListener('click', () => {
+        const sidebar = document.getElementById('control-sidebar');
+        sidebar.classList.toggle('hidden');
+        setTimeout(onWindowResize, 50);
+      });
+
+      // Sidebar Tabs
+      document.querySelectorAll('.sidebar-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.sidebar-tab').forEach(t => {
+            t.classList.remove('active', 'bg-white', 'text-[#cc0000]', 'border-t', 'border-x', 'border-slate-200');
+            t.classList.add('text-slate-600');
+          });
+          tab.classList.add('active', 'bg-white', 'text-[#cc0000]', 'border-t', 'border-x', 'border-slate-200');
+          tab.classList.remove('text-slate-600');
+
+          const targetId = `tab-${tab.dataset.tab}`;
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+          document.getElementById(targetId).classList.remove('hidden');
+        });
+      });
+
+      // Clear Terminal Log
+      document.getElementById('btn-clear-log').addEventListener('click', () => {
+        document.getElementById('serial-log-output').innerHTML = '';
+        rxPacketCount = 0;
+        document.getElementById('rx-counter-badge').textContent = '0';
+      });
+
+      // Manual Command Input Form
+      document.getElementById('manual-cmd-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('manual-cmd-input');
+        if (input.value.trim()) {
+          dispatchFobCommand(input.value.trim(), 'KEYFOB');
+          input.value = '';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 8. MAIN 60FPS ANIMATION & PHYSICS LOOP
+    // =========================================================================
+    let lastFrameTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      // 1. Update Continuous Window Position (Hold-to-move or Auto Roll-up on Lock)
+      let windowChanged = false;
+      if (bcmState.windowMotion === 'DOWN') {
+        bcmState.windowPos = Math.max(0, bcmState.windowPos - WINDOW_SPEED_PCT_PER_SEC * dt);
+        windowChanged = true;
+        if (bcmState.windowPos <= 0) {
+          bcmState.windowMotion = 'STOP';
+          syncUIWithState();
+        }
+      } else if (bcmState.windowMotion === 'UP') {
+        bcmState.windowPos = Math.min(100, bcmState.windowPos + WINDOW_SPEED_PCT_PER_SEC * dt);
+        windowChanged = true;
+        if (bcmState.windowPos >= 100) {
+          bcmState.windowMotion = 'STOP';
+          syncUIWithState();
+        }
+      } else if (bcmState.autoRollUpActive) {
+        bcmState.windowPos = Math.min(100, bcmState.windowPos + (WINDOW_SPEED_PCT_PER_SEC * 1.25) * dt);
+        windowChanged = true;
+        if (bcmState.windowPos >= 100) {
+          bcmState.autoRollUpActive = false;
+          syncUIWithState();
+        }
+      }
+
+      if (windowChanged) {
+        updateWindowHudBar();
+      }
+
+      // Apply window vertical height to all 4 BMW door glasses
+      // windowPos: 100% closed -> openFraction = 0; 0% closed -> openFraction = 1 (retracted inside door)
+      const openFraction = 1 - bcmState.windowPos / 100;
+      DOORS_CONFIG.forEach(door => {
+        const d = bcmState.doors[door.id];
+        const pivot = doorPivots[door.id];
+        const winMesh = windowMeshes[door.id];
+        const sideSign = (door.id === 'FL' || door.id === 'RL') ? -1 : 1;
+
+        if (pivot) {
+          d.currentAngle += (d.targetAngle - d.currentAngle) * 0.14;
+          pivot.rotation.y = d.currentAngle;
+        }
+        if (winMesh) {
+          const maxDrop = door.isFront ? 0.50 : 0.36;
+          winMesh.position.y = -openFraction * maxDrop;
+          winMesh.position.z = sideSign * openFraction * 0.055;
+        }
+      });
+
+      // 2. Smoothly Fold / Unfold Left & Right Side Mirrors BACKWARD toward doors (-X)
+      // Left mirror (FL, -Z): arm extends along -Z; rotating Y by +1.15 rad swings -Z backward toward -X!
+      // Right mirror (FR, +Z): arm extends along +Z; rotating Y by -1.15 rad swings +Z backward toward -X!
+      if (mirrorPivots.FL) {
+        const targetFL = bcmState.mirrorsFolded ? 1.15 : 0.0;
+        mirrorPivots.FL.rotation.y += (targetFL - mirrorPivots.FL.rotation.y) * 0.14;
+      }
+      if (mirrorPivots.FR) {
+        const targetFR = bcmState.mirrorsFolded ? -1.15 : 0.0;
+        mirrorPivots.FR.rotation.y += (targetFR - mirrorPivots.FR.rotation.y) * 0.14;
+      }
+
+      // 3. Smoothly Open / Close Hinged Rear Trunk Lid UPWARD (+Y) around front hinge
+      // Trunk extends toward -X; rotating Z by -MAX_TRUNK_ANGLE lifts the rear edge UPWARD cleanly
+      if (trunkPivot) {
+        const targetTrunk = bcmState.trunkOpen ? -MAX_TRUNK_ANGLE : 0.0;
+        trunkPivot.rotation.z += (targetTrunk - trunkPivot.rotation.z) * 0.12;
+      }
+
+      // 4. Engine Running Effects (Headlights/Taillights glow + subtle chassis idle vibration)
+      if (headlightMat && taillightMat) {
+        const targetHL = bcmState.engineOn ? 2.2 : 0.08;
+        const targetHLI = bcmState.engineOn ? 1.15 : 0.04;
+        const targetTL = bcmState.engineOn ? 1.85 : 0.10;
+        const targetTLG = bcmState.engineOn ? 0.65 : 0.05;
+        headlightMat.emissiveIntensity += (targetHL - headlightMat.emissiveIntensity) * 0.15;
+        taillightMat.emissiveIntensity += (targetTL - taillightMat.emissiveIntensity) * 0.15;
+        if (headlightInnerMat) {
+          headlightInnerMat.emissiveIntensity += (targetHLI - headlightInnerMat.emissiveIntensity) * 0.15;
+        }
+        if (taillightGlassMat) {
+          taillightGlassMat.emissiveIntensity += (targetTLG - taillightGlassMat.emissiveIntensity) * 0.15;
+        }
+      }
+      if (chassisVibrationGroup) {
+        if (bcmState.engineOn) {
+          chassisVibrationGroup.position.y = Math.sin(now * 0.055) * 0.0045;
+        } else {
+          chassisVibrationGroup.position.y += (0 - chassisVibrationGroup.position.y) * 0.2;
+        }
+      }
+
+      // 5. Turn Signal 1x Flash Animation (3D Amber LEDs + Top HUD Dot)
+      const blinkerDot = document.getElementById('hud-blinker-dot');
+      const blinkerPill = document.getElementById('hud-blinker-pill');
+      if (bcmState.blinkerTimer > 0) {
+        bcmState.blinkerTimer = Math.max(0, bcmState.blinkerTimer - dt);
+        // Active bright flash during middle of pulse
+        const isLit = bcmState.blinkerTimer > 0.08;
+        if (blinkerMat) blinkerMat.emissiveIntensity = isLit ? 2.4 : 0.0;
+        if (blinkerDot) {
+          blinkerDot.className = isLit
+            ? 'w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]'
+            : 'w-2.5 h-2.5 rounded-full bg-slate-400';
+        }
+        if (blinkerPill) {
+          blinkerPill.className = isLit
+            ? 'flex items-center gap-1.5 bg-amber-500/35 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-amber-300/60 transition-colors'
+            : 'flex items-center gap-1.5 bg-black/25 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-white/15 transition-colors';
+        }
+      } else {
+        if (blinkerMat) blinkerMat.emissiveIntensity = 0.0;
+      }
+
+      updateCameraPosition(false);
+      updateHotspotsScreenProjection();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      initThreeJS();
+      initHotspots();
+      setupUIEvents();
+      syncUIWithState();
+      lastFrameTime = performance.now();
+      animate(lastFrameTime);
+    };
+  </script>
+</body>
+</html>
