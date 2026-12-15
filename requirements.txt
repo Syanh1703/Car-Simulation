@@ -1,0 +1,4 @@
+# Optional dependencies for real hardware CAN interfaces (PCAN, Vector, CANable/gs_usb, SocketCAN, SLCAN)
+# Note: Virtual CAN simulation in can_bridge.py works with Python 3 standard library alone (no pip install required).
+python-can>=4.3.0
+cantools>=39.0.0
