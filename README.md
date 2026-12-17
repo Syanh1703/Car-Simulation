@@ -11,7 +11,10 @@ Interactive 3D automotive **Body Control Module (BCM)** simulator built with Thr
   - 4 animated roll-down / roll-up door windows (`0%–100%` press-and-hold + auto roll-up on lock)
   - Left & right folding side mirrors with integrated amber turn-signal LED strips
   - Hinged rear liftgate / tailgate (opens upward with rear glass, spoiler, badges & inner taillights)
-  - Dynamic headlights, taillights, 4-corner + mirror turn signals (`1×` flash), and subtle idle chassis vibration when ignition is ON
+  - **Top-Left `ENGINE START STOP` Push-Button:** Brushed metallic circular ignition button with glowing emerald LED; starting the engine automatically turns ON `LOW` beam headlights & taillights, and stopping turns them OFF
+  - **3D Exterior Lighting Simulation:** `OFF`, `DRL`, `LOW` beam, `HIGH` beam (BMW Laserlight volumetric beams, lens glow halos, floor illumination pools, SpotLights, crimson 3D taillights), plus 1× turn signals and continuous 4-way `Hazard` blinkers
+  - **Dimmed Front Windshield & Wiper System:** Dedicated smoked/dimmed front windshield (`30%–92%` live Dimmer slider) with rigged factory front wipers (`Wiper_L` & `Wiper_R`: `OFF` with auto-park, `SINGLE 1×`, `INT`, `LOW`, `HIGH`) and a **`Kính Lái`** front camera preset
+  - **Windshield Washer Water Spray System:** Dual hood-cowl fan-spray jets, 340 animated 3D water-droplet particles, live wet-glass droplet overlay cleared along the exact swept arcs of both wiper blades, Hold-to-Spray & Auto-Wash (2 clean-up passes), and a depleting/refillable washer fluid gauge
   - Works directly via `file://` double-click (via `bmw_x5_model.js`) or over HTTP (`bmw_x5_rigged.glb`)
 - **Three Communication Modes**
   1. **UART (Web Serial):** Direct connection to MCU UART (`ASCII \n`, `Auto`, or `Raw Enum Byte 0x00..0x06`)
@@ -24,13 +27,22 @@ Interactive 3D automotive **Body Control Module (BCM)** simulator built with Thr
 
 | Enum Value | Command Name | Alias | BCM Behavior |
 | :---: | :--- | :--- | :--- |
-| `0` (`0x00`) | `FOB_DOOR_LOCK_CMD` | — | Lock doors, close ajar doors, fold mirrors, turn engine OFF, auto roll-up windows to 100%, flash turn signals 1× |
+| `0` (`0x00`) | `FOB_DOOR_LOCK_CMD` | — | Lock doors, close ajar doors, fold mirrors, turn engine & exterior lights OFF, auto roll-up windows to 100%, flash turn signals 1× |
 | `1` (`0x01`) | `FOB_DOOR_UNLOCK_CMD` | `FOB_DOOR_OPEN_CMD` | Unlock doors, unfold mirrors (engine stays OFF), stop windows, flash turn signals 1× |
 | `2` (`0x02`) | `FOB_WINDOW_DOWN_CMD` | — | *(Requires Engine OFF)* Unfold mirrors, continuously lower windows while held, flash turn signals 1× |
 | `3` (`0x03`) | `FOB_WINDOW_UP_CMD` | — | *(Requires Engine OFF)* Fold mirrors, continuously raise windows while held, flash turn signals 1× |
 | `4` (`0x04`) | `FOB_TRUNK_LOCK_CMD` | `FOB_TRUNK_CMD` | Toggle rear tailgate open/closed, flash turn signals 1× |
 | `5` (`0x05`) | `FOB_NO_REQ_CMD` | — | Immediately stop active window travel (auto-sent when releasing hold buttons) |
-| `6` (`0x06`) | `FOB_START_CMD` | — | Remote start (Engine ON, headlights/taillights glow, idle vibration), unfold mirrors, flash turn signals 1× |
+| `6` (`0x06`) | `FOB_START_CMD` | — | Remote start (Engine ON, auto-turns lights ON `LOW`, idle vibration), unfold mirrors, flash turn signals 1× |
+
+### Extended Simulation Commands (UART / Bus Monitor / UI)
+
+| Category | ASCII Commands | Behavior |
+| :--- | :--- | :--- |
+| **Ignition** | `ENGINE_START`, `ENGINE_STOP`, `ENGINE_TOGGLE` | Mirrors the top-left `ENGINE START STOP` button (auto turns lights ON `LOW` / OFF) |
+| **Wipers** | `WIPER_OFF`, `WIPER_SINGLE`, `WIPER_INT`, `WIPER_LOW`, `WIPER_HIGH` | Controls driver & passenger front wipers with automatic return-to-park |
+| **Washer Spray** | `WASHER_ON`, `WASHER_OFF`, `WASHER_AUTO`, `WASHER_REFILL` | Dual cowl water spray jets + automatic wash-wipe cycle + fluid reservoir refill |
+| **Exterior Lights** | `LIGHTS_OFF`, `LIGHTS_DRL`, `LIGHTS_LOW`, `LIGHTS_HIGH`, `HAZARD_ON`, `HAZARD_OFF` | Controls DRL, Low Beam, High Beam (Laserlight), taillights, and 4-way Hazard blinkers |
 
 ---
 
@@ -60,6 +72,8 @@ Standard 11-bit CAN IDs (import `bcm_car_access.dbc` into **Vector CANoe**, **Sa
 | CAN ID | Message Name | Direction | Cycle | DLC | Payload Layout |
 | :--- | :--- | :--- | :--- | :---: | :--- |
 | **`0x110`** | `FOB_CMD_REQ` | Keyfob / ECU → BCM | Event | `2` | **Byte 0:** `Fob_CmdReqType` (`0x00..0x06`)<br>**Byte 1 `[3:0]`:** `Alive_Counter` (`0..15`) |
+| **`0x111`** | `WIPER_WASH_REQ` *(ext.)* | ECU → BCM | Event | `2` | **Byte 0:** Wiper (`0=OFF`, `1=SINGLE`, `2=INT`, `3=LOW`, `4=HIGH`)<br>**Byte 1:** Washer (`0=OFF`, `1=Hold ON`, `2=Auto Wash`) |
+| **`0x112`** | `LIGHTS_CMD_REQ` *(ext.)* | ECU → BCM | Event | `2` | **Byte 0:** Lights (`0=OFF`, `1=DRL`, `2=LOW`, `3=HIGH`)<br>**Byte 1:** Hazard (`0=OFF`, `1=ON`) |
 | **`0x210`** | `BCM_STATUS_FB` | BCM → CAN Bus | Cyclic `100 ms` | `4` | **Byte 0:** Flags (`b0:Locked`, `b1:EngineOn`, `b2:MirrorsFolded`, `b3:TrunkOpen`, `b4:BlinkerActive`)<br>**Byte 1:** Door Ajar (`b0:FL`, `b1:FR`, `b2:RL`, `b3:RR`)<br>**Byte 2:** `WindowPos_Pct` (`0..100`)<br>**Byte 3:** `WindowMotion` (`0=STOP`, `1=UP`, `2=DOWN`) |
 
 ---
@@ -167,14 +181,15 @@ void Send_FobCmd_CAN(Fob_CmdReqType cmd) {
 
 | File | Description |
 | :--- | :--- |
-| `car_bmw.html` | Main 3D BMW X5 BCM simulator UI, Three.js scene, state machine, UART & CAN (WebSocket/SLCAN) transport |
-| `bmw_x5_rigged.glb` | Pre-rigged 2019 BMW X5 GLB model with pivoted doors, roll-down windows, folding mirrors, tailgate & light materials |
+| `car_bmw.html` | Main 3D BMW X5 BCM simulator UI, Three.js scene, engine start/stop, exterior lights, dimmed windshield, wipers, washer spray, UART & CAN (WebSocket/SLCAN) transport |
+| `bmw_x5_rigged.glb` | Pre-rigged 2019 BMW X5 GLB model with pivoted doors, roll-down windows, folding mirrors, tailgate, separate front windshield, front wipers & light materials |
 | `bmw_x5_model.js` | Base64-encoded bundle of `bmw_x5_rigged.glb` for zero-CORS `file://` loading |
 | `2019_bmw_x5_xdrive30d.glb` | Original unmodified Sketchfab 2019 BMW X5 source GLB |
 | `bcm_car_access.dbc` | CAN database defining `0x110 FOB_CMD_REQ` and `0x210 BCM_STATUS_FB` signals and value tables |
 | `can_bridge.py` | Local CAN ↔ WebSocket bridge (built-in Virtual CAN + optional `python-can` hardware support) |
 | `can_test_sender.py` | Interactive / automated CAN frame injector and `0x210` telemetry monitor |
 | `requirements.txt` | Optional `python-can` and `cantools` dependencies for real CAN hardware |
+| `BCM_Specification.docx` | Body Control Module functional specification document |
 
 ---
 

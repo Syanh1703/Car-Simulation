@@ -160,6 +160,9 @@
         <button data-cam="default" class="cam-btn active bg-[#cc0000] text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg shadow-xs transition cursor-pointer">
           3/4 Mũi Tên Xanh
         </button>
+        <button data-cam="windshield" class="cam-btn text-slate-700 hover:bg-slate-100 text-[11px] font-medium px-2 py-1 rounded-lg transition cursor-pointer">
+          Kính Lái
+        </button>
         <button data-cam="side" class="cam-btn text-slate-700 hover:bg-slate-100 text-[11px] font-medium px-2 py-1 rounded-lg transition cursor-pointer">
           Ngang Xe
         </button>
@@ -170,6 +173,17 @@
           Từ Trên
         </button>
       </div>
+
+      <!-- Top-Left Automotive ENGINE START / STOP Push Button -->
+      <button id="btn-engine-start-stop" onclick="toggleEngineStartStop()" title="Nhấn để Khởi động / Tắt động cơ (tự động bật/tắt đèn xe)"
+        class="group absolute top-[86px] left-3 z-20 w-[78px] h-[78px] rounded-full p-[5px] bg-gradient-to-b from-slate-600 via-slate-900 to-black shadow-[0_8px_22px_rgba(15,23,42,0.45)] border-2 border-slate-500/80 hover:brightness-110 active:scale-95 transition-all duration-150 cursor-pointer flex items-center justify-center">
+        <div class="w-full h-full rounded-full bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950 border border-slate-600/60 shadow-inner flex flex-col items-center justify-center gap-[2px] text-white">
+          <span id="engine-btn-led" class="w-5 h-1.5 rounded-full bg-slate-500 transition-all duration-200 mb-0.5"></span>
+          <span class="text-[8px] font-bold tracking-[0.14em] text-slate-300 leading-none">ENGINE</span>
+          <span class="text-[11px] font-extrabold tracking-wider leading-tight">START</span>
+          <span class="text-[11px] font-extrabold tracking-wider leading-none -mt-[1px]">STOP</span>
+        </div>
+      </button>
 
       <!-- Top-Right Live BCM Telemetry HUD -->
       <div class="absolute top-3 right-3 z-20 bg-white/92 backdrop-blur-md p-2.5 rounded-2xl shadow-md border border-slate-200/90 text-[11px] space-y-1.5 min-w-[195px] sm:min-w-[225px]">
@@ -210,6 +224,16 @@
           <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
             <div id="hud-win-bar" class="h-full bg-sky-600 transition-all duration-75" style="width: 100%"></div>
           </div>
+        </div>
+        <!-- Windshield Wiper Live Status -->
+        <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70 flex items-center justify-between">
+          <span class="text-[10px] font-semibold text-slate-600">Gạt mưa kính lái:</span>
+          <span id="hud-wiper" class="font-mono-code font-bold text-slate-600">OFF (Tắt)</span>
+        </div>
+        <!-- Exterior Lights Live Status -->
+        <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70 flex items-center justify-between">
+          <span class="text-[10px] font-semibold text-slate-600">Hệ thống đèn xe:</span>
+          <span id="hud-lights" class="font-mono-code font-bold text-slate-600">OFF (Tắt)</span>
         </div>
       </div>
 
@@ -404,6 +428,93 @@
           </div>
         </div>
 
+        <!-- Scenario 5: Front Windshield Wiper, Washer Spray & Windshield Dimmer -->
+        <div class="border border-cyan-200 rounded-xl p-3 space-y-2.5 bg-cyan-50/40 shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-cyan-950">5. Gạt Mưa, Rửa Kính & Độ Tối Kính Lái</span>
+            <span id="side-wiper-badge" class="text-[10px] font-mono-code bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-bold">OFF</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1">
+            <button onclick="setWiperMode('OFF')" data-wiper="OFF" class="wiper-btn py-1.5 px-1 rounded-lg bg-slate-700 text-white font-semibold text-[10px] transition cursor-pointer">
+              Tắt
+            </button>
+            <button onclick="setWiperMode('SINGLE')" data-wiper="SINGLE" class="wiper-btn py-1.5 px-1 rounded-lg bg-white hover:bg-cyan-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer">
+              Gạt 1x
+            </button>
+            <button onclick="setWiperMode('INT')" data-wiper="INT" class="wiper-btn py-1.5 px-1 rounded-lg bg-white hover:bg-cyan-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer">
+              INT
+            </button>
+            <button onclick="setWiperMode('LOW')" data-wiper="LOW" class="wiper-btn py-1.5 px-1 rounded-lg bg-white hover:bg-cyan-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer">
+              LOW
+            </button>
+            <button onclick="setWiperMode('HIGH')" data-wiper="HIGH" class="wiper-btn py-1.5 px-1 rounded-lg bg-white hover:bg-cyan-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer">
+              HIGH
+            </button>
+          </div>
+
+          <!-- Windshield Washer Spray Controls -->
+          <div class="bg-sky-50/90 px-2.5 py-2 rounded-lg border border-sky-200/80 space-y-2">
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btn-hold-washer"
+                class="keyfob-btn py-1.5 px-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold text-[11px] transition cursor-pointer flex items-center justify-center gap-1">
+                <span>💦 Giữ Phun Nước</span>
+              </button>
+              <button onclick="triggerAutoWashCycle()"
+                class="py-1.5 px-2 rounded-lg bg-cyan-700 hover:bg-cyan-800 active:scale-95 text-white font-semibold text-[11px] transition cursor-pointer flex items-center justify-center gap-1">
+                <span>🚿 Rửa Kính (Auto)</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-2 text-[10px]">
+              <span class="font-semibold text-slate-600 whitespace-nowrap">Nước rửa kính:</span>
+              <div class="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="washer-fluid-bar" class="h-full bg-sky-500 transition-all duration-150" style="width: 100%"></div>
+              </div>
+              <span id="washer-fluid-pct" class="font-mono-code font-bold text-sky-700 w-8 text-right">100%</span>
+              <button onclick="refillWasherFluid()" title="Nạp đầy nước rửa kính"
+                class="px-1.5 py-0.5 rounded bg-white hover:bg-sky-100 text-sky-700 border border-sky-300 font-semibold cursor-pointer">
+                Nạp
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white/80 px-2.5 py-2 rounded-lg border border-cyan-200/70 space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-semibold text-slate-700">Độ tối kính lái (Dimmer):</span>
+              <span id="windshield-dim-label" class="font-mono-code font-bold text-cyan-800">72%</span>
+            </div>
+            <input id="windshield-dim-slider" type="range" min="30" max="92" value="72"
+              class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-cyan-700" />
+          </div>
+        </div>
+
+        <!-- Scenario 6: Exterior Lights Simulation (DRL / Low Beam / High Beam / Hazard) -->
+        <div class="border border-amber-200 rounded-xl p-3 space-y-2 bg-amber-50/40 shadow-2xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-amber-950">6. Hệ Thống Đèn Xe (Headlights & Taillights)</span>
+            <span id="side-lights-badge" class="text-[10px] font-mono-code bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-bold">OFF</span>
+          </div>
+          <p class="text-[11px] text-slate-600 leading-relaxed">
+            Tự động bật <strong>Đèn Cốt (LOW)</strong> khi khởi động động cơ và tắt khi tắt máy. Có thể điều chỉnh thủ công bên dưới:
+          </p>
+          <div class="grid grid-cols-5 gap-1">
+            <button onclick="setLightsMode('OFF')" data-lights="OFF" class="lights-btn py-1.5 px-1 rounded-lg bg-slate-700 text-white font-semibold text-[10px] transition cursor-pointer">
+              Tắt
+            </button>
+            <button onclick="setLightsMode('DRL')" data-lights="DRL" class="lights-btn py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer">
+              DRL
+            </button>
+            <button onclick="setLightsMode('LOW')" data-lights="LOW" class="lights-btn py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer">
+              Cốt (LOW)
+            </button>
+            <button onclick="setLightsMode('HIGH')" data-lights="HIGH" class="lights-btn py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer">
+              Pha (HIGH)
+            </button>
+            <button id="btn-hazard-toggle" onclick="toggleHazardLights()" class="py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-amber-700 border border-amber-300 font-bold text-[10px] transition cursor-pointer">
+              ⚠️ Hazard
+            </button>
+          </div>
+        </div>
+
       </div>
 
       <!-- TAB 2: LIVE UART SERIAL MONITOR -->
@@ -572,6 +683,18 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       lastCmd: 'FOB_NO_REQ_CMD',
       // Turn signal blink timer (flashes 1 time cleanly on valid action)
       blinkerTimer: 0,
+      // Front windshield wiper, washer spray & front windshield dimmer
+      wiperMode: 'OFF',         // 'OFF' | 'SINGLE' | 'INT' | 'LOW' | 'HIGH'
+      wiperPhase: 0,            // 0..1 sweep progress (0=parked, 0.5=top, 1=parked)
+      wiperPauseTimer: 0,       // Intermittent pause countdown (seconds)
+      windshieldDimPct: 72,     // Dimmed front windshield opacity (30..92%)
+      washerHoldActive: false,  // True while holding spray button
+      washerAutoTimer: 0,       // Remaining seconds for 1-click auto wash burst
+      washerPostWipes: 0,       // Automatic clean-up wiper passes after spray stops
+      washerFluidPct: 100,      // Washer reservoir level (0..100%)
+      // Exterior lighting simulation
+      lightsMode: 'OFF',        // 'OFF' | 'DRL' | 'LOW' | 'HIGH'
+      hazardOn: false,          // Continuous 4-way hazard blinkers
       doors: {
         FL: { ajar: false, currentAngle: 0, targetAngle: 0 },
         FR: { ajar: false, currentAngle: 0, targetAngle: 0 },
@@ -595,12 +718,57 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
     const windowMeshes = {};
     const mirrorPivots = {};
     let trunkPivot = null;
+    let wiperPivotL = null, wiperPivotR = null;
+    const wiperBasePosL = new THREE.Vector3();
+    const wiperBasePosR = new THREE.Vector3();
+    // Outward normal axes of the curved BMW X5 front windshield for realistic wiper sweep
+    const WIPER_AXIS_L = new THREE.Vector3(0.5384, 0.8427, 0.0).normalize();
+    const WIPER_AXIS_R = new THREE.Vector3(0.45, 0.87, 0.19).normalize();
     const hotspotAnchors = {};
 
-    // Dynamic Emissive Materials for Headlights, Taillights & Turn Signals
-    let headlightMat = null, headlightInnerMat = null;
+    // Dynamic Emissive Materials for Headlights, Taillights, Turn Signals & Dimmed Front Windshield
+    let headlightMat = null, headlightInnerMat = null, laserAccentMat = null;
     let taillightMat = null, taillightGlassMat = null;
     let blinkerMat = null;
+    let frontWindshieldMat = null;
+
+    // 3D Volumetric Light Rig (Headlight lens halos, beam cones, floor pools, spotlights & rear halos)
+    const lightRig = {
+      headlightHalos: [],
+      beamCones: [],
+      floorPools: [],
+      headlightSpots: [],
+      taillightHalos: [],
+      rearFloorPool: null,
+      blinkerHalos: [],
+      curBeamIntensity: 0,
+      curDrlIntensity: 0,
+      curTailIntensity: 0
+    };
+
+    // 3D Windshield Washer Water Spray & Dynamic Wet-Glass Droplet System
+    const WASHER_NOZZLES = [
+      new THREE.Vector3(1.23, 1.18, -0.34), // Driver-side cowl nozzle
+      new THREE.Vector3(1.23, 1.18,  0.34)  // Passenger-side cowl nozzle
+    ];
+    const washerRig = {
+      particleCount: 340,
+      points: null,
+      positions: null,
+      velocities: null,
+      ages: null,
+      lifetimes: null,
+      nozzleIndex: null,
+      fanMeshes: [],
+      wetCanvas: null,
+      wetCtx: null,
+      wetTexture: null,
+      wetOverlayMesh: null,
+      wetDirty: false,
+      dryAccumulator: 0,
+      curSprayAlpha: 0,
+      prevSweepNorm: 0
+    };
 
     // Camera spherical orbit state
     const cameraTarget = new THREE.Vector3(0, 0.78, 0);
@@ -780,9 +948,56 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       mirrorPivots.FR = chassisVibrationGroup.getObjectByName('Mirror_FR');
       trunkPivot = chassisVibrationGroup.getObjectByName('Trunk');
 
+      // Bind front windshield wipers (Driver L & Passenger R) & dimmed front windshield material
+      wiperPivotL = chassisVibrationGroup.getObjectByName('Wiper_L');
+      wiperPivotR = chassisVibrationGroup.getObjectByName('Wiper_R');
+      if (wiperPivotL) wiperBasePosL.copy(wiperPivotL.position);
+      if (wiperPivotR) wiperBasePosR.copy(wiperPivotR.position);
+
+      frontWindshieldMat = new THREE.MeshStandardMaterial({
+        color: 0x1e293b,
+        transparent: true,
+        opacity: bcmState.windshieldDimPct / 100,
+        roughness: 0.16,
+        metalness: 0.08,
+        envMapIntensity: 0.30,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+
+      const wiperArmMat = new THREE.MeshStandardMaterial({
+        color: 0x111827,
+        roughness: 0.48,
+        metalness: 0.18,
+        envMapIntensity: 0.45,
+        side: THREE.DoubleSide
+      });
+
+      const frontWindshieldNode = chassisVibrationGroup.getObjectByName('FrontWindshield');
+      if (frontWindshieldNode) {
+        frontWindshieldNode.traverse((child) => {
+          if (child.isMesh) {
+            child.material = frontWindshieldMat;
+            child.castShadow = false;
+            child.receiveShadow = true;
+          }
+        });
+      }
+      [wiperPivotL, wiperPivotR].forEach((wp) => {
+        if (!wp) return;
+        wp.traverse((child) => {
+          if (child.isMesh) {
+            child.material = wiperArmMat;
+            child.castShadow = true;
+            child.receiveShadow = true;
+          }
+        });
+      });
+
       // Tune materials, shadows, glass rendering & bind dynamic emissive light materials
       carGroup.traverse((obj) => {
         if (!obj.isMesh) return;
+        if (obj.material === frontWindshieldMat || obj.material === wiperArmMat) return;
 
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
         let isTransparentMesh = false;
@@ -818,6 +1033,11 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
             mat.metalness = 0.92;
             mat.roughness = 0.12;
             mat.envMapIntensity = 1.35;
+          } else if (mName === '1_BMW_X5_M50i_lambert10SG1') {
+            // BMW Laserlight signature blue accent inside headlights
+            laserAccentMat = mat;
+            mat.emissive = new THREE.Color(0x2563eb);
+            mat.emissiveIntensity = 0.08;
           } else if (mName === 'BMW_Headlight_DRL') {
             headlightMat = mat;
             mat.color = new THREE.Color(0xf8fafc);
@@ -848,7 +1068,462 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         obj.receiveShadow = true;
       });
 
+      buildBMWLightingRig();
+      buildWasherSpraySystem(frontWindshieldNode);
       syncUIWithState();
+    }
+
+    function createRadialGlowTexture(innerRGBA, midRGBA, outerRGBA) {
+      const size = 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createRadialGradient(size / 2, size / 2, 2, size / 2, size / 2, size / 2);
+      grad.addColorStop(0.0, innerRGBA);
+      grad.addColorStop(0.32, midRGBA);
+      grad.addColorStop(1.0, outerRGBA);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function createBeamConeTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      // Cylinder V=1 is top (narrow, near headlight), V=0 is bottom (wide, far end)
+      const grad = ctx.createLinearGradient(0, 0, 0, 128);
+      grad.addColorStop(0.0, 'rgba(224, 242, 254, 0.92)');
+      grad.addColorStop(0.35, 'rgba(219, 234, 254, 0.42)');
+      grad.addColorStop(0.75, 'rgba(186, 230, 253, 0.12)');
+      grad.addColorStop(1.0, 'rgba(186, 230, 253, 0.0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 128);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function buildBMWLightingRig() {
+      const whiteHaloTex = createRadialGlowTexture(
+        'rgba(255, 255, 255, 1.0)',
+        'rgba(219, 240, 255, 0.65)',
+        'rgba(186, 230, 253, 0.0)'
+      );
+      const redHaloTex = createRadialGlowTexture(
+        'rgba(255, 80, 80, 1.0)',
+        'rgba(239, 35, 35, 0.55)',
+        'rgba(185, 28, 28, 0.0)'
+      );
+      const amberHaloTex = createRadialGlowTexture(
+        'rgba(255, 210, 90, 1.0)',
+        'rgba(245, 158, 11, 0.65)',
+        'rgba(217, 119, 6, 0.0)'
+      );
+      const floorPoolTex = createRadialGlowTexture(
+        'rgba(255, 252, 235, 0.85)',
+        'rgba(224, 242, 254, 0.42)',
+        'rgba(224, 242, 254, 0.0)'
+      );
+      const beamTex = createBeamConeTexture();
+
+      // 1. Four BMW Headlight Projector Lens Glow Halos (Inner & Outer Left/Right)
+      const hlCoords = [
+        { x: 2.30, y: 0.86, z: -0.63, scale: 0.48 },
+        { x: 2.30, y: 0.86, z:  0.63, scale: 0.48 },
+        { x: 2.18, y: 0.87, z: -0.79, scale: 0.54 },
+        { x: 2.18, y: 0.87, z:  0.79, scale: 0.54 }
+      ];
+      hlCoords.forEach((c) => {
+        const mat = new THREE.SpriteMaterial({
+          map: whiteHaloTex,
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const sp = new THREE.Sprite(mat);
+        sp.position.set(c.x, c.y, c.z);
+        sp.scale.set(c.scale, c.scale, 1);
+        chassisVibrationGroup.add(sp);
+        lightRig.headlightHalos.push({ sprite: sp, baseScale: c.scale });
+      });
+
+      // 2. Left & Right Volumetric Headlight Beam Cones + Real SpotLights + Floor Light Pools
+      [-0.72, 0.72].forEach((zPos) => {
+        const coneLen = 2.9;
+        const coneGeo = new THREE.CylinderGeometry(0.10, 0.62, coneLen, 24, 1, true);
+        // Shift cylinder so narrow tip starts at origin and extends along +X
+        coneGeo.rotateZ(Math.PI / 2);
+        coneGeo.translate(coneLen / 2, 0, 0);
+
+        const coneMat = new THREE.MeshBasicMaterial({
+          map: beamTex,
+          color: 0xf0f9ff,
+          transparent: true,
+          opacity: 0.0,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const coneMesh = new THREE.Mesh(coneGeo, coneMat);
+        coneMesh.position.set(2.24, 0.85, zPos);
+        coneMesh.rotation.z = -0.13; // Slight downward low-beam dip toward road
+        chassisVibrationGroup.add(coneMesh);
+        lightRig.beamCones.push(coneMesh);
+
+        // Soft illuminated light pool on the ground ahead of each headlight
+        const poolGeo = new THREE.PlaneGeometry(3.2, 1.45);
+        const poolMat = new THREE.MeshBasicMaterial({
+          map: floorPoolTex,
+          color: 0xfef9c3,
+          transparent: true,
+          opacity: 0.0,
+          depthWrite: false
+        });
+        const poolMesh = new THREE.Mesh(poolGeo, poolMat);
+        poolMesh.rotation.x = -Math.PI / 2;
+        poolMesh.position.set(3.95, 0.008, zPos * 1.15);
+        carGroup.add(poolMesh);
+        lightRig.floorPools.push(poolMesh);
+
+        // Real Three.js SpotLight casting light forward onto the floor
+        const spot = new THREE.SpotLight(0xf0f9ff, 0.0, 9.5, Math.PI / 4.8, 0.55, 1.4);
+        spot.position.set(2.25, 0.86, zPos);
+        const target = new THREE.Object3D();
+        target.position.set(5.4, 0.0, zPos * 1.15);
+        chassisVibrationGroup.add(target);
+        spot.target = target;
+        chassisVibrationGroup.add(spot);
+        lightRig.headlightSpots.push(spot);
+      });
+
+      // 3. Rear BMW 3D Taillight Crimson Glow Halos (Outer on Chassis + Inner on Trunk so they lift with tailgate!)
+      const outerTailCoords = [
+        { x: -2.26, y: 1.12, z: -0.78, sx: 0.56, sy: 0.30 },
+        { x: -2.26, y: 1.12, z:  0.78, sx: 0.56, sy: 0.30 }
+      ];
+      outerTailCoords.forEach((c) => {
+        const mat = new THREE.SpriteMaterial({
+          map: redHaloTex,
+          color: 0xff2a2a,
+          transparent: true,
+          opacity: 0.0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const sp = new THREE.Sprite(mat);
+        sp.position.set(c.x, c.y, c.z);
+        sp.scale.set(c.sx, c.sy, 1);
+        chassisVibrationGroup.add(sp);
+        lightRig.taillightHalos.push(sp);
+      });
+
+      if (trunkPivot) {
+        [-0.54, 0.54].forEach((zPos) => {
+          const mat = new THREE.SpriteMaterial({
+            map: redHaloTex,
+            color: 0xff2a2a,
+            transparent: true,
+            opacity: 0.0,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          });
+          const sp = new THREE.Sprite(mat);
+          sp.position.set(-0.64, -0.57, zPos);
+          sp.scale.set(0.46, 0.26, 1);
+          trunkPivot.add(sp);
+          lightRig.taillightHalos.push(sp);
+        });
+      }
+
+      // Subtle crimson ground spill behind rear bumper
+      const rearPoolMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.7, 2.2),
+        new THREE.MeshBasicMaterial({
+          map: redHaloTex,
+          color: 0xef4444,
+          transparent: true,
+          opacity: 0.0,
+          depthWrite: false
+        })
+      );
+      rearPoolMesh.rotation.x = -Math.PI / 2;
+      rearPoolMesh.position.set(-2.95, 0.008, 0);
+      carGroup.add(rearPoolMesh);
+      lightRig.rearFloorPool = rearPoolMesh;
+
+      // 4. Amber Turn-Signal / Hazard Glow Halos (Front Eyebrows + Rear Corners)
+      const blinkCoords = [
+        { x: 2.20, y: 0.93, z: -0.76, s: 0.44 },
+        { x: 2.20, y: 0.93, z:  0.76, s: 0.44 },
+        { x: -2.28, y: 1.13, z: -0.76, s: 0.42 },
+        { x: -2.28, y: 1.13, z:  0.76, s: 0.42 }
+      ];
+      blinkCoords.forEach((c) => {
+        const mat = new THREE.SpriteMaterial({
+          map: amberHaloTex,
+          color: 0xffaa00,
+          transparent: true,
+          opacity: 0.0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const sp = new THREE.Sprite(mat);
+        sp.position.set(c.x, c.y, c.z);
+        sp.scale.set(c.s, c.s * 0.65, 1);
+        chassisVibrationGroup.add(sp);
+        lightRig.blinkerHalos.push(sp);
+      });
+    }
+
+    function buildWasherSpraySystem(frontWindshieldNode) {
+      // 1. Dynamic Wet-Windshield Canvas Overlay (cloned from FrontWindshield with exact planar Z/Y UVs)
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const wetTex = new THREE.CanvasTexture(canvas);
+      wetTex.minFilter = THREE.LinearFilter;
+      wetTex.magFilter = THREE.LinearFilter;
+      wetTex.needsUpdate = true;
+
+      washerRig.wetCanvas = canvas;
+      washerRig.wetCtx = ctx;
+      washerRig.wetTexture = wetTex;
+
+      if (frontWindshieldNode) {
+        frontWindshieldNode.traverse((child) => {
+          if (!child.isMesh || washerRig.wetOverlayMesh) return;
+          const geo = child.geometry.clone();
+          const posAttr = geo.attributes.position;
+          const uvs = new Float32Array(posAttr.count * 2);
+          for (let i = 0; i < posAttr.count; i++) {
+            const y = posAttr.getY(i);
+            const z = posAttr.getZ(i);
+            // Map carZ [-0.80..+0.80] -> u [0..1], carY [1.12..1.66] -> v [0..1]
+            uvs[i * 2] = (z + 0.80) / 1.60;
+            uvs[i * 2 + 1] = (y - 1.12) / 0.54;
+          }
+          geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+
+          const wetMat = new THREE.MeshBasicMaterial({
+            map: wetTex,
+            transparent: true,
+            opacity: 0.96,
+            side: THREE.DoubleSide,
+            depthWrite: false
+          });
+          const overlay = new THREE.Mesh(geo, wetMat);
+          // Offset +4mm outward along windshield normal so there is zero Z-fighting
+          overlay.position.set(WIPER_AXIS_L.x * 0.005, WIPER_AXIS_L.y * 0.005, 0);
+          overlay.renderOrder = 2;
+          chassisVibrationGroup.add(overlay);
+          washerRig.wetOverlayMesh = overlay;
+        });
+      }
+
+      // 2. Dual Translucent Washer Fluid Fan-Mist Sheets (from Left & Right Cowl Nozzles onto Glass)
+      const fanTex = (() => {
+        const c = document.createElement('canvas');
+        c.width = 128;
+        c.height = 128;
+        const g = c.getContext('2d');
+        const grad = g.createLinearGradient(0, 128, 0, 0);
+        grad.addColorStop(0.0, 'rgba(56, 189, 248, 0.88)');
+        grad.addColorStop(0.35, 'rgba(125, 211, 252, 0.55)');
+        grad.addColorStop(0.8, 'rgba(224, 242, 254, 0.28)');
+        grad.addColorStop(1.0, 'rgba(224, 242, 254, 0.0)');
+        g.fillStyle = grad;
+        g.beginPath();
+        g.moveTo(60, 128);
+        g.lineTo(68, 128);
+        g.lineTo(124, 0);
+        g.lineTo(4, 0);
+        g.closePath();
+        g.fill();
+        return new THREE.CanvasTexture(c);
+      })();
+
+      WASHER_NOZZLES.forEach((nozzlePos) => {
+        const fanLen = 0.56;
+        const fanGeo = new THREE.PlaneGeometry(0.46, fanLen);
+        // Shift so bottom edge sits at origin (nozzle) and extends along +Y before orienting
+        fanGeo.translate(0, fanLen / 2, 0);
+        const fanMat = new THREE.MeshBasicMaterial({
+          map: fanTex,
+          transparent: true,
+          opacity: 0.0,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const fanMesh = new THREE.Mesh(fanGeo, fanMat);
+        fanMesh.position.copy(nozzlePos);
+        // Aim fan backward (-X) and upward (+Y) directly onto the mid-windshield
+        const targetPt = new THREE.Vector3(0.76, 1.42, nozzlePos.z * 1.04);
+        const dir = new THREE.Vector3().subVectors(targetPt, nozzlePos).normalize();
+        const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+        fanMesh.quaternion.copy(quat);
+        // Rotate around its own length axis so fan fans out horizontally across Z!
+        fanMesh.rotateY(Math.PI / 2);
+        fanMesh.visible = false;
+        chassisVibrationGroup.add(fanMesh);
+        washerRig.fanMeshes.push(fanMesh);
+      });
+
+      // 3. 3D Water Droplet Spray Particles (THREE.Points)
+      const count = washerRig.particleCount;
+      const positions = new Float32Array(count * 3);
+      const velocities = new Float32Array(count * 3);
+      const ages = new Float32Array(count);
+      const lifetimes = new Float32Array(count);
+      const nozzleIndex = new Uint8Array(count);
+
+      for (let i = 0; i < count; i++) {
+        positions[i * 3] = 0;
+        positions[i * 3 + 1] = -20; // Hidden below ground when inactive
+        positions[i * 3 + 2] = 0;
+        ages[i] = 99;
+        lifetimes[i] = 0.35 + Math.random() * 0.25;
+        nozzleIndex[i] = i % 2;
+      }
+
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+      const dropTex = createRadialGlowTexture(
+        'rgba(255, 255, 255, 0.98)',
+        'rgba(56, 189, 248, 0.85)',
+        'rgba(56, 189, 248, 0.0)'
+      );
+      const pMat = new THREE.PointsMaterial({
+        map: dropTex,
+        color: 0xe0f2fe,
+        size: 0.055,
+        sizeAttenuation: true,
+        transparent: true,
+        opacity: 0.92,
+        depthWrite: false
+      });
+
+      const pts = new THREE.Points(pGeo, pMat);
+      pts.frustumCulled = false;
+      chassisVibrationGroup.add(pts);
+
+      washerRig.points = pts;
+      washerRig.positions = positions;
+      washerRig.velocities = velocities;
+      washerRig.ages = ages;
+      washerRig.lifetimes = lifetimes;
+      washerRig.nozzleIndex = nozzleIndex;
+    }
+
+    function spawnWasherParticle(i) {
+      const nIdx = washerRig.nozzleIndex[i];
+      const noz = WASHER_NOZZLES[nIdx];
+      const j = i * 3;
+      washerRig.positions[j]     = noz.x + (Math.random() - 0.5) * 0.015;
+      washerRig.positions[j + 1] = noz.y + (Math.random() - 0.5) * 0.01;
+      washerRig.positions[j + 2] = noz.z + (Math.random() - 0.5) * 0.02;
+
+      // Fan spray velocity shooting backward (-X) and upward (+Y) across windshield
+      const fanSpread = (Math.random() - 0.5) * 1.15;
+      washerRig.velocities[j]     = -(1.30 + Math.random() * 0.50);
+      washerRig.velocities[j + 1] =  (1.05 + Math.random() * 0.52);
+      washerRig.velocities[j + 2] = fanSpread;
+      washerRig.ages[i] = 0;
+      washerRig.lifetimes[i] = 0.28 + Math.random() * 0.24;
+    }
+
+    function worldYZToWetCanvas(y, z) {
+      const u = (z + 0.80) / 1.60;
+      const v = (y - 1.12) / 0.54;
+      return {
+        x: u * 512,
+        y: (1 - v) * 256
+      };
+    }
+
+    function depositWaterSplat(y, z) {
+      const ctx = washerRig.wetCtx;
+      if (!ctx) return;
+      const pt = worldYZToWetCanvas(y, z);
+      if (pt.x < 10 || pt.x > 502 || pt.y < 10 || pt.y > 246) return;
+
+      // Soft translucent washer mist halo
+      const rMist = 8 + Math.random() * 14;
+      const grad = ctx.createRadialGradient(pt.x, pt.y, 1, pt.x, pt.y, rMist);
+      grad.addColorStop(0.0, 'rgba(186, 230, 253, 0.36)');
+      grad.addColorStop(0.55, 'rgba(56, 189, 248, 0.20)');
+      grad.addColorStop(1.0, 'rgba(56, 189, 248, 0.0)');
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, rMist, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crisp bright water droplet bead
+      const rDrop = 2.0 + Math.random() * 3.2;
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.72)';
+      ctx.beginPath();
+      ctx.arc(pt.x + (Math.random() - 0.5) * 8, pt.y + (Math.random() - 0.5) * 6, rDrop, 0, Math.PI * 2);
+      ctx.fill();
+
+      washerRig.wetDirty = true;
+    }
+
+    function eraseWiperSweepOnCanvas(fromNorm, toNorm) {
+      const ctx = washerRig.wetCtx;
+      if (!ctx) return;
+      const steps = Math.max(2, Math.ceil(Math.abs(toNorm - fromNorm) * 45));
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 14;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.92)';
+
+      // Local blade endpoints relative to Wiper_L & Wiper_R pivots
+      const lInner = new THREE.Vector3(-0.07, 0.05, 0.19);
+      const lOuter = new THREE.Vector3(-0.05, 0.05, 0.86);
+      const rInner = new THREE.Vector3(-0.13, 0.03, 0.42);
+      const rOuter = new THREE.Vector3(-0.24, 0.02, 0.85);
+      const p1 = new THREE.Vector3();
+      const p2 = new THREE.Vector3();
+
+      for (let s = 0; s <= steps; s++) {
+        const t = fromNorm + (toNorm - fromNorm) * (s / steps);
+
+        // Driver blade L
+        const angL = -1.38 * t;
+        p1.copy(lInner).applyAxisAngle(WIPER_AXIS_L, angL).add(wiperBasePosL);
+        p2.copy(lOuter).applyAxisAngle(WIPER_AXIS_L, angL).add(wiperBasePosL);
+        const cL1 = worldYZToWetCanvas(p1.y, p1.z);
+        const cL2 = worldYZToWetCanvas(p2.y, p2.z);
+        ctx.beginPath();
+        ctx.moveTo(cL1.x, cL1.y);
+        ctx.lineTo(cL2.x, cL2.y);
+        ctx.stroke();
+
+        // Passenger blade R
+        const angR = -1.36 * t;
+        p1.copy(rInner).applyAxisAngle(WIPER_AXIS_R, angR).add(wiperBasePosR);
+        p2.copy(rOuter).applyAxisAngle(WIPER_AXIS_R, angR).add(wiperBasePosR);
+        const cR1 = worldYZToWetCanvas(p1.y, p1.z);
+        const cR2 = worldYZToWetCanvas(p2.y, p2.z);
+        ctx.beginPath();
+        ctx.moveTo(cR1.x, cR1.y);
+        ctx.lineTo(cR2.x, cR2.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+      washerRig.wetDirty = true;
     }
 
     function loadBMWX5Model() {
@@ -947,6 +1622,10 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
             targetSpherical.radius = 7.2;
             targetSpherical.theta = 0.42;
             targetSpherical.phi = 1.05;
+          } else if (preset === 'windshield') {
+            targetSpherical.radius = 5.4;
+            targetSpherical.theta = 1.48;
+            targetSpherical.phi = 1.14;
           } else if (preset === 'side') {
             targetSpherical.radius = 7.0;
             targetSpherical.theta = 0.0;
@@ -1069,12 +1748,26 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       document.getElementById('hud-last-cmd').textContent = bcmState.lastCmd;
 
       const hudEngine = document.getElementById('hud-engine');
+      const engineBtn = document.getElementById('btn-engine-start-stop');
+      const engineBtnLed = document.getElementById('engine-btn-led');
       if (bcmState.engineOn) {
         hudEngine.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> ON (Nổ máy)`;
         hudEngine.className = 'font-bold text-emerald-700 flex items-center gap-1.5';
+        if (engineBtn) {
+          engineBtn.className = 'group absolute top-[86px] left-3 z-20 w-[78px] h-[78px] rounded-full p-[5px] bg-gradient-to-b from-slate-600 via-slate-900 to-black shadow-[0_0_20px_rgba(34,197,94,0.55)] border-2 border-emerald-400 hover:brightness-110 active:scale-95 transition-all duration-150 cursor-pointer flex items-center justify-center';
+        }
+        if (engineBtnLed) {
+          engineBtnLed.className = 'w-5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#4ade80] transition-all duration-200 mb-0.5';
+        }
       } else {
         hudEngine.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> OFF (Tắt)`;
         hudEngine.className = 'font-bold text-slate-600 flex items-center gap-1.5';
+        if (engineBtn) {
+          engineBtn.className = 'group absolute top-[86px] left-3 z-20 w-[78px] h-[78px] rounded-full p-[5px] bg-gradient-to-b from-slate-600 via-slate-900 to-black shadow-[0_8px_22px_rgba(15,23,42,0.45)] border-2 border-slate-500/80 hover:brightness-110 active:scale-95 transition-all duration-150 cursor-pointer flex items-center justify-center';
+        }
+        if (engineBtnLed) {
+          engineBtnLed.className = 'w-5 h-1.5 rounded-full bg-slate-500 transition-all duration-200 mb-0.5';
+        }
       }
 
       const hudLock = document.getElementById('hud-lock');
@@ -1089,7 +1782,252 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       hudTrunk.textContent = bcmState.trunkOpen ? 'MỞ (Open)' : 'ĐÓNG (Closed)';
       hudTrunk.className = bcmState.trunkOpen ? 'font-bold text-amber-600' : 'font-bold text-slate-700';
 
+      const hudWiper = document.getElementById('hud-wiper');
+      const isSprayingNow = isWasherActivelySpraying();
+      if (hudWiper) {
+        const wiperLabels = {
+          OFF: 'OFF (Tắt)',
+          SINGLE: '1x (Gạt đơn)',
+          INT: 'INT (Chậm)',
+          LOW: 'LOW (Thường)',
+          HIGH: 'HIGH (Nhanh)'
+        };
+        if (isSprayingNow) {
+          hudWiper.textContent = '💦 Đang phun rửa';
+          hudWiper.className = 'font-mono-code font-bold text-sky-600';
+        } else if (bcmState.washerPostWipes > 0 && bcmState.wiperMode === 'OFF') {
+          hudWiper.textContent = `Gạt khô (${bcmState.washerPostWipes}x)`;
+          hudWiper.className = 'font-mono-code font-bold text-cyan-700';
+        } else {
+          hudWiper.textContent = wiperLabels[bcmState.wiperMode] || bcmState.wiperMode;
+          hudWiper.className = bcmState.wiperMode === 'OFF'
+            ? 'font-mono-code font-bold text-slate-600'
+            : 'font-mono-code font-bold text-cyan-700';
+        }
+      }
+
+      const sideWiperBadge = document.getElementById('side-wiper-badge');
+      if (sideWiperBadge) {
+        sideWiperBadge.textContent = isSprayingNow ? 'WASH 💦'
+          : (bcmState.washerPostWipes > 0 && bcmState.wiperMode === 'OFF') ? `CLEAN (${bcmState.washerPostWipes}x)`
+          : bcmState.wiperMode;
+        sideWiperBadge.className = (bcmState.wiperMode === 'OFF' && !isSprayingNow && bcmState.washerPostWipes === 0)
+          ? 'text-[10px] font-mono-code bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-bold'
+          : isSprayingNow
+            ? 'text-[10px] font-mono-code bg-sky-600 text-white px-2 py-0.5 rounded font-bold animate-pulse'
+            : 'text-[10px] font-mono-code bg-cyan-600 text-white px-2 py-0.5 rounded font-bold';
+      }
+
+      updateWasherFluidUI();
+
+      document.querySelectorAll('.wiper-btn').forEach(btn => {
+        const active = btn.dataset.wiper === bcmState.wiperMode;
+        if (active) {
+          btn.className = 'wiper-btn py-1.5 px-1 rounded-lg bg-cyan-700 text-white font-semibold text-[10px] transition cursor-pointer shadow-xs';
+        } else {
+          btn.className = 'wiper-btn py-1.5 px-1 rounded-lg bg-white hover:bg-cyan-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer';
+        }
+      });
+
+      const hudLights = document.getElementById('hud-lights');
+      if (hudLights) {
+        const lightLabels = {
+          OFF: 'OFF (Tắt)',
+          DRL: 'DRL (Định vị)',
+          LOW: 'LOW (Đèn Cốt)',
+          HIGH: 'HIGH (Đèn Pha)'
+        };
+        const hzSuffix = bcmState.hazardOn ? ' + ⚠️' : '';
+        hudLights.textContent = (lightLabels[bcmState.lightsMode] || bcmState.lightsMode) + hzSuffix;
+        hudLights.className = bcmState.lightsMode === 'OFF' && !bcmState.hazardOn
+          ? 'font-mono-code font-bold text-slate-600'
+          : bcmState.lightsMode === 'HIGH'
+            ? 'font-mono-code font-bold text-blue-600'
+            : 'font-mono-code font-bold text-amber-600';
+      }
+
+      const sideLightsBadge = document.getElementById('side-lights-badge');
+      if (sideLightsBadge) {
+        sideLightsBadge.textContent = bcmState.hazardOn ? `${bcmState.lightsMode} + HZ` : bcmState.lightsMode;
+        sideLightsBadge.className = bcmState.lightsMode === 'OFF' && !bcmState.hazardOn
+          ? 'text-[10px] font-mono-code bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-bold'
+          : bcmState.lightsMode === 'HIGH'
+            ? 'text-[10px] font-mono-code bg-blue-600 text-white px-2 py-0.5 rounded font-bold'
+            : 'text-[10px] font-mono-code bg-amber-500 text-white px-2 py-0.5 rounded font-bold';
+      }
+
+      document.querySelectorAll('.lights-btn').forEach(btn => {
+        const active = btn.dataset.lights === bcmState.lightsMode;
+        if (active) {
+          btn.className = btn.dataset.lights === 'HIGH'
+            ? 'lights-btn py-1.5 px-1 rounded-lg bg-blue-600 text-white font-semibold text-[10px] transition cursor-pointer shadow-xs'
+            : 'lights-btn py-1.5 px-1 rounded-lg bg-amber-600 text-white font-semibold text-[10px] transition cursor-pointer shadow-xs';
+        } else {
+          btn.className = 'lights-btn py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer';
+        }
+      });
+
+      const hazardBtn = document.getElementById('btn-hazard-toggle');
+      if (hazardBtn) {
+        hazardBtn.className = bcmState.hazardOn
+          ? 'py-1.5 px-1 rounded-lg bg-amber-500 text-white border border-amber-600 font-bold text-[10px] transition cursor-pointer animate-pulse shadow-xs'
+          : 'py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-amber-700 border border-amber-300 font-bold text-[10px] transition cursor-pointer';
+      }
+
       updateWindowHudBar();
+    }
+
+    function toggleEngineStartStop(source = 'UI') {
+      if (!bcmState.engineOn) {
+        bcmState.engineOn = true;
+        bcmState.mirrorsFolded = false;
+        bcmState.autoRollUpActive = false;
+        bcmState.windowMotion = 'STOP';
+        if (bcmState.lightsMode === 'OFF') {
+          bcmState.lightsMode = 'LOW';
+        }
+        bcmState.lastCmd = 'ENGINE_START';
+        triggerTurnSignalBlink1x();
+        if (source === 'UI') {
+          appendSerialLog('CMD', 'ENGINE_START → IGN ON + LIGHTS LOW');
+        }
+        showToast('🟢 Khởi động động cơ (IGN ON) • Tự động bật đèn xe (LOW)');
+      } else {
+        bcmState.engineOn = false;
+        bcmState.lightsMode = 'OFF';
+        bcmState.lastCmd = 'ENGINE_STOP';
+        if (source === 'UI') {
+          appendSerialLog('CMD', 'ENGINE_STOP → IGN OFF + LIGHTS OFF');
+        }
+        showToast('⚫ Tắt động cơ (IGN OFF) • Đã tắt đèn xe');
+      }
+      syncUIWithState();
+    }
+
+    function setLightsMode(mode, source = 'UI') {
+      const valid = ['OFF', 'DRL', 'LOW', 'HIGH'];
+      const upper = String(mode || 'OFF').toUpperCase();
+      if (!valid.includes(upper)) return;
+      bcmState.lightsMode = upper;
+      if (source === 'UI') {
+        appendSerialLog('CMD', `LIGHTS_${upper}`);
+      }
+      const msgMap = {
+        OFF: '🌑 Đã tắt toàn bộ đèn chiếu sáng',
+        DRL: '✨ Bật đèn định vị ban ngày (BMW DRL)',
+        LOW: '💡 Bật đèn cốt & đèn hậu (LOW BEAM)',
+        HIGH: '🔦 Bật đèn pha BMW Laserlight (HIGH BEAM)'
+      };
+      showToast(msgMap[upper]);
+      syncUIWithState();
+    }
+
+    function toggleHazardLights(forceState = null, source = 'UI') {
+      bcmState.hazardOn = forceState !== null ? Boolean(forceState) : !bcmState.hazardOn;
+      if (source === 'UI') {
+        appendSerialLog('CMD', bcmState.hazardOn ? 'HAZARD_ON' : 'HAZARD_OFF');
+      }
+      showToast(bcmState.hazardOn ? '⚠️ Bật đèn cảnh báo khẩn cấp (Hazard 4 xi nhan)' : '⏹️ Tắt đèn cảnh báo Hazard');
+      syncUIWithState();
+    }
+
+    function setWiperMode(mode, source = 'UI') {
+      const validModes = ['OFF', 'SINGLE', 'INT', 'LOW', 'HIGH'];
+      const upper = String(mode || 'OFF').toUpperCase();
+      if (!validModes.includes(upper)) return;
+
+      bcmState.wiperMode = upper;
+      bcmState.wiperPauseTimer = 0;
+      if (upper === 'SINGLE' && bcmState.wiperPhase === 0) {
+        bcmState.wiperPhase = 0.001;
+      }
+      if (source === 'UI') {
+        appendSerialLog('CMD', `WIPER_${upper}`);
+      }
+      const modeToast = {
+        OFF: '⏹️ Tắt gạt mưa kính lái (về vị trí nghỉ)',
+        SINGLE: '🌧️ Gạt mưa kính lái 1 lần (Mist)',
+        INT: '🌧️ Gạt mưa kính lái chế độ gián đoạn (INT)',
+        LOW: '🌧️ Gạt mưa kính lái tốc độ thường (LOW)',
+        HIGH: '⛈️ Gạt mưa kính lái tốc độ nhanh (HIGH)'
+      };
+      showToast(modeToast[upper]);
+      syncUIWithState();
+    }
+
+    function isWasherActivelySpraying() {
+      return (bcmState.washerHoldActive || bcmState.washerAutoTimer > 0) && bcmState.washerFluidPct > 0;
+    }
+
+    function updateWasherFluidUI() {
+      const pct = Math.round(bcmState.washerFluidPct);
+      const bar = document.getElementById('washer-fluid-bar');
+      const txt = document.getElementById('washer-fluid-pct');
+      if (bar) {
+        bar.style.width = `${pct}%`;
+        bar.className = pct <= 15
+          ? 'h-full bg-rose-500 transition-all duration-150'
+          : 'h-full bg-sky-500 transition-all duration-150';
+      }
+      if (txt) {
+        txt.textContent = `${pct}%`;
+        txt.className = pct <= 15
+          ? 'font-mono-code font-bold text-rose-600 w-8 text-right'
+          : 'font-mono-code font-bold text-sky-700 w-8 text-right';
+      }
+    }
+
+    function setWasherSprayHold(active, source = 'UI') {
+      if (active) {
+        if (bcmState.washerFluidPct <= 0) {
+          showToast('⚠️ Hết nước rửa kính! Nhấn "Nạp" để đổ đầy bình.', 'warning');
+          return;
+        }
+        bcmState.washerHoldActive = true;
+        bcmState.washerPostWipes = 2;
+        if (bcmState.wiperPhase === 0) bcmState.wiperPhase = 0.001;
+        if (source === 'UI') appendSerialLog('CMD', 'WASHER_ON');
+        showToast('💦 Đang phun nước rửa kính lái + tự động gạt...');
+      } else {
+        if (!bcmState.washerHoldActive) return;
+        bcmState.washerHoldActive = false;
+        bcmState.washerPostWipes = Math.max(bcmState.washerPostWipes, 2);
+        if (source === 'UI') appendSerialLog('CMD', 'WASHER_OFF');
+      }
+      syncUIWithState();
+    }
+
+    function triggerAutoWashCycle(source = 'UI') {
+      if (bcmState.washerFluidPct <= 0) {
+        showToast('⚠️ Hết nước rửa kính! Nhấn "Nạp" để đổ đầy bình.', 'warning');
+        return;
+      }
+      bcmState.washerAutoTimer = 1.65;
+      bcmState.washerPostWipes = 2;
+      if (bcmState.wiperPhase === 0) bcmState.wiperPhase = 0.001;
+      if (source === 'UI') appendSerialLog('CMD', 'WASHER_AUTO');
+      showToast('🚿 Phun nước rửa kính tự động + gạt sạch 2 lượt');
+      syncUIWithState();
+    }
+
+    function refillWasherFluid(source = 'UI') {
+      bcmState.washerFluidPct = 100;
+      if (source === 'UI') appendSerialLog('CMD', 'WASHER_REFILL (100%)');
+      showToast('💧 Đã nạp đầy 100% bình nước rửa kính!');
+      updateWasherFluidUI();
+    }
+
+    function applyWindshieldDimness(pct) {
+      const clamped = Math.max(30, Math.min(92, Number(pct) || 72));
+      bcmState.windshieldDimPct = clamped;
+      const lbl = document.getElementById('windshield-dim-label');
+      if (lbl) lbl.textContent = `${clamped}%`;
+      if (frontWindshieldMat) {
+        // Dimmer slider increases soft smoke tint & reduces specular reflection glare
+        frontWindshieldMat.opacity = clamped / 100;
+        frontWindshieldMat.envMapIntensity = Math.max(0.18, 0.72 - (clamped / 100) * 0.58);
+        frontWindshieldMat.needsUpdate = true;
+      }
     }
 
     function updateWindowHudBar() {
@@ -1138,6 +2076,51 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
     }
 
     function dispatchFobCommand(rawInput, source = 'UART') {
+      const upperRaw = String(rawInput || '').trim().toUpperCase();
+      // Optional windshield wiper, engine & exterior lighting commands via UART / Monitor
+      if (/^WIPER_(OFF|SINGLE|INT|LOW|HIGH)$/.test(upperRaw)) {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') {
+          appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        }
+        setWiperMode(upperRaw.replace('WIPER_', ''), source);
+        return;
+      }
+      if (/^(ENGINE_START|ENGINE_STOP|ENGINE_TOGGLE)$/.test(upperRaw)) {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        if (upperRaw === 'ENGINE_START' && !bcmState.engineOn) toggleEngineStartStop(source);
+        else if (upperRaw === 'ENGINE_STOP' && bcmState.engineOn) toggleEngineStartStop(source);
+        else if (upperRaw === 'ENGINE_TOGGLE') toggleEngineStartStop(source);
+        return;
+      }
+      if (/^LIGHTS_(OFF|DRL|LOW|HIGH)$/.test(upperRaw)) {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        setLightsMode(upperRaw.replace('LIGHTS_', ''), source);
+        return;
+      }
+      if (upperRaw === 'HAZARD_ON' || upperRaw === 'HAZARD_OFF') {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        toggleHazardLights(upperRaw === 'HAZARD_ON', source);
+        return;
+      }
+      if (/^WASHER_(ON|OFF|AUTO|REFILL)$/.test(upperRaw)) {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        if (upperRaw === 'WASHER_ON') setWasherSprayHold(true, source);
+        else if (upperRaw === 'WASHER_OFF') setWasherSprayHold(false, source);
+        else if (upperRaw === 'WASHER_AUTO') triggerAutoWashCycle(source);
+        else if (upperRaw === 'WASHER_REFILL') refillWasherFluid(source);
+        return;
+      }
+
       const canonicalCmd = normalizeIncomingCommand(rawInput);
 
       rxPacketCount++;
@@ -1164,12 +2147,13 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
           closeAllAjarDoors();
           bcmState.mirrorsFolded = true;
           bcmState.engineOn = false;
+          bcmState.lightsMode = 'OFF';
           bcmState.windowMotion = 'STOP';
           if (bcmState.windowPos < 100) {
             bcmState.autoRollUpActive = true;
           }
           triggerTurnSignalBlink1x();
-          showToast('🔒 Khóa cửa • Gập gương • Nâng kín kính • Tắt máy (Xi nhan 1x)');
+          showToast('🔒 Khóa cửa • Gập gương • Nâng kín kính • Tắt máy & đèn (Xi nhan 1x)');
           break;
         }
 
@@ -1207,8 +2191,11 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
           bcmState.mirrorsFolded = false;
           bcmState.autoRollUpActive = false;
           bcmState.windowMotion = 'STOP';
+          if (bcmState.lightsMode === 'OFF') {
+            bcmState.lightsMode = 'LOW';
+          }
           triggerTurnSignalBlink1x();
-          showToast('⚡ Đề nổ từ xa: Động cơ ON • Mở gương (Xi nhan 1x)');
+          showToast('⚡ Đề nổ từ xa: Động cơ ON • Bật đèn xe (LOW) • Mở gương (Xi nhan 1x)');
           break;
         }
 
@@ -1388,6 +2375,22 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         const alive = data.length >= 2 ? (data[1] & 0x0F) : 0;
         appendSerialLog('CAN-RX', `ID=${idHex} DLC=${data.length} DATA=[${dataHex}] → ${cmdName} (alive=${alive})`);
         dispatchFobCommand(String(cmdIdx), 'CAN');
+      } else if (arbId === 0x111 && data.length >= 1) {
+        const wiperModes = ['OFF', 'SINGLE', 'INT', 'LOW', 'HIGH'];
+        const wMode = wiperModes[data[0]];
+        appendSerialLog('CAN-RX', `ID=${idHex} DLC=${data.length} DATA=[${dataHex}] → WIPER_${wMode || data[0]}`);
+        if (wMode) setWiperMode(wMode, 'CAN');
+        if (data.length >= 2) {
+          if (data[1] === 1) setWasherSprayHold(true, 'CAN');
+          else if (data[1] === 2) triggerAutoWashCycle('CAN');
+          else setWasherSprayHold(false, 'CAN');
+        }
+      } else if (arbId === 0x112 && data.length >= 1) {
+        const lightModes = ['OFF', 'DRL', 'LOW', 'HIGH'];
+        const lMode = lightModes[data[0]];
+        appendSerialLog('CAN-RX', `ID=${idHex} DLC=${data.length} DATA=[${dataHex}] → LIGHTS_${lMode || data[0]}`);
+        if (lMode) setLightsMode(lMode, 'CAN');
+        if (data.length >= 2) toggleHazardLights(Boolean(data[1] & 1), 'CAN');
       } else if (arbId !== CAN_ID_BCM_STATUS) {
         appendSerialLog('CAN-RX', `ID=${idHex} DLC=${data.length} DATA=[${dataHex}] (${sourceLabel})`);
       }
@@ -1787,6 +2790,30 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       bindHoldButton('side-btn-win-down', 'FOB_WINDOW_DOWN_CMD');
       bindHoldButton('side-btn-win-up', 'FOB_WINDOW_UP_CMD');
 
+      // Bind Windshield Dimmer Slider
+      const dimSlider = document.getElementById('windshield-dim-slider');
+      if (dimSlider) {
+        dimSlider.addEventListener('input', (e) => applyWindshieldDimness(e.target.value));
+      }
+
+      // Bind Hold-to-Spray Washer Button
+      const washBtn = document.getElementById('btn-hold-washer');
+      if (washBtn) {
+        const startWash = (e) => {
+          e.preventDefault();
+          washBtn.classList.add('is-pressed');
+          setWasherSprayHold(true, 'UI');
+        };
+        const stopWash = () => {
+          washBtn.classList.remove('is-pressed');
+          setWasherSprayHold(false, 'UI');
+        };
+        washBtn.addEventListener('pointerdown', startWash);
+        washBtn.addEventListener('pointerup', stopWash);
+        washBtn.addEventListener('pointerleave', stopWash);
+        washBtn.addEventListener('pointercancel', stopWash);
+      }
+
       // Sidebar Toggle
       document.getElementById('btn-toggle-panel').addEventListener('click', () => {
         const sidebar = document.getElementById('control-sidebar');
@@ -1920,21 +2947,220 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         trunkPivot.rotation.z += (targetTrunk - trunkPivot.rotation.z) * 0.12;
       }
 
-      // 4. Engine Running Effects (Headlights/Taillights glow + subtle chassis idle vibration)
-      if (headlightMat && taillightMat) {
-        const targetHL = bcmState.engineOn ? 2.2 : 0.08;
-        const targetHLI = bcmState.engineOn ? 1.15 : 0.04;
-        const targetTL = bcmState.engineOn ? 1.85 : 0.10;
-        const targetTLG = bcmState.engineOn ? 0.65 : 0.05;
-        headlightMat.emissiveIntensity += (targetHL - headlightMat.emissiveIntensity) * 0.15;
-        taillightMat.emissiveIntensity += (targetTL - taillightMat.emissiveIntensity) * 0.15;
-        if (headlightInnerMat) {
-          headlightInnerMat.emissiveIntensity += (targetHLI - headlightInnerMat.emissiveIntensity) * 0.15;
-        }
-        if (taillightGlassMat) {
-          taillightGlassMat.emissiveIntensity += (targetTLG - taillightGlassMat.emissiveIntensity) * 0.15;
+      // 3B. Smoothly Animate Front Windshield Washer Spray & Wipers (Driver L & Passenger R)
+      if (bcmState.washerAutoTimer > 0) {
+        bcmState.washerAutoTimer = Math.max(0, bcmState.washerAutoTimer - dt);
+        if (bcmState.washerAutoTimer === 0 && !bcmState.washerHoldActive) {
+          syncUIWithState();
         }
       }
+      const spraying = isWasherActivelySpraying();
+      if (spraying) {
+        const prevPct = Math.round(bcmState.washerFluidPct);
+        bcmState.washerFluidPct = Math.max(0, bcmState.washerFluidPct - 6.0 * dt);
+        if (Math.round(bcmState.washerFluidPct) !== prevPct) {
+          updateWasherFluidUI();
+        }
+        if (bcmState.washerFluidPct <= 0) {
+          bcmState.washerHoldActive = false;
+          bcmState.washerAutoTimer = 0;
+          showToast('⚠️ Bình nước rửa kính đã cạn!', 'warning');
+          syncUIWithState();
+        }
+      }
+
+      // Animate washer spray fan-mist & 3D water droplet particles
+      const targetSprayAlpha = spraying ? 1.0 : 0.0;
+      washerRig.curSprayAlpha += (targetSprayAlpha - washerRig.curSprayAlpha) * 0.25;
+      washerRig.fanMeshes.forEach((fm, idx) => {
+        fm.visible = washerRig.curSprayAlpha > 0.02;
+        const flutter = 0.88 + 0.12 * Math.sin(now * 0.045 + idx * 1.7);
+        fm.material.opacity = washerRig.curSprayAlpha * 0.52 * flutter;
+      });
+
+      if (washerRig.points && washerRig.positions) {
+        const pos = washerRig.positions;
+        const vel = washerRig.velocities;
+        const ages = washerRig.ages;
+        const life = washerRig.lifetimes;
+        let spawnsLeft = spraying ? 14 : 0;
+
+        for (let i = 0; i < washerRig.particleCount; i++) {
+          const j = i * 3;
+          if (ages[i] >= life[i]) {
+            if (spawnsLeft > 0) {
+              spawnWasherParticle(i);
+              spawnsLeft--;
+            } else {
+              pos[j + 1] = -20; // Hide parked particle
+            }
+            continue;
+          }
+          ages[i] += dt;
+          vel[j + 1] -= 3.2 * dt; // Gravity arc
+          pos[j]     += vel[j] * dt;
+          pos[j + 1] += vel[j + 1] * dt;
+          pos[j + 2] += vel[j + 2] * dt;
+
+          // Check hit against curved front windshield plane (0.5384*x + 0.8427*y <= 1.592)
+          const planeDist = 0.5384 * pos[j] + 0.8427 * pos[j + 1];
+          if (planeDist <= 1.592 && pos[j + 1] >= 1.14 && pos[j + 1] <= 1.65 && Math.abs(pos[j + 2]) <= 0.78) {
+            depositWaterSplat(pos[j + 1], pos[j + 2]);
+            if (spraying) {
+              spawnWasherParticle(i);
+            } else {
+              ages[i] = life[i] + 1;
+              pos[j + 1] = -20;
+            }
+          }
+        }
+        washerRig.points.geometry.attributes.position.needsUpdate = true;
+      }
+
+      // Wiper phase update (automatically wipes while spraying + completes post-spray clean-up passes)
+      const wiperSpeeds = { SINGLE: 0.85, INT: 0.80, LOW: 0.85, HIGH: 1.45 };
+      if (spraying || bcmState.washerPostWipes > 0) {
+        const washSpeed = bcmState.wiperMode === 'HIGH' ? 1.45 : 1.02;
+        bcmState.wiperPhase += washSpeed * dt;
+        if (bcmState.wiperPhase >= 1.0) {
+          bcmState.wiperPhase %= 1.0;
+          if (!spraying && bcmState.washerPostWipes > 0) {
+            bcmState.washerPostWipes--;
+            if (bcmState.washerPostWipes === 0 && bcmState.wiperMode === 'OFF') {
+              bcmState.wiperPhase = 0;
+            }
+            syncUIWithState();
+          }
+        }
+      } else if (bcmState.wiperMode === 'OFF') {
+        if (bcmState.wiperPhase > 0) {
+          // Return smoothly to parked position (auto-park switch behavior)
+          bcmState.wiperPhase += 1.05 * dt;
+          if (bcmState.wiperPhase >= 1.0) {
+            bcmState.wiperPhase = 0;
+          }
+        }
+      } else if (bcmState.wiperMode === 'SINGLE') {
+        bcmState.wiperPhase += wiperSpeeds.SINGLE * dt;
+        if (bcmState.wiperPhase >= 1.0) {
+          bcmState.wiperPhase = 0;
+          bcmState.wiperMode = 'OFF';
+          syncUIWithState();
+        }
+      } else if (bcmState.wiperMode === 'INT') {
+        if (bcmState.wiperPauseTimer > 0) {
+          bcmState.wiperPauseTimer = Math.max(0, bcmState.wiperPauseTimer - dt);
+        } else {
+          bcmState.wiperPhase += wiperSpeeds.INT * dt;
+          if (bcmState.wiperPhase >= 1.0) {
+            bcmState.wiperPhase = 0;
+            bcmState.wiperPauseTimer = 2.1;
+          }
+        }
+      } else {
+        const spd = wiperSpeeds[bcmState.wiperMode] || 0.85;
+        bcmState.wiperPhase = (bcmState.wiperPhase + spd * dt) % 1.0;
+      }
+
+      // Sinusoidal ease: 0 (parked) -> 1 (max sweep up to A-pillar) -> 0 (parked)
+      const sweepNorm = bcmState.wiperPhase > 0 ? 0.5 * (1 - Math.cos(2 * Math.PI * bcmState.wiperPhase)) : 0;
+      const arcLift = Math.sin(Math.PI * sweepNorm);
+
+      if (wiperPivotL) {
+        wiperPivotL.setRotationFromAxisAngle(WIPER_AXIS_L, -1.38 * sweepNorm);
+        wiperPivotL.position.copy(wiperBasePosL).addScaledVector(WIPER_AXIS_L, 0.022 * arcLift);
+      }
+      if (wiperPivotR) {
+        wiperPivotR.setRotationFromAxisAngle(WIPER_AXIS_R, -1.36 * sweepNorm);
+        wiperPivotR.position.copy(wiperBasePosR).addScaledVector(WIPER_AXIS_L, 0.052 * arcLift);
+      }
+
+      // Wipe wet droplets off the windshield canvas along the exact blade sweep arc!
+      if (Math.abs(sweepNorm - washerRig.prevSweepNorm) > 0.002) {
+        eraseWiperSweepOnCanvas(washerRig.prevSweepNorm, sweepNorm);
+        washerRig.prevSweepNorm = sweepNorm;
+      }
+
+      // Gentle evaporation of remaining residual mist when not spraying
+      if (!spraying && washerRig.wetCtx) {
+        washerRig.dryAccumulator += dt;
+        if (washerRig.dryAccumulator >= 0.16) {
+          washerRig.dryAccumulator = 0;
+          washerRig.wetCtx.save();
+          washerRig.wetCtx.globalCompositeOperation = 'destination-out';
+          washerRig.wetCtx.fillStyle = 'rgba(0, 0, 0, 0.06)';
+          washerRig.wetCtx.fillRect(0, 0, 512, 256);
+          washerRig.wetCtx.restore();
+          washerRig.wetDirty = true;
+        }
+      }
+      if (washerRig.wetDirty && washerRig.wetTexture) {
+        washerRig.wetTexture.needsUpdate = true;
+        washerRig.wetDirty = false;
+      }
+
+      // 4. Exterior Lights Simulation (DRL / LOW / HIGH Beams, Lens Halos, Floor Pools & Taillights) + Engine Vibration
+      const lm = bcmState.lightsMode;
+      const targetDrl  = lm === 'HIGH' ? 1.0 : lm === 'LOW' ? 0.85 : lm === 'DRL' ? 0.55 : 0.0;
+      const targetBeam = lm === 'HIGH' ? 1.0 : lm === 'LOW' ? 0.62 : 0.0;
+      const targetTail = lm === 'HIGH' ? 1.0 : lm === 'LOW' ? 0.88 : lm === 'DRL' ? 0.42 : 0.0;
+
+      lightRig.curDrlIntensity  += (targetDrl  - lightRig.curDrlIntensity)  * 0.16;
+      lightRig.curBeamIntensity += (targetBeam - lightRig.curBeamIntensity) * 0.16;
+      lightRig.curTailIntensity += (targetTail - lightRig.curTailIntensity) * 0.16;
+
+      if (headlightMat) {
+        headlightMat.emissiveIntensity = 0.08 + lightRig.curDrlIntensity * 3.4;
+      }
+      if (headlightInnerMat) {
+        headlightInnerMat.emissiveIntensity = 0.04 + lightRig.curBeamIntensity * 2.8;
+      }
+      if (laserAccentMat) {
+        laserAccentMat.emissiveIntensity = 0.08 + (lm === 'HIGH' ? 2.6 : lightRig.curBeamIntensity * 0.9);
+      }
+      if (taillightMat) {
+        taillightMat.emissiveIntensity = 0.10 + lightRig.curTailIntensity * 2.6;
+      }
+      if (taillightGlassMat) {
+        taillightGlassMat.emissiveIntensity = 0.05 + lightRig.curTailIntensity * 1.1;
+      }
+
+      // Headlight projector lens glow halos
+      lightRig.headlightHalos.forEach((item) => {
+        item.sprite.material.opacity = lightRig.curDrlIntensity * 0.88;
+        const s = item.baseScale * (0.75 + lightRig.curBeamIntensity * 0.65);
+        item.sprite.scale.set(s, s, 1);
+        item.sprite.material.color.setHex(lm === 'HIGH' ? 0xdbeafe : 0xffffff);
+      });
+
+      // Volumetric headlight beam cones, floor pools & SpotLights
+      const isHighBeam = lm === 'HIGH';
+      lightRig.beamCones.forEach((cone) => {
+        cone.visible = lightRig.curBeamIntensity > 0.02;
+        cone.material.opacity = lightRig.curBeamIntensity * (isHighBeam ? 0.56 : 0.42);
+        cone.material.color.setHex(isHighBeam ? 0xbae6fd : 0xfefce8);
+        cone.scale.set(isHighBeam ? 1.42 : 1.0, isHighBeam ? 1.22 : 1.0, isHighBeam ? 1.22 : 1.0);
+        cone.rotation.z = isHighBeam ? -0.08 : -0.14;
+      });
+      lightRig.floorPools.forEach((pool) => {
+        pool.visible = lightRig.curBeamIntensity > 0.02;
+        pool.material.opacity = lightRig.curBeamIntensity * (isHighBeam ? 0.72 : 0.52);
+        pool.material.color.setHex(isHighBeam ? 0xe0f2fe : 0xfef3c7);
+        pool.scale.set(isHighBeam ? 1.35 : 1.0, isHighBeam ? 1.2 : 1.0, 1);
+      });
+      lightRig.headlightSpots.forEach((spot) => {
+        spot.intensity = lightRig.curBeamIntensity * (isHighBeam ? 3.2 : 2.0);
+      });
+
+      // Rear taillight crimson halos & rear floor spill
+      lightRig.taillightHalos.forEach((sp) => {
+        sp.material.opacity = lightRig.curTailIntensity * 0.82;
+      });
+      if (lightRig.rearFloorPool) {
+        lightRig.rearFloorPool.visible = lightRig.curTailIntensity > 0.02;
+        lightRig.rearFloorPool.material.opacity = lightRig.curTailIntensity * 0.36;
+      }
+
       if (chassisVibrationGroup) {
         if (bcmState.engineOn) {
           chassisVibrationGroup.position.y = Math.sin(now * 0.055) * 0.0045;
@@ -1943,26 +3169,32 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         }
       }
 
-      // 5. Turn Signal 1x Flash Animation (3D Amber LEDs + Top HUD Dot)
+      // 5. Turn Signal 1x Flash OR Continuous Hazard Blinkers (3D Amber LEDs + Halos + Top HUD Dot)
       const blinkerDot = document.getElementById('hud-blinker-dot');
       const blinkerPill = document.getElementById('hud-blinker-pill');
+      let isBlinkerLit = false;
       if (bcmState.blinkerTimer > 0) {
         bcmState.blinkerTimer = Math.max(0, bcmState.blinkerTimer - dt);
-        // Active bright flash during middle of pulse
-        const isLit = bcmState.blinkerTimer > 0.08;
-        if (blinkerMat) blinkerMat.emissiveIntensity = isLit ? 2.4 : 0.0;
-        if (blinkerDot) {
-          blinkerDot.className = isLit
-            ? 'w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]'
-            : 'w-2.5 h-2.5 rounded-full bg-slate-400';
-        }
-        if (blinkerPill) {
-          blinkerPill.className = isLit
-            ? 'flex items-center gap-1.5 bg-amber-500/35 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-amber-300/60 transition-colors'
-            : 'flex items-center gap-1.5 bg-black/25 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-white/15 transition-colors';
-        }
-      } else {
-        if (blinkerMat) blinkerMat.emissiveIntensity = 0.0;
+        isBlinkerLit = bcmState.blinkerTimer > 0.08;
+      }
+      if (bcmState.hazardOn) {
+        // ~1.35 Hz crisp automotive hazard blink cycle
+        isBlinkerLit = (Math.floor(now / 380) % 2) === 0;
+      }
+
+      if (blinkerMat) blinkerMat.emissiveIntensity = isBlinkerLit ? 2.8 : 0.0;
+      lightRig.blinkerHalos.forEach((sp) => {
+        sp.material.opacity = isBlinkerLit ? 0.85 : 0.0;
+      });
+      if (blinkerDot) {
+        blinkerDot.className = isBlinkerLit
+          ? 'w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]'
+          : 'w-2.5 h-2.5 rounded-full bg-slate-400';
+      }
+      if (blinkerPill) {
+        blinkerPill.className = isBlinkerLit
+          ? 'flex items-center gap-1.5 bg-amber-500/35 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-amber-300/60 transition-colors'
+          : 'flex items-center gap-1.5 bg-black/25 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-white/15 transition-colors';
       }
 
       updateCameraPosition(false);
