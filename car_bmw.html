@@ -235,6 +235,44 @@
           <span class="text-[10px] font-semibold text-slate-600">Hệ thống đèn xe:</span>
           <span id="hud-lights" class="font-mono-code font-bold text-slate-600">OFF (Tắt)</span>
         </div>
+        <!-- Feature 1: Daytime Running Lamp (DRL) CAN Signal Status -->
+        <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-semibold text-slate-600 shrink-0" title="CAN ID 0x211: BCM_DaytimeLampSts">Đèn DRL (0x211):</span>
+          <span id="hud-drl" class="font-mono-code font-bold text-emerald-700 whitespace-nowrap">0x01 (ON)</span>
+        </div>
+        <!-- Feature 2: Position Lamp & License Plate Lamp CAN Signal Status -->
+        <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-semibold text-slate-600 shrink-0" title="CAN ID 0x211: BCM_PositionLampSts">Position Lamp:</span>
+          <span id="hud-pos-lamp" class="font-mono-code font-bold text-slate-500 whitespace-nowrap">0x00 (OFF)</span>
+        </div>
+        <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-semibold text-slate-600 shrink-0" title="CAN ID 0x211: BCM_LicensePlateLampSts">Đèn Biển Số:</span>
+          <span id="hud-plate-lamp" class="font-mono-code font-bold text-slate-500 whitespace-nowrap">0x00 (OFF)</span>
+        </div>
+        <!-- Feature 3: Low Beam Lamp CAN Signal Status -->
+        <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-semibold text-slate-600 shrink-0" title="CAN ID 0x211: BCM_LowBeamLampSts (500 ms OFF delay)">Đèn Cốt (Low):</span>
+          <span id="hud-low-beam" class="font-mono-code font-bold text-slate-500 whitespace-nowrap">0x00 (OFF)</span>
+        </div>
+        <!-- Feature 4: High Beam Lamp CAN Signal Status -->
+        <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-semibold text-slate-600 shrink-0" title="CAN ID 0x211: BCM_HighBeamLampSts">Đèn Pha (High):</span>
+          <span id="hud-high-beam" class="font-mono-code font-bold text-slate-500 whitespace-nowrap">0x00 (OFF)</span>
+        </div>
+        <!-- Feature 5: Brake Lamp CAN Signal Status -->
+        <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-semibold text-slate-600 shrink-0" title="CAN ID 0x211: BCM_BrakeLampSts">Đèn Phanh (Brake):</span>
+          <span id="hud-brake-lamp" class="font-mono-code font-bold text-slate-500 whitespace-nowrap">0x00 (OFF)</span>
+        </div>
+        <!-- Feature 6: Reverse Lamp & Reverse Buzzer CAN Signal Status -->
+        <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-semibold text-slate-600 shrink-0" title="CAN ID 0x211: BCM_ReverseLampSts">Đèn Lùi (Rev):</span>
+          <span id="hud-rev-lamp" class="font-mono-code font-bold text-slate-500 whitespace-nowrap">0x00 (OFF)</span>
+        </div>
+        <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-semibold text-slate-600 shrink-0" title="CAN ID 0x211: BCM_ReverseBuzzerSts">Còi Lùi (Buzzer):</span>
+          <span id="hud-rev-buzzer" class="font-mono-code font-bold text-slate-500 whitespace-nowrap">0x00 (OFF)</span>
+        </div>
       </div>
 
       <!-- Bottom Floating Interactive Smart Keyfob Bar -->
@@ -406,16 +444,31 @@
 
         <!-- Scenario 4: Remote Window Hold -->
         <div class="border border-sky-200 rounded-xl p-3 space-y-2 bg-sky-50/50 shadow-2xs">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-1">
             <span class="text-xs font-bold text-sky-950">4. Lên / Xuống Kính Từ Xa (Nhấn Giữ)</span>
-            <span class="text-[10px] font-mono-code bg-sky-100 text-sky-800 px-2 py-0.5 rounded font-bold">Yêu cầu: Tắt máy</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="focusCameraPreset('windows')" title="Xoay camera sang góc ngang xe để quan sát rõ 4 kính cửa lên/xuống"
+                class="px-1.5 py-0.5 rounded text-[10px] font-semibold border border-sky-300 bg-white hover:bg-sky-100 text-sky-800 cursor-pointer">
+                👀 Góc kính cửa
+              </button>
+              <span class="text-[10px] font-mono-code bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded font-bold">Tắt máy</span>
+            </div>
           </div>
           <p class="text-[11px] text-slate-600 leading-relaxed">
             • <strong>Nhấn giữ Hạ kính:</strong> Mở gương + hạ kính từ từ (<code class="font-mono-code text-[10px]">FOB_WINDOW_DOWN_CMD</code>).<br>
             • <strong>Nhấn giữ Nâng kính:</strong> Gập gương + nâng kính từ từ (<code class="font-mono-code text-[10px]">FOB_WINDOW_UP_CMD</code>).<br>
             • <strong>Nhả nút:</strong> Gửi <code class="font-mono-code text-[10px]">FOB_NO_REQ_CMD</code> để dừng kính ngay lập tức.
           </p>
-          <div class="grid grid-cols-3 gap-1.5 pt-1">
+          <div class="bg-white/85 px-2.5 py-1.5 rounded-lg border border-sky-200/70 space-y-1">
+            <div class="flex items-center justify-between text-[10px]">
+              <span class="font-semibold text-slate-600">Độ đóng 4 kính cửa (FL/FR/RL/RR):</span>
+              <span id="side-win-pct" class="font-mono-code font-bold text-sky-700">100% (Đóng kín)</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="side-win-bar" class="h-full bg-sky-600 transition-none" style="width: 100%"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 pt-0.5">
             <button id="side-btn-win-down" class="keyfob-btn py-2 px-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold text-[11px] transition cursor-pointer">
               Giữ Hạ (2)
             </button>
@@ -487,21 +540,18 @@
           </div>
         </div>
 
-        <!-- Scenario 6: Exterior Lights Simulation (DRL / Low Beam / High Beam / Hazard) -->
-        <div class="border border-amber-200 rounded-xl p-3 space-y-2 bg-amber-50/40 shadow-2xs">
+        <!-- Scenario 6: Exterior Lights (Spec #1 DRL + Spec #2 Position/Plate + Spec #3 Low Beam + Spec #4 High Beam) -->
+        <div class="border border-amber-200 rounded-xl p-3 space-y-2.5 bg-amber-50/40 shadow-2xs">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-amber-950">6. Hệ Thống Đèn Xe (Headlights & Taillights)</span>
+            <span class="text-xs font-bold text-amber-950">6. Hệ Thống Đèn Xe (Spec #1–#6)</span>
             <span id="side-lights-badge" class="text-[10px] font-mono-code bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-bold">OFF</span>
           </div>
-          <p class="text-[11px] text-slate-600 leading-relaxed">
-            Tự động bật <strong>Đèn Cốt (LOW)</strong> khi khởi động động cơ và tắt khi tắt máy. Có thể điều chỉnh thủ công bên dưới:
-          </p>
           <div class="grid grid-cols-5 gap-1">
             <button onclick="setLightsMode('OFF')" data-lights="OFF" class="lights-btn py-1.5 px-1 rounded-lg bg-slate-700 text-white font-semibold text-[10px] transition cursor-pointer">
-              Tắt
+              OFF
             </button>
-            <button onclick="setLightsMode('DRL')" data-lights="DRL" class="lights-btn py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer">
-              DRL
+            <button onclick="setLightsMode('POS')" data-lights="POS" class="lights-btn py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer">
+              Position
             </button>
             <button onclick="setLightsMode('LOW')" data-lights="LOW" class="lights-btn py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer">
               Cốt (LOW)
@@ -512,6 +562,280 @@
             <button id="btn-hazard-toggle" onclick="toggleHazardLights()" class="py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-amber-700 border border-amber-300 font-bold text-[10px] transition cursor-pointer">
               ⚠️ Hazard
             </button>
+          </div>
+
+          <!-- Feature 1: Daytime Running Lamp (DRL) Spec Panel -->
+          <div class="bg-white/90 rounded-lg border border-amber-200/80 p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-800">Daytime Running Lamp (DRL)</span>
+              <span id="drl-can-badge" class="font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                BCM_DaytimeLampSts = 0x01 (ON)
+              </span>
+            </div>
+
+            <!-- Live 6-Condition Spec Interlock Matrix -->
+            <div class="grid grid-cols-3 gap-1 text-[10px] font-mono-code">
+              <div id="drl-cond-pos" class="px-1.5 py-0.5 rounded border text-center">✓ Pos OFF</div>
+              <div id="drl-cond-low" class="px-1.5 py-0.5 rounded border text-center">✓ Low OFF</div>
+              <div id="drl-cond-high" class="px-1.5 py-0.5 rounded border text-center">✓ High OFF</div>
+              <div id="drl-cond-fog" class="px-1.5 py-0.5 rounded border text-center">✓ Fog OFF</div>
+              <div id="drl-cond-haz" class="px-1.5 py-0.5 rounded border text-center">✓ Haz OFF</div>
+              <div id="drl-cond-turn" class="px-1.5 py-0.5 rounded border text-center">✓ Turn OFF</div>
+            </div>
+
+            <!-- Interactive Condition Inputs (Fog, L/R Turn) & Position Lamp Fault Injection -->
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
+              <div class="flex items-center gap-1">
+                <button id="btn-fog-test" onclick="toggleFogTest()" class="px-2 py-1 rounded text-[10px] font-semibold border border-slate-200 bg-slate-50 hover:bg-amber-50 text-slate-700 cursor-pointer">
+                  Fog
+                </button>
+                <button id="btn-turn-l-test" onclick="toggleTurnTest('L')" class="px-2 py-1 rounded text-[10px] font-semibold border border-slate-200 bg-slate-50 hover:bg-amber-50 text-slate-700 cursor-pointer">
+                  ◀ Turn L
+                </button>
+                <button id="btn-turn-r-test" onclick="toggleTurnTest('R')" class="px-2 py-1 rounded text-[10px] font-semibold border border-slate-200 bg-slate-50 hover:bg-amber-50 text-slate-700 cursor-pointer">
+                  Turn R ▶
+                </button>
+              </div>
+              <label class="flex items-center gap-1.5 text-[10px] font-semibold text-rose-700 cursor-pointer select-none" title="Giả lập lỗi Position Lamp → BCM_DaytimeLampSts & BCM_PositionLampSts = 0x02 (FAULT)">
+                <input type="checkbox" id="chk-pos-lamp-fault" class="rounded accent-rose-600 cursor-pointer">
+                <span>Pos Lamp Fault (0x02)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Feature 2: Position Lamp & License Plate Lamp Spec Panel -->
+          <div class="bg-white/90 rounded-lg border border-amber-200/80 p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold text-slate-800">Position &amp; License Plate (Spec #2)</span>
+              <button onclick="focusCameraPreset('plate')" title="Xoay camera ra đuôi xe để xem đèn Position &amp; đèn biển số"
+                class="px-1.5 py-0.5 rounded text-[10px] font-semibold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 cursor-pointer shrink-0">
+                👀 Góc biển số
+              </button>
+            </div>
+
+            <div id="pos-plate-cond-pill" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 text-slate-600 font-mono-code text-[10px] text-center">
+              Switch: OFF → Position &amp; License Plate OFF
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-1 text-[10px] font-mono-code">
+                <span class="text-slate-600 font-semibold">Position Lamp:</span>
+                <span id="pos-can-badge" class="font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 border border-slate-300">
+                  BCM_PositionLampSts = 0x00 (OFF)
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-1 text-[10px] font-mono-code">
+                <span class="text-slate-600 font-semibold">License Plate:</span>
+                <span id="plate-can-badge" class="font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 border border-slate-300">
+                  BCM_LicensePlateLampSts = 0x00 (OFF)
+                </span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
+              <label class="flex items-center gap-1.5 text-[10px] font-semibold text-rose-700 cursor-pointer select-none" title="Giả lập lỗi Position Lamp → BCM_PositionLampSts &amp; BCM_DaytimeLampSts = 0x02 (FAULT)">
+                <input type="checkbox" id="chk-pos-lamp-fault-f2" class="rounded accent-rose-600 cursor-pointer">
+                <span>Pos Fault (0x02)</span>
+              </label>
+              <label class="flex items-center gap-1.5 text-[10px] font-semibold text-rose-700 cursor-pointer select-none" title="Giả lập lỗi License Plate Lamp → BCM_LicensePlateLampSts = 0x02 (FAULT)">
+                <input type="checkbox" id="chk-plate-lamp-fault" class="rounded accent-rose-600 cursor-pointer">
+                <span>Plate Fault (0x02)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Feature 3: Low Beam Lamp Spec Panel (with 500 ms Turn-OFF Delay) -->
+          <div class="bg-white/90 rounded-lg border border-amber-200/80 p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold text-slate-800">Low Beam Lamp (Spec #3)</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <span id="low-beam-delay-badge" class="font-mono-code text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                  OFF Delay: 500ms
+                </span>
+                <button onclick="focusCameraPreset('default')" title="Xoay camera ra đầu xe để xem luồng sáng đèn Cốt (Low Beam)"
+                  class="px-1.5 py-0.5 rounded text-[10px] font-semibold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 cursor-pointer">
+                  👀 Đầu xe
+                </button>
+              </div>
+            </div>
+
+            <div id="low-beam-cond-pill" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 text-slate-600 font-mono-code text-[10px] text-center">
+              Switch: OFF → Low Beam OFF
+            </div>
+
+            <!-- 500 ms Turn-OFF Delay Visual Progress Bar -->
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
+              <div id="low-beam-delay-bar" class="h-full bg-amber-500 transition-none" style="width: 0%"></div>
+            </div>
+
+            <div class="flex items-center justify-between gap-1 text-[10px] font-mono-code">
+              <span class="text-slate-600 font-semibold">Low Beam:</span>
+              <span id="low-beam-can-badge" class="font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 border border-slate-300">
+                BCM_LowBeamLampSts = 0x00 (OFF)
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
+              <span class="text-[9px] text-slate-500">ON: LOW/HIGH • OFF: POS/OFF (+500ms)</span>
+              <label class="flex items-center gap-1.5 text-[10px] font-semibold text-rose-700 cursor-pointer select-none shrink-0" title="Giả lập lỗi Low Beam Lamp → BCM_LowBeamLampSts = 0x02 (FAULT)">
+                <input type="checkbox" id="chk-low-beam-fault" class="rounded accent-rose-600 cursor-pointer">
+                <span>Low Fault (0x02)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Feature 4: High Beam Lamp Spec Panel -->
+          <div class="bg-white/90 rounded-lg border border-blue-200/80 p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-slate-800">High Beam Lamp (Spec #4)</span>
+                <span id="high-beam-telltale" class="font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200">
+                  ≡D OFF
+                </span>
+              </div>
+              <button onclick="focusCameraPreset('default')" title="Xoay camera ra đầu xe để xem luồng sáng đèn Pha (High Beam)"
+                class="px-1.5 py-0.5 rounded text-[10px] font-semibold border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-900 cursor-pointer shrink-0">
+                👀 Đầu xe
+              </button>
+            </div>
+
+            <div id="high-beam-cond-pill" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 text-slate-600 font-mono-code text-[10px] text-center">
+              Switch: OFF → High Beam OFF
+            </div>
+
+            <div class="flex items-center justify-between gap-1 text-[10px] font-mono-code">
+              <span class="text-slate-600 font-semibold">High Beam:</span>
+              <span id="high-beam-can-badge" class="font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 border border-slate-300">
+                BCM_HighBeamLampSts = 0x00 (OFF)
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
+              <span class="text-[9px] text-slate-500">ON: HIGH • OFF: LOW/POS/OFF</span>
+              <label class="flex items-center gap-1.5 text-[10px] font-semibold text-rose-700 cursor-pointer select-none shrink-0" title="Giả lập lỗi High Beam Lamp → BCM_HighBeamLampSts = 0x02 (FAULT)">
+                <input type="checkbox" id="chk-high-beam-fault" class="rounded accent-rose-600 cursor-pointer">
+                <span>High Fault (0x02)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Feature 5: Brake Lamp Spec Panel (VCU_BrakePedalSts OR EBS_EmerBrakeReq) -->
+          <div class="bg-white/90 rounded-lg border border-rose-200/80 p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-slate-800">Brake Lamp (Spec #5)</span>
+                <span id="brake-lamp-telltale" class="font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200">
+                  STOP OFF
+                </span>
+              </div>
+              <button onclick="focusCameraPreset('plate')" title="Xoay camera ra đuôi xe để xem đèn Phanh &amp; đèn Phanh thứ 3 (CHMSL)"
+                class="px-1.5 py-0.5 rounded text-[10px] font-semibold border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-900 cursor-pointer shrink-0">
+                👀 Đuôi xe
+              </button>
+            </div>
+
+            <!-- Interactive Spec Input Toggles: Brake Pedal & Emergency Braking Request -->
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btn-brake-pedal" onclick="toggleBrakePedal()" class="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer">
+                🛑 Đạp Phanh (0x02)
+              </button>
+              <button id="btn-ebs-req" onclick="toggleEbsBrakeReq()" class="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer">
+                🚨 Phanh Khẩn (EBS)
+              </button>
+            </div>
+
+            <!-- Live 2-Input Spec Condition Status -->
+            <div class="grid grid-cols-2 gap-1 text-[9.5px] font-mono-code">
+              <div id="brake-cond-pedal" class="px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-600 text-center">
+                VCU_Brake: 0x01 (Rel)
+              </div>
+              <div id="brake-cond-ebs" class="px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-600 text-center">
+                EBS_Req: 0x00 (NoReq)
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-1 text-[10px] font-mono-code">
+              <span class="text-slate-600 font-semibold">Brake Lamp:</span>
+              <span id="brake-can-badge" class="font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 border border-slate-300">
+                BCM_BrakeLampSts = 0x00 (OFF)
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
+              <span class="text-[9px] text-slate-500">ON: Brake=0x02 OR EBS=0x01</span>
+              <label class="flex items-center gap-1.5 text-[10px] font-semibold text-rose-700 cursor-pointer select-none shrink-0" title="Giả lập lỗi Brake Lamp → BCM_BrakeLampSts = 0x02 (FAULT)">
+                <input type="checkbox" id="chk-brake-lamp-fault" class="rounded accent-rose-600 cursor-pointer">
+                <span>Brake Fault (0x02)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Feature 6: Reverse Lamp & Reverse Buzzer Spec Panel (VCU_DriveGearSts == 0x02) -->
+          <div class="bg-white/90 rounded-lg border border-slate-300/90 p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-slate-800">Reverse Lamp &amp; Buzzer (Spec #6)</span>
+                <span id="rev-buzzer-pill" class="font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200">
+                  🔇 OFF
+                </span>
+              </div>
+              <button onclick="focusCameraPreset('plate')" title="Xoay camera ra đuôi xe để xem đèn Lùi màu trắng"
+                class="px-1.5 py-0.5 rounded text-[10px] font-semibold border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 cursor-pointer shrink-0">
+                👀 Đuôi xe
+              </button>
+            </div>
+
+            <!-- VCU_DriveGearSts Selector (P=0x00, N=0x01, R=0x02, D=0x03) -->
+            <div class="grid grid-cols-4 gap-1">
+              <button onclick="setDriveGear(0x00)" data-gear="0" class="gear-btn py-1.5 px-1 rounded-lg bg-slate-800 text-white font-bold text-[10px] font-mono-code transition cursor-pointer">
+                P (0x00)
+              </button>
+              <button onclick="setDriveGear(0x01)" data-gear="1" class="gear-btn py-1.5 px-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-[10px] font-mono-code transition cursor-pointer">
+                N (0x01)
+              </button>
+              <button onclick="setDriveGear(0x02)" data-gear="2" class="gear-btn py-1.5 px-1 rounded-lg bg-white hover:bg-sky-100 text-slate-700 border border-slate-200 font-semibold text-[10px] font-mono-code transition cursor-pointer">
+                R (0x02)
+              </button>
+              <button onclick="setDriveGear(0x03)" data-gear="3" class="gear-btn py-1.5 px-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-[10px] font-mono-code transition cursor-pointer">
+                D (0x03)
+              </button>
+            </div>
+
+            <div id="rev-cond-pill" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 text-slate-600 font-mono-code text-[10px] text-center">
+              VCU_DriveGearSts: 0x00 (P) → Reverse OFF
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-1 text-[10px] font-mono-code">
+                <span class="text-slate-600 font-semibold">Reverse Lamp:</span>
+                <span id="rev-lamp-can-badge" class="font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 border border-slate-300">
+                  BCM_ReverseLampSts = 0x00 (OFF)
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-1 text-[10px] font-mono-code">
+                <span class="text-slate-600 font-semibold">Reverse Buzzer:</span>
+                <span id="rev-buzzer-can-badge" class="font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 border border-slate-300">
+                  BCM_ReverseBuzzerSts = 0x00 (OFF)
+                </span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
+              <label class="flex items-center gap-1 text-[10px] font-semibold text-slate-700 cursor-pointer select-none" title="Trang bị còi báo lùi (Reverse Buzzer equipped)">
+                <input type="checkbox" id="chk-rev-buzzer-equipped" checked class="rounded accent-sky-600 cursor-pointer">
+                <span>Buzzer Equipped</span>
+              </label>
+              <div class="flex items-center gap-2">
+                <label class="flex items-center gap-1 text-[10px] font-semibold text-rose-700 cursor-pointer select-none" title="Giả lập lỗi Reverse Lamp → BCM_ReverseLampSts = 0x02 (FAULT)">
+                  <input type="checkbox" id="chk-rev-lamp-fault" class="rounded accent-rose-600 cursor-pointer">
+                  <span>Rev Fault</span>
+                </label>
+                <label class="flex items-center gap-1 text-[10px] font-semibold text-rose-700 cursor-pointer select-none" title="Giả lập lỗi Reverse Buzzer → BCM_ReverseBuzzerSts = 0x02 (FAULT)">
+                  <input type="checkbox" id="chk-rev-buzzer-fault" class="rounded accent-rose-600 cursor-pointer">
+                  <span>Buz Fault</span>
+                </label>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -612,9 +936,14 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
           <div class="bg-slate-900 text-slate-200 p-2.5 rounded-xl font-mono-code text-[11px] space-y-1.5 overflow-x-auto">
             <div><span class="text-amber-400">0x110</span> <span class="text-emerald-400">FOB_CMD_REQ</span> (DLC 2, Event)</div>
             <div class="text-slate-400 pl-2">B0: Fob_CmdReqType (0x00..0x06) | B1[3:0]: AliveCounter (0..15)</div>
+            <div class="pt-1"><span class="text-amber-400">0x113</span> <span class="text-emerald-400">VCU_EBS_CTRL</span> (DLC 2, Event)</div>
+            <div class="text-slate-400 pl-2">B0: [1:0] VCU_BrakePedalSts (1=Rel,2=Press) | [3:2] EBS_Req | [7:4] Gear (0=P,1=N,2=R,3=D)</div>
             <div class="pt-1"><span class="text-sky-400">0x210</span> <span class="text-emerald-400">BCM_STATUS_FB</span> (DLC 4, Cyclic 100ms)</div>
             <div class="text-slate-400 pl-2">B0: [b0:Lock b1:IGN b2:Mirror b3:Trunk b4:Blink]</div>
             <div class="text-slate-400 pl-2">B1: [b0:FL b1:FR b2:RL b3:RR Ajar] | B2: Win% (0..100) | B3: Motion</div>
+            <div class="pt-1"><span class="text-sky-400">0x211</span> <span class="text-emerald-400">BCM_LIGHT_STS</span> (DLC 4, Event + Cyclic 100ms)</div>
+            <div class="text-slate-400 pl-2">B0: [1:0] DRL | [3:2] Pos | [5:4] Plate | [7:6] LowBeam (0=OFF,1=ON,2=FAULT)</div>
+            <div class="text-slate-400 pl-2">B1: [1:0] HighBeam | [3:2] Brake | [5:4] RevLamp | [7:6] RevBuzzer</div>
           </div>
         </div>
 
@@ -678,6 +1007,7 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       trunkOpen: false,         // true = Open (~58 deg), false = Closed
       // Window position: 100 = 100% Closed (Up), 0 = 0% Closed / Fully Open (Down)
       windowPos: 100,
+      windowVelocity: 0,        // Smooth electric window regulator motor velocity (%/sec)
       windowMotion: 'STOP',     // 'STOP' | 'UP' | 'DOWN'
       autoRollUpActive: false,  // Auto full roll-up triggered by FOB_DOOR_LOCK_CMD
       lastCmd: 'FOB_NO_REQ_CMD',
@@ -692,9 +1022,51 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       washerAutoTimer: 0,       // Remaining seconds for 1-click auto wash burst
       washerPostWipes: 0,       // Automatic clean-up wiper passes after spray stops
       washerFluidPct: 100,      // Washer reservoir level (0..100%)
-      // Exterior lighting simulation
-      lightsMode: 'OFF',        // 'OFF' | 'DRL' | 'LOW' | 'HIGH'
-      hazardOn: false,          // Continuous 4-way hazard blinkers
+      // Exterior lighting simulation: Feature 1 (DRL), Feature 2 (Position & License Plate), Feature 3 (Low Beam + 500ms OFF delay)
+      lightsMode: 'OFF',            // Light combination switch: 'OFF' | 'POS' | 'LOW' | 'HIGH'
+      positionLampOn: false,        // Switch demand for Position Lamp (POS | LOW | HIGH)
+      positionLampActive: false,    // Physical Position Lamp lit (positionLampOn && !positionLampFault)
+      licensePlateLampOn: false,    // Switch demand for License Plate Lamp (POS | LOW | HIGH)
+      licensePlateLampActive: false,// Physical License Plate Lamp lit (licensePlateLampOn && !licensePlateLampFault)
+      lowBeamOn: false,             // Logical Low Beam state (stays true during 500 ms Turn-OFF delay)
+      lowBeamActive: false,         // Physical Low Beam lit (lowBeamOn && !lowBeamFault)
+      lowBeamFault: false,          // Fault injection -> BCM_LowBeamLampSts = 0x02 (FAULT)
+      lowBeamOffDelayActive: false, // True while 500 ms Turn-OFF delay countdown is running
+      lowBeamOffDeadline: 0,        // performance.now() timestamp when 500 ms OFF delay expires
+      lowBeamOffDelayRemainingMs: 0,
+      highBeamOn: false,            // Logical High Beam state (switch in HIGH mode)
+      highBeamActive: false,        // Physical High Beam lit (highBeamOn && !highBeamFault)
+      highBeamFault: false,         // Fault injection -> BCM_HighBeamLampSts = 0x02 (FAULT)
+      // Feature 5: Brake Lamp inputs & state (BCM_Specification.docx)
+      vcuBrakePedalSts: 0x01,       // CAN 0x113 input: 0x01=Released, 0x02=Pressed
+      ebsEmerBrakeReq: 0x00,        // CAN 0x113 input: 0x00=No Request, 0x01=Request
+      brakeLampOn: false,           // Logical Brake Lamp demand (VCU_Brake==0x02 || EBS==0x01)
+      brakeLampActive: false,       // Physical Brake Lamp lit (brakeLampOn && !brakeLampFault)
+      brakeLampFault: false,        // Fault injection -> BCM_BrakeLampSts = 0x02 (FAULT)
+      // Feature 6: Reverse Lamp & Reverse Buzzer inputs & state (BCM_Specification.docx)
+      vcuDriveGearSts: 0x00,        // CAN 0x113 input: 0x00=P, 0x01=N, 0x02=R (Reverse), 0x03=D
+      reverseLampOn: false,         // Logical Reverse demand (vcuDriveGearSts === 0x02)
+      reverseLampActive: false,     // Physical Reverse Lamp lit (reverseLampOn && !reverseLampFault)
+      reverseLampFault: false,      // Fault injection -> BCM_ReverseLampSts = 0x02 (FAULT)
+      reverseBuzzerEquipped: true,  // Optional equipment flag per spec
+      reverseBuzzerActive: false,   // Physical Reverse Buzzer active (reverseLampOn && equipped && !fault)
+      reverseBuzzerFault: false,    // Fault injection -> BCM_ReverseBuzzerSts = 0x02 (FAULT)
+      frontFogOn: false,
+      rearFogOn: false,
+      leftTurnOn: false,
+      rightTurnOn: false,
+      hazardOn: false,              // Continuous 4-way hazard blinkers
+      positionLampFault: false,     // Fault injection -> BCM_DaytimeLampSts & BCM_PositionLampSts = 0x02 (FAULT)
+      licensePlateLampFault: false, // Fault injection -> BCM_LicensePlateLampSts = 0x02 (FAULT)
+      drlActive: true,              // Computed physical DRL lamp state
+      bcmDaytimeLampSts: 0x01,      // CAN 0x211 Byte0 bits[1:0]: 0x00=OFF, 0x01=ON, 0x02=FAULT
+      bcmPositionLampSts: 0x00,     // CAN 0x211 Byte0 bits[3:2]: 0x00=OFF, 0x01=ON, 0x02=FAULT
+      bcmLicensePlateLampSts: 0x00, // CAN 0x211 Byte0 bits[5:4]: 0x00=OFF, 0x01=ON, 0x02=FAULT
+      bcmLowBeamLampSts: 0x00,      // CAN 0x211 Byte0 bits[7:6]: 0x00=OFF, 0x01=ON, 0x02=FAULT
+      bcmHighBeamLampSts: 0x00,     // CAN 0x211 Byte1 bits[1:0]: 0x00=OFF, 0x01=ON, 0x02=FAULT
+      bcmBrakeLampSts: 0x00,        // CAN 0x211 Byte1 bits[3:2]: 0x00=OFF, 0x01=ON, 0x02=FAULT
+      bcmReverseLampSts: 0x00,      // CAN 0x211 Byte1 bits[5:4]: 0x00=OFF, 0x01=ON, 0x02=FAULT
+      bcmReverseBuzzerSts: 0x00,    // CAN 0x211 Byte1 bits[7:6]: 0x00=OFF, 0x01=ON, 0x02=FAULT
       doors: {
         FL: { ajar: false, currentAngle: 0, targetAngle: 0 },
         FR: { ajar: false, currentAngle: 0, targetAngle: 0 },
@@ -716,6 +1088,9 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
     let carGroup, chassisVibrationGroup;
     const doorPivots = {};
     const windowMeshes = {};
+    const windowClipPlanes = {};
+    const windowGlassMats = {};
+    const windowTopEdgeMats = {};
     const mirrorPivots = {};
     let trunkPivot = null;
     let wiperPivotL = null, wiperPivotR = null;
@@ -732,7 +1107,7 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
     let blinkerMat = null;
     let frontWindshieldMat = null;
 
-    // 3D Volumetric Light Rig (Headlight lens halos, beam cones, floor pools, spotlights & rear halos)
+    // 3D Volumetric Light Rig (Headlight halos, beam cones, floor pools, spotlights, rear halos & license plate lamps)
     const lightRig = {
       headlightHalos: [],
       beamCones: [],
@@ -741,9 +1116,25 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       taillightHalos: [],
       rearFloorPool: null,
       blinkerHalos: [],
+      plateLampHalos: [],
+      plateLampMats: [],
+      platePanelMat: null,
+      plateWashSprite: null,
+      plateLight: null,
+      chmslMat: null,
+      chmslHalo: null,
+      brakeHalos: [],
+      brakeLight: null,
+      reverseMats: [],
+      reverseHalos: [],
+      reverseFloorPool: null,
+      reverseLight: null,
       curBeamIntensity: 0,
       curDrlIntensity: 0,
-      curTailIntensity: 0
+      curTailIntensity: 0,
+      curPlateIntensity: 0,
+      curBrakeIntensity: 0,
+      curReverseIntensity: 0
     };
 
     // 3D Windshield Washer Water Spray & Dynamic Wet-Glass Droplet System
@@ -795,6 +1186,7 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
       renderer.setSize(width, height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.localClippingEnabled = true;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.outputEncoding = THREE.sRGBEncoding;
@@ -905,6 +1297,141 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       return bytes.buffer;
     }
 
+    function createDoorWindowSheenTexture(isRearPrivacy) {
+      // Procedural BMW solar-tinted glass texture with subtle diagonal sky/studio reflection streaks
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      const baseGrad = ctx.createLinearGradient(0, 0, 0, 256);
+      if (isRearPrivacy) {
+        baseGrad.addColorStop(0.0, '#10202e');
+        baseGrad.addColorStop(0.55, '#193042');
+        baseGrad.addColorStop(1.0, '#0f1e2b');
+      } else {
+        baseGrad.addColorStop(0.0, '#1c3648');
+        baseGrad.addColorStop(0.55, '#27495e');
+        baseGrad.addColorStop(1.0, '#182f3f');
+      }
+      ctx.fillStyle = baseGrad;
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Soft diagonal glossy reflection bands that visibly glide with the moving glass pane
+      ctx.save();
+      ctx.translate(128, 128);
+      ctx.rotate(-0.42);
+      const sheen1 = ctx.createLinearGradient(-160, 0, 160, 0);
+      sheen1.addColorStop(0.0, 'rgba(224, 242, 254, 0.0)');
+      sheen1.addColorStop(0.32, 'rgba(224, 242, 254, 0.22)');
+      sheen1.addColorStop(0.42, 'rgba(255, 255, 255, 0.42)');
+      sheen1.addColorStop(0.50, 'rgba(224, 242, 254, 0.10)');
+      sheen1.addColorStop(0.68, 'rgba(224, 242, 254, 0.20)');
+      sheen1.addColorStop(0.76, 'rgba(224, 242, 254, 0.0)');
+      ctx.fillStyle = sheen1;
+      ctx.fillRect(-200, -220, 400, 440);
+      ctx.restore();
+
+      // Subtle dark ceramic frit band along the top edge (authentic automotive tempered glass detail)
+      const topBand = ctx.createLinearGradient(0, 0, 0, 22);
+      topBand.addColorStop(0.0, 'rgba(15, 23, 42, 0.55)');
+      topBand.addColorStop(1.0, 'rgba(15, 23, 42, 0.0)');
+      ctx.fillStyle = topBand;
+      ctx.fillRect(0, 0, 256, 22);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.encoding = THREE.sRGBEncoding;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function upgradeDoorWindowGlass(id, wNode) {
+      const isLeft = (id === 'FL' || id === 'RL');
+      const isFront = (id === 'FL' || id === 'FR');
+      const zSign = isLeft ? 1 : -1;
+
+      // Per-door dynamic beltline clipping plane so glass retracts cleanly inside door cavity
+      const clipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+      windowClipPlanes[id] = clipPlane;
+
+      const sheenTex = createDoorWindowSheenTexture(!isFront);
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        map: sheenTex,
+        color: isFront ? 0xcbe8f6 : 0x9ec5dc,
+        transparent: true,
+        opacity: isFront ? 0.56 : 0.70,
+        roughness: 0.06,
+        metalness: 0.14,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.03,
+        envMapIntensity: 2.1,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        clippingPlanes: [clipPlane]
+      });
+      glassMat.userData.isCustomDoorWindow = true;
+      windowGlassMats[id] = glassMat;
+
+      // Assign planar (x, y) UVs and apply upgraded automotive tempered glass material
+      wNode.traverse((child) => {
+        if (!child.isMesh) return;
+        const geo = child.geometry;
+        if (geo && geo.attributes && geo.attributes.position) {
+          geo.computeBoundingBox();
+          const bb = geo.boundingBox;
+          const pos = geo.attributes.position;
+          const uvs = new Float32Array(pos.count * 2);
+          const dx = Math.max(0.001, bb.max.x - bb.min.x);
+          const dy = Math.max(0.001, bb.max.y - bb.min.y);
+          for (let i = 0; i < pos.count; i++) {
+            uvs[i * 2]     = (pos.getX(i) - bb.min.x) / dx;
+            uvs[i * 2 + 1] = (pos.getY(i) - bb.min.y) / dy;
+          }
+          geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+        }
+        child.material = glassMat;
+        child.castShadow = false;
+        child.receiveShadow = false;
+        child.renderOrder = 2;
+      });
+
+      // Add realistic 3D polished tempered-glass beveled top rim along the exact window roof contour
+      const contourPts = isFront
+        ? [
+            new THREE.Vector3(-0.323, 0.583, zSign * 0.117),
+            new THREE.Vector3(-0.475, 0.692, zSign * 0.157),
+            new THREE.Vector3(-0.597, 0.767, zSign * 0.189),
+            new THREE.Vector3(-0.759, 0.826, zSign * 0.215),
+            new THREE.Vector3(-0.989, 0.864, zSign * 0.232),
+            new THREE.Vector3(-1.208, 0.879, zSign * 0.240)
+          ]
+        : [
+            new THREE.Vector3(-0.197, 0.862, zSign * 0.251),
+            new THREE.Vector3(-0.387, 0.865, zSign * 0.254),
+            new THREE.Vector3(-0.605, 0.868, zSign * 0.259),
+            new THREE.Vector3(-0.780, 0.860, zSign * 0.259)
+          ];
+
+      const edgeCurve = new THREE.CatmullRomCurve3(contourPts);
+      const edgeGeo = new THREE.TubeGeometry(edgeCurve, 24, 0.0046, 8, false);
+      const edgeMat = new THREE.MeshStandardMaterial({
+        color: 0xe6fffa,
+        emissive: new THREE.Color(0xa7f3d0),
+        emissiveIntensity: 0.42,
+        roughness: 0.16,
+        metalness: 0.22,
+        transparent: true,
+        opacity: 0.18,
+        clippingPlanes: [clipPlane]
+      });
+      edgeMat.userData.isCustomDoorWindow = true;
+      windowTopEdgeMats[id] = edgeMat;
+
+      const edgeMesh = new THREE.Mesh(edgeGeo, edgeMat);
+      edgeMesh.renderOrder = 3;
+      wNode.add(edgeMesh);
+    }
+
     function mountBMWScene(gltf) {
       const root = gltf.scene;
 
@@ -941,6 +1468,7 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         }
         if (wNode) {
           windowMeshes[id] = wNode;
+          upgradeDoorWindowGlass(id, wNode);
         }
       });
 
@@ -998,6 +1526,7 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       carGroup.traverse((obj) => {
         if (!obj.isMesh) return;
         if (obj.material === frontWindshieldMat || obj.material === wiperArmMat) return;
+        if (obj.material && obj.material.userData && obj.material.userData.isCustomDoorWindow) return;
 
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
         let isTransparentMesh = false;
@@ -1010,14 +1539,21 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
             isTransparentMesh = true;
             mat.side = THREE.DoubleSide;
             if (mName === 'Glass' || mName === 'top_glass') {
-              mat.opacity = 0.46;
+              // Disable KHR_materials_transmission so Three.js r128 respects automotive tint opacity
+              if ('transmission' in mat) mat.transmission = 0;
+              mat.color = new THREE.Color(0x132433);
+              mat.opacity = 0.66;
               mat.roughness = 0.06;
-              mat.metalness = 0.15;
+              mat.metalness = 0.16;
+              mat.envMapIntensity = 1.9;
               mat.depthWrite = false;
+              mat.needsUpdate = true;
             } else if (mName === 'Glass_2' || mName === 'L_glass') {
+              if ('transmission' in mat) mat.transmission = 0;
               mat.opacity = 0.34;
               mat.roughness = 0.05;
               mat.depthWrite = false;
+              mat.needsUpdate = true;
             } else if (mName === 'red_glass' || mName === 'BMW_Taillight_Glass') {
               mat.opacity = 0.64;
               mat.roughness = 0.08;
@@ -1280,6 +1816,207 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         chassisVibrationGroup.add(sp);
         lightRig.blinkerHalos.push(sp);
       });
+
+      // 5. Feature 2: Twin LED License Plate Lamps illuminating the BMW X5 rear plate (mounted on Trunk lid so they lift cleanly)
+      if (trunkPivot) {
+        // Warm amber-white LED bulb glow texture (NormalBlending so it stands out cleanly on the white tailgate without washing out)
+        const warmLedTex = createRadialGlowTexture(
+          'rgba(255, 250, 215, 0.98)',
+          'rgba(250, 204, 21, 0.58)',
+          'rgba(250, 204, 21, 0.0)'
+        );
+
+        // Twin LED License Plate Lamp housings tucked right under the tailgate recess overhang lip
+        [-0.115, 0.115].forEach((zPos) => {
+          const ledMat = new THREE.MeshStandardMaterial({
+            color: 0x334155,
+            emissive: new THREE.Color(0xffdf7a),
+            emissiveIntensity: 0.0,
+            roughness: 0.25
+          });
+          const ledMesh = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.015, 0.052), ledMat);
+          ledMesh.position.set(-0.658, -0.660, zPos);
+          trunkPivot.add(ledMesh);
+          lightRig.plateLampMats.push(ledMat);
+
+          const haloMat = new THREE.SpriteMaterial({
+            map: warmLedTex,
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.0,
+            depthWrite: false
+          });
+          const sp = new THREE.Sprite(haloMat);
+          sp.position.set(-0.668, -0.674, zPos);
+          sp.scale.set(0.22, 0.16, 1);
+          trunkPivot.add(sp);
+          lightRig.plateLampHalos.push(sp);
+        });
+
+        // Twin top-down LED light-wash overlay illuminating the BMW X5 rear license plate cleanly
+        const washCanvas = document.createElement('canvas');
+        washCanvas.width = 512;
+        washCanvas.height = 192;
+        const wCtx = washCanvas.getContext('2d');
+        wCtx.clearRect(0, 0, 512, 192);
+        [152, 360].forEach((cx) => {
+          const gr = wCtx.createRadialGradient(cx, 16, 8, cx, 78, 170);
+          gr.addColorStop(0.0, 'rgba(255, 244, 185, 0.82)');
+          gr.addColorStop(0.45, 'rgba(253, 224, 110, 0.44)');
+          gr.addColorStop(1.0, 'rgba(253, 224, 110, 0.0)');
+          wCtx.fillStyle = gr;
+          wCtx.fillRect(0, 0, 512, 192);
+        });
+        const washTex = new THREE.CanvasTexture(washCanvas);
+        washTex.needsUpdate = true;
+
+        const plateWashMat = new THREE.MeshBasicMaterial({
+          map: washTex,
+          transparent: true,
+          opacity: 0.0,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        });
+        const plateWashMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.50, 0.16), plateWashMat);
+        // Positioned just proud of the BMW X5 original rear plate inside the tailgate recess
+        plateWashMesh.position.set(-0.654, -0.752, 0.0);
+        plateWashMesh.lookAt(-0.654 - 0.96, -0.752 + 0.27, 0.0);
+        trunkPivot.add(plateWashMesh);
+        lightRig.plateWashSprite = plateWashMesh;
+
+        const platePtLight = new THREE.PointLight(0xffdf80, 0.0, 1.5, 2.0);
+        platePtLight.position.set(-0.76, -0.73, 0.0);
+        trunkPivot.add(platePtLight);
+        lightRig.plateLight = platePtLight;
+      }
+
+      // 6. Feature 5: High-Intensity Brake Lamps & Center High-Mounted Stop Lamp (CHMSL 3rd Brake Light)
+      const brakeRedTex = createRadialGlowTexture(
+        'rgba(255, 65, 65, 1.0)',
+        'rgba(239, 18, 18, 0.78)',
+        'rgba(185, 16, 16, 0.0)'
+      );
+      // Outer left/right high-intensity brake lamp boost halos on Chassis
+      [-0.78, 0.78].forEach((zPos) => {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: brakeRedTex,
+          color: 0xff1a1a,
+          transparent: true,
+          opacity: 0.0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        }));
+        sp.position.set(-2.29, 1.12, zPos);
+        sp.scale.set(0.76, 0.42, 1);
+        chassisVibrationGroup.add(sp);
+        lightRig.brakeHalos.push(sp);
+      });
+
+      if (trunkPivot) {
+        // Inner left/right tailgate brake boost halos (lift with trunk)
+        [-0.54, 0.54].forEach((zPos) => {
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: brakeRedTex,
+            color: 0xff1a1a,
+            transparent: true,
+            opacity: 0.0,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          }));
+          sp.position.set(-0.66, -0.57, zPos);
+          sp.scale.set(0.56, 0.32, 1);
+          trunkPivot.add(sp);
+          lightRig.brakeHalos.push(sp);
+        });
+
+        // CHMSL (3rd Brake Light LED Bar) right under BMW X5 rear roof spoiler (exact Trunk local X=-0.355, Y=-0.086, Z=±0.18)
+        const chmslMat = new THREE.MeshStandardMaterial({
+          color: 0x7f1d1d,
+          emissive: new THREE.Color(0xff1111),
+          emissiveIntensity: 0.0,
+          roughness: 0.22,
+          metalness: 0.1
+        });
+        const chmslBar = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.022, 0.356), chmslMat);
+        chmslBar.position.set(-0.362, -0.086, 0.0);
+        trunkPivot.add(chmslBar);
+        lightRig.chmslMat = chmslMat;
+
+        const chmslHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: brakeRedTex,
+          color: 0xff1e1e,
+          transparent: true,
+          opacity: 0.0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        }));
+        chmslHalo.position.set(-0.382, -0.086, 0.0);
+        chmslHalo.scale.set(0.68, 0.18, 1);
+        trunkPivot.add(chmslHalo);
+        lightRig.chmslHalo = chmslHalo;
+      }
+
+      // Vivid crimson rear PointLight casting brake reflection behind rear bumper
+      const brakePtLight = new THREE.PointLight(0xff1414, 0.0, 3.4, 1.8);
+      brakePtLight.position.set(-2.75, 1.10, 0.0);
+      chassisVibrationGroup.add(brakePtLight);
+      lightRig.brakeLight = brakePtLight;
+
+      // 7. Feature 6: Crisp White LED Reverse Lamps (mounted on inner Trunk clusters + rear white ground spill)
+      const revWhiteTex = createRadialGlowTexture(
+        'rgba(255, 255, 255, 1.0)',
+        'rgba(224, 242, 254, 0.78)',
+        'rgba(186, 230, 253, 0.0)'
+      );
+      if (trunkPivot) {
+        [-0.45, 0.45].forEach((zPos) => {
+          const revMat = new THREE.MeshStandardMaterial({
+            color: 0xe2e8f0,
+            emissive: new THREE.Color(0xf8fafc),
+            emissiveIntensity: 0.0,
+            roughness: 0.18,
+            metalness: 0.12
+          });
+          const revLens = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.036, 0.16), revMat);
+          revLens.position.set(-0.642, -0.578, zPos);
+          trunkPivot.add(revLens);
+          lightRig.reverseMats.push(revMat);
+
+          const revSp = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: revWhiteTex,
+            color: 0xf0f9ff,
+            transparent: true,
+            opacity: 0.0,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          }));
+          revSp.position.set(-0.672, -0.578, zPos);
+          revSp.scale.set(0.52, 0.30, 1);
+          trunkPivot.add(revSp);
+          lightRig.reverseHalos.push(revSp);
+        });
+      }
+
+      // Cool-white backup ground illumination behind rear bumper
+      const revPoolMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.4, 2.2),
+        new THREE.MeshBasicMaterial({
+          map: revWhiteTex,
+          color: 0xe0f2fe,
+          transparent: true,
+          opacity: 0.0,
+          depthWrite: false
+        })
+      );
+      revPoolMesh.rotation.x = -Math.PI / 2;
+      revPoolMesh.position.set(-3.35, 0.010, 0);
+      carGroup.add(revPoolMesh);
+      lightRig.reverseFloorPool = revPoolMesh;
+
+      const revPtLight = new THREE.PointLight(0xf0f9ff, 0.0, 4.0, 1.6);
+      revPtLight.position.set(-2.85, 0.96, 0.0);
+      chassisVibrationGroup.add(revPtLight);
+      lightRig.reverseLight = revPtLight;
     }
 
     function buildWasherSpraySystem(frontWindshieldNode) {
@@ -1568,6 +2305,51 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
     // =========================================================================
     // 3. CAMERA ORBIT & PRESETS
     // =========================================================================
+    function focusCameraPreset(preset) {
+      document.querySelectorAll('.cam-btn').forEach(b => {
+        const match = b.dataset.cam === preset
+          || (preset === 'plate' && b.dataset.cam === 'rear34')
+          || (preset === 'windows' && b.dataset.cam === 'side');
+        if (match) {
+          b.classList.add('active', 'bg-[#cc0000]', 'text-white');
+          b.classList.remove('text-slate-700', 'hover:bg-slate-100');
+        } else {
+          b.classList.remove('active', 'bg-[#cc0000]', 'text-white');
+          b.classList.add('text-slate-700', 'hover:bg-slate-100');
+        }
+      });
+
+      if (preset === 'default') {
+        targetSpherical.radius = 7.2;
+        targetSpherical.theta = 0.42;
+        targetSpherical.phi = 1.05;
+      } else if (preset === 'windshield') {
+        targetSpherical.radius = 5.4;
+        targetSpherical.theta = 1.48;
+        targetSpherical.phi = 1.14;
+      } else if (preset === 'side') {
+        targetSpherical.radius = 7.0;
+        targetSpherical.theta = 0.0;
+        targetSpherical.phi = 1.32;
+      } else if (preset === 'windows') {
+        targetSpherical.radius = 5.9;
+        targetSpherical.theta = 0.20;
+        targetSpherical.phi = 1.24;
+      } else if (preset === 'rear34') {
+        targetSpherical.radius = 7.2;
+        targetSpherical.theta = -0.82;
+        targetSpherical.phi = 1.00;
+      } else if (preset === 'plate') {
+        targetSpherical.radius = 5.8;
+        targetSpherical.theta = -1.36;
+        targetSpherical.phi = 1.44;
+      } else if (preset === 'top') {
+        targetSpherical.radius = 7.6;
+        targetSpherical.theta = 0.0;
+        targetSpherical.phi = 0.14;
+      }
+    }
+
     function updateCameraPosition(instant = false) {
       const lerpFactor = instant ? 1 : 0.12;
       camSpherical.radius += (targetSpherical.radius - camSpherical.radius) * lerpFactor;
@@ -1609,37 +2391,7 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       }, { passive: false });
 
       document.querySelectorAll('.cam-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.cam-btn').forEach(b => {
-            b.classList.remove('active', 'bg-[#cc0000]', 'text-white');
-            b.classList.add('text-slate-700', 'hover:bg-slate-100');
-          });
-          btn.classList.add('active', 'bg-[#cc0000]', 'text-white');
-          btn.classList.remove('text-slate-700', 'hover:bg-slate-100');
-
-          const preset = btn.dataset.cam;
-          if (preset === 'default') {
-            targetSpherical.radius = 7.2;
-            targetSpherical.theta = 0.42;
-            targetSpherical.phi = 1.05;
-          } else if (preset === 'windshield') {
-            targetSpherical.radius = 5.4;
-            targetSpherical.theta = 1.48;
-            targetSpherical.phi = 1.14;
-          } else if (preset === 'side') {
-            targetSpherical.radius = 7.0;
-            targetSpherical.theta = 0.0;
-            targetSpherical.phi = 1.32;
-          } else if (preset === 'rear34') {
-            targetSpherical.radius = 7.2;
-            targetSpherical.theta = -0.82;
-            targetSpherical.phi = 1.00;
-          } else if (preset === 'top') {
-            targetSpherical.radius = 7.6;
-            targetSpherical.theta = 0.0;
-            targetSpherical.phi = 0.14;
-          }
-        });
+        btn.addEventListener('click', () => focusCameraPreset(btn.dataset.cam));
       });
     }
 
@@ -1829,18 +2581,21 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         }
       });
 
+      // Re-evaluate Feature 1 (Daytime Running Lamp) spec state before syncing UI
+      evaluateDaytimeRunningLamp(false);
+
       const hudLights = document.getElementById('hud-lights');
       if (hudLights) {
         const lightLabels = {
-          OFF: 'OFF (Tắt)',
-          DRL: 'DRL (Định vị)',
+          OFF: bcmState.drlActive ? 'OFF (Auto DRL)' : 'OFF (Tắt)',
+          POS: 'POS (Định vị)',
           LOW: 'LOW (Đèn Cốt)',
           HIGH: 'HIGH (Đèn Pha)'
         };
         const hzSuffix = bcmState.hazardOn ? ' + ⚠️' : '';
         hudLights.textContent = (lightLabels[bcmState.lightsMode] || bcmState.lightsMode) + hzSuffix;
         hudLights.className = bcmState.lightsMode === 'OFF' && !bcmState.hazardOn
-          ? 'font-mono-code font-bold text-slate-600'
+          ? (bcmState.drlActive ? 'font-mono-code font-bold text-emerald-700' : 'font-mono-code font-bold text-slate-600')
           : bcmState.lightsMode === 'HIGH'
             ? 'font-mono-code font-bold text-blue-600'
             : 'font-mono-code font-bold text-amber-600';
@@ -1861,7 +2616,9 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         if (active) {
           btn.className = btn.dataset.lights === 'HIGH'
             ? 'lights-btn py-1.5 px-1 rounded-lg bg-blue-600 text-white font-semibold text-[10px] transition cursor-pointer shadow-xs'
-            : 'lights-btn py-1.5 px-1 rounded-lg bg-amber-600 text-white font-semibold text-[10px] transition cursor-pointer shadow-xs';
+            : btn.dataset.lights === 'OFF'
+              ? 'lights-btn py-1.5 px-1 rounded-lg bg-slate-700 text-white font-semibold text-[10px] transition cursor-pointer shadow-xs'
+              : 'lights-btn py-1.5 px-1 rounded-lg bg-amber-600 text-white font-semibold text-[10px] transition cursor-pointer shadow-xs';
         } else {
           btn.className = 'lights-btn py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer';
         }
@@ -1874,7 +2631,740 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
           : 'py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-amber-700 border border-amber-300 font-bold text-[10px] transition cursor-pointer';
       }
 
+      updateDrlSpecUI();
       updateWindowHudBar();
+    }
+
+    // =========================================================================
+    // FEATURE 1 (DRL), FEATURE 2 (POS/PLATE), FEATURE 3 (LOW) & FEATURE 4 (HIGH)
+    // Per BCM_Specification.docx
+    // =========================================================================
+    const LOW_BEAM_OFF_DELAY_MS = 500;
+    let lowBeamOffTimerId = null;
+
+    function formatLampStsCode(code) {
+      return code === 0x01 ? '0x01 (ON)' : code === 0x02 ? '0x02 (FAULT)' : '0x00 (OFF)';
+    }
+
+    function cancelLowBeamOffDelay() {
+      if (lowBeamOffTimerId !== null) {
+        clearTimeout(lowBeamOffTimerId);
+        lowBeamOffTimerId = null;
+      }
+      bcmState.lowBeamOffDelayActive = false;
+      bcmState.lowBeamOffDeadline = 0;
+      bcmState.lowBeamOffDelayRemainingMs = 0;
+    }
+
+    function evaluateDaytimeRunningLamp(emitLogOnChange = true) {
+      // Derive lamp switch demands from light combination switch ('OFF' | 'POS' | 'LOW' | 'HIGH')
+      const posSwitchOn  = (bcmState.lightsMode === 'POS' || bcmState.lightsMode === 'LOW' || bcmState.lightsMode === 'HIGH');
+      const lowSwitchOn  = (bcmState.lightsMode === 'LOW' || bcmState.lightsMode === 'HIGH');
+      const highSwitchOn = (bcmState.lightsMode === 'HIGH');
+      bcmState.positionLampOn     = posSwitchOn;
+      bcmState.licensePlateLampOn = posSwitchOn;
+      bcmState.highBeamOn         = highSwitchOn;
+
+      const prevDrlSts   = bcmState.bcmDaytimeLampSts;
+      const prevPosSts   = bcmState.bcmPositionLampSts;
+      const prevPlateSts = bcmState.bcmLicensePlateLampSts;
+      const prevLowSts       = bcmState.bcmLowBeamLampSts;
+      const prevHighSts      = bcmState.bcmHighBeamLampSts;
+      const prevBrakeSts     = bcmState.bcmBrakeLampSts;
+      const prevRevLampSts   = bcmState.bcmReverseLampSts;
+      const prevRevBuzzerSts = bcmState.bcmReverseBuzzerSts;
+
+      // --- Feature 6: Reverse Lamp & Reverse Buzzer ---
+      // Turn ON: VCU_DriveGearSts == 0x02 (Reverse). Turn OFF: VCU_DriveGearSts != 0x02.
+      // Reverse Buzzer operates only if reverseBuzzerEquipped is true.
+      const isReverseGear = (bcmState.vcuDriveGearSts === 0x02);
+      bcmState.reverseLampOn = isReverseGear;
+      if (bcmState.reverseLampFault) {
+        bcmState.reverseLampActive = false;
+        bcmState.bcmReverseLampSts = 0x02;
+      } else if (isReverseGear) {
+        bcmState.reverseLampActive = true;
+        bcmState.bcmReverseLampSts = 0x01;
+      } else {
+        bcmState.reverseLampActive = false;
+        bcmState.bcmReverseLampSts = 0x00;
+      }
+
+      if (!bcmState.reverseBuzzerEquipped) {
+        bcmState.reverseBuzzerActive = false;
+        bcmState.bcmReverseBuzzerSts = 0x00;
+      } else if (bcmState.reverseBuzzerFault) {
+        bcmState.reverseBuzzerActive = false;
+        bcmState.bcmReverseBuzzerSts = 0x02;
+      } else if (isReverseGear) {
+        bcmState.reverseBuzzerActive = true;
+        bcmState.bcmReverseBuzzerSts = 0x01;
+      } else {
+        bcmState.reverseBuzzerActive = false;
+        bcmState.bcmReverseBuzzerSts = 0x00;
+      }
+      syncReverseBuzzerAudio();
+
+      // --- Feature 5: Brake Lamp ---
+      // Turn ON: VCU_BrakePedalSts == 0x02 (Pressed) OR EBS_EmerBrakeReq == 0x01 (Request).
+      // Turn OFF: VCU_BrakePedalSts == 0x01 (Released) AND EBS_EmerBrakeReq == 0x00 (No Request).
+      // Fault overrides CAN status to 0x02 (FAULT) in both ON and OFF states.
+      const brakeDemanded = (bcmState.vcuBrakePedalSts === 0x02) || (bcmState.ebsEmerBrakeReq === 0x01);
+      bcmState.brakeLampOn = brakeDemanded;
+      if (bcmState.brakeLampFault) {
+        bcmState.brakeLampActive = false;
+        bcmState.bcmBrakeLampSts = 0x02;
+      } else if (brakeDemanded) {
+        bcmState.brakeLampActive = true;
+        bcmState.bcmBrakeLampSts = 0x01;
+      } else {
+        bcmState.brakeLampActive = false;
+        bcmState.bcmBrakeLampSts = 0x00;
+      }
+
+      // --- Feature 4: High Beam Lamp ---
+      // Turn ON: Switch in HIGH. Turn OFF: Switch in LOW, POS, or OFF.
+      // Fault overrides CAN status to 0x02 (FAULT) in both ON and OFF states.
+      if (bcmState.highBeamFault) {
+        bcmState.highBeamActive = false;
+        bcmState.bcmHighBeamLampSts = 0x02;
+      } else if (highSwitchOn) {
+        bcmState.highBeamActive = true;
+        bcmState.bcmHighBeamLampSts = 0x01;
+      } else {
+        bcmState.highBeamActive = false;
+        bcmState.bcmHighBeamLampSts = 0x00;
+      }
+
+      // --- Feature 3: Low Beam Lamp (500 ms Turn-OFF Delay) ---
+      // Turn ON: Switch in LOW or HIGH -> immediate ON (cancel any pending OFF delay).
+      // Turn OFF: Switch in POS or OFF while currently ON -> stay ON for 500 ms, then turn OFF.
+      if (lowSwitchOn) {
+        cancelLowBeamOffDelay();
+        bcmState.lowBeamOn = true;
+      } else if (bcmState.lowBeamOn && !bcmState.lowBeamOffDelayActive) {
+        bcmState.lowBeamOffDelayActive = true;
+        bcmState.lowBeamOffDeadline = performance.now() + LOW_BEAM_OFF_DELAY_MS;
+        bcmState.lowBeamOffDelayRemainingMs = LOW_BEAM_OFF_DELAY_MS;
+        if (emitLogOnChange) {
+          appendSerialLog('TIMER', `Low Beam Turn-OFF delay started (${LOW_BEAM_OFF_DELAY_MS} ms)`);
+        }
+        lowBeamOffTimerId = setTimeout(() => {
+          lowBeamOffTimerId = null;
+          bcmState.lowBeamOffDelayActive = false;
+          bcmState.lowBeamOffDeadline = 0;
+          bcmState.lowBeamOffDelayRemainingMs = 0;
+          bcmState.lowBeamOn = false;
+          evaluateDaytimeRunningLamp(true);
+          syncUIWithState();
+        }, LOW_BEAM_OFF_DELAY_MS);
+      }
+
+      if (bcmState.lowBeamFault) {
+        bcmState.lowBeamActive = false;
+        bcmState.bcmLowBeamLampSts = 0x02;
+      } else if (bcmState.lowBeamOn) {
+        bcmState.lowBeamActive = true;
+        bcmState.bcmLowBeamLampSts = 0x01;
+      } else {
+        bcmState.lowBeamActive = false;
+        bcmState.bcmLowBeamLampSts = 0x00;
+      }
+
+      // --- Feature 2: Position Lamp & License Plate Lamp ---
+      // Turn ON: Switch in POS, LOW, or HIGH. Turn OFF: Switch in OFF.
+      // Fault overrides CAN status to 0x02 (FAULT) in both ON and OFF states.
+      if (bcmState.positionLampFault) {
+        bcmState.positionLampActive = false;
+        bcmState.bcmPositionLampSts = 0x02;
+      } else if (posSwitchOn) {
+        bcmState.positionLampActive = true;
+        bcmState.bcmPositionLampSts = 0x01;
+      } else {
+        bcmState.positionLampActive = false;
+        bcmState.bcmPositionLampSts = 0x00;
+      }
+
+      if (bcmState.licensePlateLampFault) {
+        bcmState.licensePlateLampActive = false;
+        bcmState.bcmLicensePlateLampSts = 0x02;
+      } else if (posSwitchOn) {
+        bcmState.licensePlateLampActive = true;
+        bcmState.bcmLicensePlateLampSts = 0x01;
+      } else {
+        bcmState.licensePlateLampActive = false;
+        bcmState.bcmLicensePlateLampSts = 0x00;
+      }
+
+      // --- Feature 1: Daytime Running Lamp (DRL) ---
+      const turnActive = bcmState.leftTurnOn || bcmState.rightTurnOn || (bcmState.blinkerTimer > 0.08);
+      const fogActive  = bcmState.frontFogOn || bcmState.rearFogOn;
+
+      // Spec Turn ON conditions: Position OFF & Low OFF & High OFF & Fog OFF & Hazard OFF & Turn L/R OFF
+      const allBlockingLampsOff =
+        !bcmState.positionLampOn &&
+        !bcmState.lowBeamOn &&
+        !bcmState.highBeamOn &&
+        !fogActive &&
+        !bcmState.hazardOn &&
+        !turnActive;
+
+      if (bcmState.positionLampFault) {
+        // Spec: If Position Lamp is faulty, BCM sends BCM_DaytimeLampSts = 0x02 (FAULT)
+        bcmState.drlActive = false;
+        bcmState.bcmDaytimeLampSts = 0x02;
+      } else if (allBlockingLampsOff) {
+        bcmState.drlActive = true;
+        bcmState.bcmDaytimeLampSts = 0x01;
+      } else {
+        bcmState.drlActive = false;
+        bcmState.bcmDaytimeLampSts = 0x00;
+      }
+
+      const changedSignals = [];
+      if (bcmState.bcmDaytimeLampSts !== prevDrlSts) {
+        changedSignals.push(`BCM_DaytimeLampSts = ${formatLampStsCode(bcmState.bcmDaytimeLampSts)}`);
+      }
+      if (bcmState.bcmPositionLampSts !== prevPosSts) {
+        changedSignals.push(`BCM_PositionLampSts = ${formatLampStsCode(bcmState.bcmPositionLampSts)}`);
+      }
+      if (bcmState.bcmLicensePlateLampSts !== prevPlateSts) {
+        changedSignals.push(`BCM_LicensePlateLampSts = ${formatLampStsCode(bcmState.bcmLicensePlateLampSts)}`);
+      }
+      if (bcmState.bcmLowBeamLampSts !== prevLowSts) {
+        changedSignals.push(`BCM_LowBeamLampSts = ${formatLampStsCode(bcmState.bcmLowBeamLampSts)}`);
+      }
+      if (bcmState.bcmHighBeamLampSts !== prevHighSts) {
+        changedSignals.push(`BCM_HighBeamLampSts = ${formatLampStsCode(bcmState.bcmHighBeamLampSts)}`);
+      }
+      if (bcmState.bcmBrakeLampSts !== prevBrakeSts) {
+        changedSignals.push(`BCM_BrakeLampSts = ${formatLampStsCode(bcmState.bcmBrakeLampSts)}`);
+      }
+      if (bcmState.bcmReverseLampSts !== prevRevLampSts) {
+        changedSignals.push(`BCM_ReverseLampSts = ${formatLampStsCode(bcmState.bcmReverseLampSts)}`);
+      }
+      if (bcmState.bcmReverseBuzzerSts !== prevRevBuzzerSts) {
+        changedSignals.push(`BCM_ReverseBuzzerSts = ${formatLampStsCode(bcmState.bcmReverseBuzzerSts)}`);
+      }
+
+      if (changedSignals.length > 0) {
+        if (emitLogOnChange) {
+          appendSerialLog('CAN-TX', `ID=0x211 ${changedSignals.join(' | ')}`);
+        }
+        if (isCanConnected()) {
+          sendCanFrame(CAN_ID_BCM_LIGHT_STS, buildBcmLightStsCanData(), true);
+        }
+      }
+    }
+
+    function updateLowBeamDelayUI() {
+      const delayBadge = document.getElementById('low-beam-delay-badge');
+      const condPill   = document.getElementById('low-beam-cond-pill');
+      const delayBar   = document.getElementById('low-beam-delay-bar');
+
+      if (bcmState.lowBeamOffDelayActive) {
+        const rem = Math.max(0, Math.ceil(bcmState.lowBeamOffDeadline - performance.now()));
+        bcmState.lowBeamOffDelayRemainingMs = rem;
+        const pct = Math.max(0, Math.min(100, (rem / LOW_BEAM_OFF_DELAY_MS) * 100));
+        if (delayBadge) {
+          delayBadge.textContent = `⏳ OFF: ${rem}ms`;
+          delayBadge.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300';
+        }
+        if (condPill) {
+          condPill.textContent = `⏳ Turn-OFF Delay (500 ms): ${rem} ms left (Still ON)`;
+          condPill.className = 'px-2 py-1 rounded border border-amber-300 bg-amber-50 text-amber-900 font-mono-code font-bold text-[10px] text-center';
+        }
+        if (delayBar) {
+          delayBar.style.width = `${pct}%`;
+          delayBar.className = 'h-full bg-amber-500 transition-none';
+        }
+      } else {
+        if (delayBadge) {
+          delayBadge.textContent = 'OFF Delay: 500ms';
+          delayBadge.className = 'font-mono-code text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200';
+        }
+        if (condPill) {
+          const sw = bcmState.lightsMode;
+          const active = (sw === 'LOW' || sw === 'HIGH');
+          condPill.textContent = active
+            ? `✓ Switch: ${sw} → Low Beam ON`
+            : `Switch: ${sw} → Low Beam OFF`;
+          condPill.className = active
+            ? 'px-2 py-1 rounded border border-emerald-200 bg-emerald-50 text-emerald-800 font-mono-code font-bold text-[10px] text-center'
+            : 'px-2 py-1 rounded border border-slate-200 bg-slate-50 text-slate-600 font-mono-code text-[10px] text-center';
+        }
+        if (delayBar) {
+          delayBar.style.width = bcmState.lowBeamActive ? '100%' : '0%';
+          delayBar.className = bcmState.lowBeamActive ? 'h-full bg-emerald-500 transition-all duration-150' : 'h-full bg-slate-300 transition-all duration-150';
+        }
+      }
+    }
+
+    function updateDrlSpecUI() {
+      const applyHudSts = (elId, sts) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.textContent = formatLampStsCode(sts);
+        el.className = sts === 0x01
+          ? 'font-mono-code font-bold text-emerald-700 whitespace-nowrap'
+          : sts === 0x02
+            ? 'font-mono-code font-bold text-rose-600 whitespace-nowrap'
+            : 'font-mono-code font-bold text-slate-500 whitespace-nowrap';
+      };
+
+      const applyBadgeSts = (elId, sigName, sts) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.textContent = `${sigName} = ${formatLampStsCode(sts)}`;
+        el.className = sts === 0x01
+          ? 'font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300'
+          : sts === 0x02
+            ? 'font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-300'
+            : 'font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 border border-slate-300';
+      };
+
+      applyHudSts('hud-drl', bcmState.bcmDaytimeLampSts);
+      applyHudSts('hud-pos-lamp', bcmState.bcmPositionLampSts);
+      applyHudSts('hud-plate-lamp', bcmState.bcmLicensePlateLampSts);
+      applyHudSts('hud-low-beam', bcmState.bcmLowBeamLampSts);
+      applyHudSts('hud-high-beam', bcmState.bcmHighBeamLampSts);
+      applyHudSts('hud-brake-lamp', bcmState.bcmBrakeLampSts);
+      applyHudSts('hud-rev-lamp', bcmState.bcmReverseLampSts);
+      if (!bcmState.reverseBuzzerEquipped) {
+        const hudBuz = document.getElementById('hud-rev-buzzer');
+        if (hudBuz) {
+          hudBuz.textContent = 'N/A (None)';
+          hudBuz.className = 'font-mono-code font-bold text-slate-400 whitespace-nowrap';
+        }
+      } else {
+        applyHudSts('hud-rev-buzzer', bcmState.bcmReverseBuzzerSts);
+      }
+
+      applyBadgeSts('drl-can-badge', 'BCM_DaytimeLampSts', bcmState.bcmDaytimeLampSts);
+      applyBadgeSts('pos-can-badge', 'BCM_PositionLampSts', bcmState.bcmPositionLampSts);
+      applyBadgeSts('plate-can-badge', 'BCM_LicensePlateLampSts', bcmState.bcmLicensePlateLampSts);
+      applyBadgeSts('low-beam-can-badge', 'BCM_LowBeamLampSts', bcmState.bcmLowBeamLampSts);
+      applyBadgeSts('high-beam-can-badge', 'BCM_HighBeamLampSts', bcmState.bcmHighBeamLampSts);
+      applyBadgeSts('brake-can-badge', 'BCM_BrakeLampSts', bcmState.bcmBrakeLampSts);
+      applyBadgeSts('rev-lamp-can-badge', 'BCM_ReverseLampSts', bcmState.bcmReverseLampSts);
+      const revBuzBadge = document.getElementById('rev-buzzer-can-badge');
+      if (!bcmState.reverseBuzzerEquipped && revBuzBadge) {
+        revBuzBadge.textContent = 'BCM_ReverseBuzzerSts = N/A (Unequipped)';
+        revBuzBadge.className = 'font-mono-code text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200';
+      } else {
+        applyBadgeSts('rev-buzzer-can-badge', 'BCM_ReverseBuzzerSts', bcmState.bcmReverseBuzzerSts);
+      }
+
+      // Feature 6: Reverse Lamp & Buzzer UI sync
+      const gearNames = { 0x00: 'P (Park)', 0x01: 'N (Neutral)', 0x02: 'R (Reverse)', 0x03: 'D (Drive)' };
+      document.querySelectorAll('.gear-btn').forEach((btn) => {
+        const gVal = Number(btn.dataset.gear);
+        const active = gVal === bcmState.vcuDriveGearSts;
+        if (active) {
+          btn.className = gVal === 0x02
+            ? 'gear-btn py-1.5 px-1 rounded-lg bg-sky-600 text-white font-bold text-[10px] font-mono-code transition cursor-pointer shadow-xs'
+            : 'gear-btn py-1.5 px-1 rounded-lg bg-slate-800 text-white font-bold text-[10px] font-mono-code transition cursor-pointer shadow-xs';
+        } else {
+          btn.className = 'gear-btn py-1.5 px-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-[10px] font-mono-code transition cursor-pointer';
+        }
+      });
+      const revCondPill = document.getElementById('rev-cond-pill');
+      if (revCondPill) {
+        const isRev = bcmState.vcuDriveGearSts === 0x02;
+        const gHex = '0x0' + (bcmState.vcuDriveGearSts & 0x0F).toString(16).toUpperCase();
+        const gLbl = gearNames[bcmState.vcuDriveGearSts] || gHex;
+        revCondPill.textContent = isRev
+          ? `✓ VCU_DriveGearSts: ${gHex} (${gLbl}) → Reverse ON`
+          : `VCU_DriveGearSts: ${gHex} (${gLbl}) → Reverse OFF`;
+        revCondPill.className = isRev
+          ? 'px-2 py-1 rounded border border-sky-300 bg-sky-50 text-sky-900 font-mono-code font-bold text-[10px] text-center'
+          : 'px-2 py-1 rounded border border-slate-200 bg-slate-50 text-slate-600 font-mono-code text-[10px] text-center';
+      }
+      const buzPill = document.getElementById('rev-buzzer-pill');
+      if (buzPill) {
+        if (!bcmState.reverseBuzzerEquipped) {
+          buzPill.textContent = '— N/A';
+          buzPill.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200';
+        } else if (bcmState.reverseBuzzerFault) {
+          buzPill.textContent = '⚠️ FAULT';
+          buzPill.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-300';
+        } else if (bcmState.reverseBuzzerActive) {
+          buzPill.textContent = '🔊 BEEP!';
+          buzPill.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-sky-600 text-white border border-sky-700 animate-pulse';
+        } else {
+          buzPill.textContent = '🔇 OFF';
+          buzPill.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200';
+        }
+      }
+
+      // Feature 5: Brake Lamp UI sync
+      const brakeTelltale = document.getElementById('brake-lamp-telltale');
+      if (brakeTelltale) {
+        if (bcmState.brakeLampActive) {
+          brakeTelltale.textContent = 'STOP ON';
+          brakeTelltale.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white border border-rose-700 shadow-2xs';
+        } else if (bcmState.brakeLampFault) {
+          brakeTelltale.textContent = 'STOP FAULT';
+          brakeTelltale.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-300';
+        } else {
+          brakeTelltale.textContent = 'STOP OFF';
+          brakeTelltale.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200';
+        }
+      }
+      const pedalPressed = bcmState.vcuBrakePedalSts === 0x02;
+      const ebsActive    = bcmState.ebsEmerBrakeReq === 0x01;
+      const btnPedal = document.getElementById('btn-brake-pedal');
+      if (btnPedal) {
+        btnPedal.className = pedalPressed
+          ? 'py-1.5 px-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white border border-rose-700 font-bold text-[10px] transition cursor-pointer shadow-xs'
+          : 'py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer';
+      }
+      const btnEbs = document.getElementById('btn-ebs-req');
+      if (btnEbs) {
+        btnEbs.className = ebsActive
+          ? 'py-1.5 px-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white border border-rose-700 font-bold text-[10px] transition cursor-pointer shadow-xs animate-pulse'
+          : 'py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer';
+      }
+      const condPedal = document.getElementById('brake-cond-pedal');
+      if (condPedal) {
+        condPedal.textContent = pedalPressed ? '✓ VCU_Brake: 0x02 (Pressed)' : 'VCU_Brake: 0x01 (Rel)';
+        condPedal.className = pedalPressed
+          ? 'px-1.5 py-0.5 rounded border border-rose-300 bg-rose-50 text-rose-700 font-bold text-center'
+          : 'px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-600 text-center';
+      }
+      const condEbs = document.getElementById('brake-cond-ebs');
+      if (condEbs) {
+        condEbs.textContent = ebsActive ? '✓ EBS_Req: 0x01 (Req)' : 'EBS_Req: 0x00 (NoReq)';
+        condEbs.className = ebsActive
+          ? 'px-1.5 py-0.5 rounded border border-rose-300 bg-rose-50 text-rose-700 font-bold text-center'
+          : 'px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-600 text-center';
+      }
+
+      const highTelltale = document.getElementById('high-beam-telltale');
+      if (highTelltale) {
+        if (bcmState.highBeamActive) {
+          highTelltale.textContent = '≡D ON';
+          highTelltale.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-600 text-white border border-blue-700 shadow-2xs';
+        } else if (bcmState.highBeamFault) {
+          highTelltale.textContent = '≡D FAULT';
+          highTelltale.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-300';
+        } else {
+          highTelltale.textContent = '≡D OFF';
+          highTelltale.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200';
+        }
+      }
+
+      const highCondPill = document.getElementById('high-beam-cond-pill');
+      if (highCondPill) {
+        const isHigh = bcmState.lightsMode === 'HIGH';
+        highCondPill.textContent = isHigh
+          ? '✓ Switch: HIGH → High Beam ON'
+          : `Switch: ${bcmState.lightsMode} → High Beam OFF`;
+        highCondPill.className = isHigh
+          ? 'px-2 py-1 rounded border border-blue-200 bg-blue-50 text-blue-800 font-mono-code font-bold text-[10px] text-center'
+          : 'px-2 py-1 rounded border border-slate-200 bg-slate-50 text-slate-600 font-mono-code text-[10px] text-center';
+      }
+
+      updateLowBeamDelayUI();
+
+      const condPill = document.getElementById('pos-plate-cond-pill');
+      if (condPill) {
+        const sw = bcmState.lightsMode;
+        const active = (sw === 'POS' || sw === 'LOW' || sw === 'HIGH');
+        condPill.textContent = active
+          ? `✓ Switch: ${sw} → Position & License Plate ON`
+          : 'Switch: OFF → Position & License Plate OFF';
+        condPill.className = active
+          ? 'px-2 py-1 rounded border border-emerald-200 bg-emerald-50 text-emerald-800 font-mono-code font-bold text-[10px] text-center'
+          : 'px-2 py-1 rounded border border-slate-200 bg-slate-50 text-slate-600 font-mono-code text-[10px] text-center';
+      }
+
+      const setPill = (id, isOff, label) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = `${isOff ? '✓' : '✗'} ${label} ${isOff ? 'OFF' : 'ON'}`;
+        el.className = isOff
+          ? 'px-1.5 py-0.5 rounded border border-emerald-200 bg-emerald-50 text-emerald-700 text-center'
+          : 'px-1.5 py-0.5 rounded border border-rose-200 bg-rose-50 text-rose-700 font-bold text-center';
+      };
+
+      const turnActive = bcmState.leftTurnOn || bcmState.rightTurnOn || (bcmState.blinkerTimer > 0.08);
+      setPill('drl-cond-pos',  !bcmState.positionLampOn, 'Pos');
+      setPill('drl-cond-low',  !bcmState.lowBeamOn,      'Low');
+      setPill('drl-cond-high', !bcmState.highBeamOn,     'High');
+      setPill('drl-cond-fog',  !(bcmState.frontFogOn || bcmState.rearFogOn), 'Fog');
+      setPill('drl-cond-haz',  !bcmState.hazardOn,       'Haz');
+      setPill('drl-cond-turn', !turnActive,              'Turn');
+
+      const fogBtn = document.getElementById('btn-fog-test');
+      if (fogBtn) {
+        const fogOn = bcmState.frontFogOn || bcmState.rearFogOn;
+        fogBtn.className = fogOn
+          ? 'px-2 py-1 rounded text-[10px] font-bold border border-amber-500 bg-amber-500 text-white cursor-pointer'
+          : 'px-2 py-1 rounded text-[10px] font-semibold border border-slate-200 bg-slate-50 hover:bg-amber-50 text-slate-700 cursor-pointer';
+      }
+      const turnLBtn = document.getElementById('btn-turn-l-test');
+      if (turnLBtn) {
+        turnLBtn.className = bcmState.leftTurnOn
+          ? 'px-2 py-1 rounded text-[10px] font-bold border border-amber-500 bg-amber-500 text-white cursor-pointer'
+          : 'px-2 py-1 rounded text-[10px] font-semibold border border-slate-200 bg-slate-50 hover:bg-amber-50 text-slate-700 cursor-pointer';
+      }
+      const turnRBtn = document.getElementById('btn-turn-r-test');
+      if (turnRBtn) {
+        turnRBtn.className = bcmState.rightTurnOn
+          ? 'px-2 py-1 rounded text-[10px] font-bold border border-amber-500 bg-amber-500 text-white cursor-pointer'
+          : 'px-2 py-1 rounded text-[10px] font-semibold border border-slate-200 bg-slate-50 hover:bg-amber-50 text-slate-700 cursor-pointer';
+      }
+      const faultChk = document.getElementById('chk-pos-lamp-fault');
+      if (faultChk) faultChk.checked = bcmState.positionLampFault;
+      const faultChk2 = document.getElementById('chk-pos-lamp-fault-f2');
+      if (faultChk2) faultChk2.checked = bcmState.positionLampFault;
+      const plateFaultChk = document.getElementById('chk-plate-lamp-fault');
+      if (plateFaultChk) plateFaultChk.checked = bcmState.licensePlateLampFault;
+      const lowFaultChk = document.getElementById('chk-low-beam-fault');
+      if (lowFaultChk) lowFaultChk.checked = bcmState.lowBeamFault;
+      const highFaultChk = document.getElementById('chk-high-beam-fault');
+      if (highFaultChk) highFaultChk.checked = bcmState.highBeamFault;
+      const brakeFaultChk = document.getElementById('chk-brake-lamp-fault');
+      if (brakeFaultChk) brakeFaultChk.checked = bcmState.brakeLampFault;
+      const revBuzEqChk = document.getElementById('chk-rev-buzzer-equipped');
+      if (revBuzEqChk) revBuzEqChk.checked = bcmState.reverseBuzzerEquipped;
+      const revLampFaultChk = document.getElementById('chk-rev-lamp-fault');
+      if (revLampFaultChk) revLampFaultChk.checked = bcmState.reverseLampFault;
+      const revBuzFaultChk = document.getElementById('chk-rev-buzzer-fault');
+      if (revBuzFaultChk) {
+        revBuzFaultChk.checked = bcmState.reverseBuzzerFault;
+        revBuzFaultChk.disabled = !bcmState.reverseBuzzerEquipped;
+      }
+    }
+
+    function toggleFogTest() {
+      const next = !(bcmState.frontFogOn || bcmState.rearFogOn);
+      bcmState.frontFogOn = next;
+      bcmState.rearFogOn = next;
+      evaluateDaytimeRunningLamp(true);
+      syncUIWithState();
+    }
+
+    function toggleTurnTest(side) {
+      if (side === 'L') {
+        bcmState.leftTurnOn = !bcmState.leftTurnOn;
+        if (bcmState.leftTurnOn) bcmState.rightTurnOn = false;
+      } else {
+        bcmState.rightTurnOn = !bcmState.rightTurnOn;
+        if (bcmState.rightTurnOn) bcmState.leftTurnOn = false;
+      }
+      evaluateDaytimeRunningLamp(true);
+      syncUIWithState();
+    }
+
+    function setPositionLampFault(faulted, source = 'UI') {
+      bcmState.positionLampFault = Boolean(faulted);
+      if (source === 'UI') {
+        appendSerialLog('CMD', bcmState.positionLampFault ? 'POS_FAULT_ON' : 'POS_FAULT_OFF');
+      }
+      evaluateDaytimeRunningLamp(true);
+      showToast(
+        bcmState.positionLampFault
+          ? '⚠️ Position Lamp FAULT → DRL & Position Sts = 0x02 (FAULT)'
+          : '✅ Đã xóa lỗi Position Lamp',
+        bcmState.positionLampFault ? 'error' : 'info'
+      );
+      syncUIWithState();
+    }
+
+    function setLicensePlateLampFault(faulted, source = 'UI') {
+      bcmState.licensePlateLampFault = Boolean(faulted);
+      if (source === 'UI') {
+        appendSerialLog('CMD', bcmState.licensePlateLampFault ? 'PLATE_FAULT_ON' : 'PLATE_FAULT_OFF');
+      }
+      evaluateDaytimeRunningLamp(true);
+      showToast(
+        bcmState.licensePlateLampFault
+          ? '⚠️ License Plate Lamp FAULT → BCM_LicensePlateLampSts = 0x02 (FAULT)'
+          : '✅ Đã xóa lỗi License Plate Lamp',
+        bcmState.licensePlateLampFault ? 'error' : 'info'
+      );
+      syncUIWithState();
+    }
+
+    function setLowBeamLampFault(faulted, source = 'UI') {
+      bcmState.lowBeamFault = Boolean(faulted);
+      if (source === 'UI') {
+        appendSerialLog('CMD', bcmState.lowBeamFault ? 'LOW_FAULT_ON' : 'LOW_FAULT_OFF');
+      }
+      evaluateDaytimeRunningLamp(true);
+      showToast(
+        bcmState.lowBeamFault
+          ? '⚠️ Low Beam Lamp FAULT → BCM_LowBeamLampSts = 0x02 (FAULT)'
+          : '✅ Đã xóa lỗi Low Beam Lamp',
+        bcmState.lowBeamFault ? 'error' : 'info'
+      );
+      syncUIWithState();
+    }
+
+    function setHighBeamLampFault(faulted, source = 'UI') {
+      bcmState.highBeamFault = Boolean(faulted);
+      if (source === 'UI') {
+        appendSerialLog('CMD', bcmState.highBeamFault ? 'HIGH_FAULT_ON' : 'HIGH_FAULT_OFF');
+      }
+      evaluateDaytimeRunningLamp(true);
+      showToast(
+        bcmState.highBeamFault
+          ? '⚠️ High Beam Lamp FAULT → BCM_HighBeamLampSts = 0x02 (FAULT)'
+          : '✅ Đã xóa lỗi High Beam Lamp',
+        bcmState.highBeamFault ? 'error' : 'info'
+      );
+      syncUIWithState();
+    }
+
+    function setBrakePedalState(pressed, source = 'UI') {
+      bcmState.vcuBrakePedalSts = pressed ? 0x02 : 0x01;
+      if (source === 'UI') {
+        appendSerialLog('CMD', pressed ? 'VCU_BrakePedalSts = 0x02 (Pressed)' : 'VCU_BrakePedalSts = 0x01 (Released)');
+      }
+      evaluateDaytimeRunningLamp(true);
+      showToast(
+        pressed
+          ? '🛑 Đạp phanh (VCU_BrakePedalSts = 0x02) → Bật đèn phanh!'
+          : '⚪ Nhả chân phanh (VCU_BrakePedalSts = 0x01)'
+      );
+      syncUIWithState();
+    }
+
+    function toggleBrakePedal() {
+      setBrakePedalState(bcmState.vcuBrakePedalSts !== 0x02, 'UI');
+    }
+
+    function setEbsBrakeRequest(requested, source = 'UI') {
+      bcmState.ebsEmerBrakeReq = requested ? 0x01 : 0x00;
+      if (source === 'UI') {
+        appendSerialLog('CMD', requested ? 'EBS_EmerBrakeReq = 0x01 (Request)' : 'EBS_EmerBrakeReq = 0x00 (No Request)');
+      }
+      evaluateDaytimeRunningLamp(true);
+      showToast(
+        requested
+          ? '🚨 Phanh khẩn cấp (EBS_EmerBrakeReq = 0x01) → Bật đèn phanh!'
+          : '✅ Tắt yêu cầu phanh khẩn cấp (EBS_EmerBrakeReq = 0x00)',
+        requested ? 'warning' : 'info'
+      );
+      syncUIWithState();
+    }
+
+    function toggleEbsBrakeReq() {
+      setEbsBrakeRequest(bcmState.ebsEmerBrakeReq !== 0x01, 'UI');
+    }
+
+    function setBrakeLampFault(faulted, source = 'UI') {
+      bcmState.brakeLampFault = Boolean(faulted);
+      if (source === 'UI') {
+        appendSerialLog('CMD', bcmState.brakeLampFault ? 'BRAKE_FAULT_ON' : 'BRAKE_FAULT_OFF');
+      }
+      evaluateDaytimeRunningLamp(true);
+      showToast(
+        bcmState.brakeLampFault
+          ? '⚠️ Brake Lamp FAULT → BCM_BrakeLampSts = 0x02 (FAULT)'
+          : '✅ Đã xóa lỗi Brake Lamp',
+        bcmState.brakeLampFault ? 'error' : 'info'
+      );
+      syncUIWithState();
+    }
+
+    // Gentle Web Audio API reverse buzzer beep (safe against autoplay restrictions)
+    let revBuzzerAudioCtx = null;
+    let revBuzzerIntervalId = null;
+
+    function playReverseBeepPulse() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!revBuzzerAudioCtx) revBuzzerAudioCtx = new AudioCtx();
+        if (revBuzzerAudioCtx.state === 'suspended') {
+          revBuzzerAudioCtx.resume().catch(() => {});
+        }
+        const osc = revBuzzerAudioCtx.createOscillator();
+        const gain = revBuzzerAudioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 880;
+        const t0 = revBuzzerAudioCtx.currentTime;
+        gain.gain.setValueAtTime(0.001, t0);
+        gain.gain.linearRampToValueAtTime(0.045, t0 + 0.02);
+        gain.gain.setValueAtTime(0.045, t0 + 0.16);
+        gain.gain.linearRampToValueAtTime(0.0001, t0 + 0.22);
+        osc.connect(gain);
+        gain.connect(revBuzzerAudioCtx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.23);
+      } catch (_) {}
+    }
+
+    function syncReverseBuzzerAudio() {
+      if (bcmState.reverseBuzzerActive) {
+        if (revBuzzerIntervalId === null) {
+          playReverseBeepPulse();
+          revBuzzerIntervalId = setInterval(() => {
+            if (bcmState.reverseBuzzerActive) playReverseBeepPulse();
+          }, 750);
+        }
+      } else if (revBuzzerIntervalId !== null) {
+        clearInterval(revBuzzerIntervalId);
+        revBuzzerIntervalId = null;
+      }
+    }
+
+    function setDriveGear(gearCode, source = 'UI') {
+      const code = Number(gearCode) & 0x03;
+      const labels = { 0x00: 'P (Park)', 0x01: 'N (Neutral)', 0x02: 'R (Reverse)', 0x03: 'D (Drive)' };
+      bcmState.vcuDriveGearSts = code;
+      if (source === 'UI') {
+        appendSerialLog('CMD', `VCU_DriveGearSts = 0x0${code} (${labels[code]})`);
+      }
+      evaluateDaytimeRunningLamp(true);
+      showToast(
+        code === 0x02
+          ? (bcmState.reverseBuzzerEquipped ? '⬜ Cài số lùi R (0x02) → Bật đèn lùi & còi lùi!' : '⬜ Cài số lùi R (0x02) → Bật đèn lùi!')
+          : `⚙️ Chuyển số ${labels[code]} → Tắt đèn lùi & còi lùi`
+      );
+      syncUIWithState();
+    }
+
+    function setReverseBuzzerEquipped(equipped, source = 'UI') {
+      bcmState.reverseBuzzerEquipped = Boolean(equipped);
+      if (source === 'UI') {
+        appendSerialLog('CMD', bcmState.reverseBuzzerEquipped ? 'REV_BUZZER_EQUIPPED' : 'REV_BUZZER_NOT_EQUIPPED');
+      }
+      evaluateDaytimeRunningLamp(true);
+      syncUIWithState();
+    }
+
+    function setReverseLampFault(faulted, source = 'UI') {
+      bcmState.reverseLampFault = Boolean(faulted);
+      if (source === 'UI') {
+        appendSerialLog('CMD', bcmState.reverseLampFault ? 'REV_FAULT_ON' : 'REV_FAULT_OFF');
+      }
+      evaluateDaytimeRunningLamp(true);
+      showToast(
+        bcmState.reverseLampFault
+          ? '⚠️ Reverse Lamp FAULT → BCM_ReverseLampSts = 0x02 (FAULT)'
+          : '✅ Đã xóa lỗi Reverse Lamp',
+        bcmState.reverseLampFault ? 'error' : 'info'
+      );
+      syncUIWithState();
+    }
+
+    function setReverseBuzzerFault(faulted, source = 'UI') {
+      bcmState.reverseBuzzerFault = Boolean(faulted);
+      if (source === 'UI') {
+        appendSerialLog('CMD', bcmState.reverseBuzzerFault ? 'BUZZER_FAULT_ON' : 'BUZZER_FAULT_OFF');
+      }
+      evaluateDaytimeRunningLamp(true);
+      showToast(
+        bcmState.reverseBuzzerFault
+          ? '⚠️ Reverse Buzzer FAULT → BCM_ReverseBuzzerSts = 0x02 (FAULT)'
+          : '✅ Đã xóa lỗi Reverse Buzzer',
+        bcmState.reverseBuzzerFault ? 'error' : 'info'
+      );
+      syncUIWithState();
     }
 
     function toggleEngineStartStop(source = 'UI') {
@@ -1899,26 +3389,34 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         if (source === 'UI') {
           appendSerialLog('CMD', 'ENGINE_STOP → IGN OFF + LIGHTS OFF');
         }
-        showToast('⚫ Tắt động cơ (IGN OFF) • Đã tắt đèn xe');
+        showToast('⚫ Tắt động cơ (IGN OFF) • Đã tắt đèn chiếu sáng (Auto DRL)');
       }
+      evaluateDaytimeRunningLamp(true);
       syncUIWithState();
     }
 
     function setLightsMode(mode, source = 'UI') {
-      const valid = ['OFF', 'DRL', 'LOW', 'HIGH'];
       const upper = String(mode || 'OFF').toUpperCase();
-      if (!valid.includes(upper)) return;
-      bcmState.lightsMode = upper;
+      // Backward compatibility: 'DRL' maps to 'OFF' (auto DRL when all blocking lamps are OFF)
+      const normalized = upper === 'DRL' ? 'OFF' : upper;
+      const valid = ['OFF', 'POS', 'LOW', 'HIGH'];
+      if (!valid.includes(normalized)) return;
+      bcmState.lightsMode = normalized;
       if (source === 'UI') {
-        appendSerialLog('CMD', `LIGHTS_${upper}`);
+        appendSerialLog('CMD', `LIGHTS_${normalized}`);
       }
+      evaluateDaytimeRunningLamp(true);
       const msgMap = {
-        OFF: '🌑 Đã tắt toàn bộ đèn chiếu sáng',
-        DRL: '✨ Bật đèn định vị ban ngày (BMW DRL)',
-        LOW: '💡 Bật đèn cốt & đèn hậu (LOW BEAM)',
-        HIGH: '🔦 Bật đèn pha BMW Laserlight (HIGH BEAM)'
+        OFF: bcmState.lowBeamOffDelayActive
+          ? '⏳ Công tắc đèn OFF → Tắt đèn cốt sau 500 ms (Spec #3)'
+          : (bcmState.drlActive ? '✨ Công tắc đèn OFF → Tự động bật DRL (0x01)' : '🌑 Công tắc đèn OFF'),
+        POS: bcmState.lowBeamOffDelayActive
+          ? '⏳ Position Lamp ON → Tắt đèn cốt sau 500 ms (Spec #3)'
+          : '💡 Bật Position Lamp → Tắt DRL (0x00)',
+        LOW: '💡 Bật đèn cốt (LOW BEAM) → Tắt DRL (0x00)',
+        HIGH: '🔦 Bật đèn pha (HIGH BEAM) → Tắt DRL (0x00)'
       };
-      showToast(msgMap[upper]);
+      showToast(msgMap[normalized]);
       syncUIWithState();
     }
 
@@ -1927,7 +3425,8 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       if (source === 'UI') {
         appendSerialLog('CMD', bcmState.hazardOn ? 'HAZARD_ON' : 'HAZARD_OFF');
       }
-      showToast(bcmState.hazardOn ? '⚠️ Bật đèn cảnh báo khẩn cấp (Hazard 4 xi nhan)' : '⏹️ Tắt đèn cảnh báo Hazard');
+      evaluateDaytimeRunningLamp(true);
+      showToast(bcmState.hazardOn ? '⚠️ Bật Hazard 4 xi nhan → Tắt DRL (0x00)' : '⏹️ Tắt đèn cảnh báo Hazard');
       syncUIWithState();
     }
 
@@ -2038,6 +3537,18 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
 
       document.getElementById('hud-win-text').textContent = `${pct}% (${stateLabel})`;
       document.getElementById('hud-win-bar').style.width = `${pct}%`;
+
+      const sidePct = document.getElementById('side-win-pct');
+      const sideBar = document.getElementById('side-win-bar');
+      if (sidePct) {
+        const detail = pct === 100 && stateLabel === 'Dừng' ? 'Đóng kín'
+                     : pct === 0 && stateLabel === 'Dừng' ? 'Mở hoàn toàn'
+                     : stateLabel;
+        sidePct.textContent = `${pct}% (${detail})`;
+      }
+      if (sideBar) {
+        sideBar.style.width = `${pct}%`;
+      }
     }
 
     // =========================================================================
@@ -2096,11 +3607,82 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         else if (upperRaw === 'ENGINE_TOGGLE') toggleEngineStartStop(source);
         return;
       }
-      if (/^LIGHTS_(OFF|DRL|LOW|HIGH)$/.test(upperRaw)) {
+      if (/^LIGHTS_(OFF|POS|DRL|LOW|HIGH)$/.test(upperRaw)) {
         rxPacketCount++;
         document.getElementById('rx-counter-badge').textContent = rxPacketCount;
         if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
         setLightsMode(upperRaw.replace('LIGHTS_', ''), source);
+        return;
+      }
+      if (upperRaw === 'POS_FAULT_ON' || upperRaw === 'POS_FAULT_OFF') {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        setPositionLampFault(upperRaw === 'POS_FAULT_ON', source);
+        return;
+      }
+      if (upperRaw === 'PLATE_FAULT_ON' || upperRaw === 'PLATE_FAULT_OFF') {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        setLicensePlateLampFault(upperRaw === 'PLATE_FAULT_ON', source);
+        return;
+      }
+      if (upperRaw === 'LOW_FAULT_ON' || upperRaw === 'LOW_FAULT_OFF') {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        setLowBeamLampFault(upperRaw === 'LOW_FAULT_ON', source);
+        return;
+      }
+      if (upperRaw === 'HIGH_FAULT_ON' || upperRaw === 'HIGH_FAULT_OFF') {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        setHighBeamLampFault(upperRaw === 'HIGH_FAULT_ON', source);
+        return;
+      }
+      if (upperRaw === 'BRAKE_ON' || upperRaw === 'BRAKE_OFF') {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        setBrakePedalState(upperRaw === 'BRAKE_ON', source);
+        return;
+      }
+      if (upperRaw === 'EBS_ON' || upperRaw === 'EBS_OFF') {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        setEbsBrakeRequest(upperRaw === 'EBS_ON', source);
+        return;
+      }
+      if (upperRaw === 'BRAKE_FAULT_ON' || upperRaw === 'BRAKE_FAULT_OFF') {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        setBrakeLampFault(upperRaw === 'BRAKE_FAULT_ON', source);
+        return;
+      }
+      if (/^GEAR_(P|N|R|D)$/.test(upperRaw)) {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        const gMap = { GEAR_P: 0x00, GEAR_N: 0x01, GEAR_R: 0x02, GEAR_D: 0x03 };
+        setDriveGear(gMap[upperRaw], source);
+        return;
+      }
+      if (upperRaw === 'REV_FAULT_ON' || upperRaw === 'REV_FAULT_OFF') {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        setReverseLampFault(upperRaw === 'REV_FAULT_ON', source);
+        return;
+      }
+      if (upperRaw === 'BUZZER_FAULT_ON' || upperRaw === 'BUZZER_FAULT_OFF') {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        setReverseBuzzerFault(upperRaw === 'BUZZER_FAULT_ON', source);
         return;
       }
       if (upperRaw === 'HAZARD_ON' || upperRaw === 'HAZARD_OFF') {
@@ -2277,8 +3859,9 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
     // =========================================================================
     // 6. TRANSPORT LAYER: WEB SERIAL (UART / SLCAN) & CAN WEBSOCKET BRIDGE
     // =========================================================================
-    const CAN_ID_FOB_CMD = 0x110;      // FOB_CMD_REQ (Event, DLC 2)
-    const CAN_ID_BCM_STATUS = 0x210;   // BCM_STATUS_FB (Cyclic 100ms, DLC 4)
+    const CAN_ID_FOB_CMD = 0x110;       // FOB_CMD_REQ (Event, DLC 2)
+    const CAN_ID_BCM_STATUS = 0x210;    // BCM_STATUS_FB (Cyclic 100ms, DLC 4)
+    const CAN_ID_BCM_LIGHT_STS = 0x211; // BCM_LIGHT_STS (BCM_DaytimeLampSts, DLC 4)
 
     let serialPort = null;
     let serialReader = null;
@@ -2386,12 +3969,26 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
           else setWasherSprayHold(false, 'CAN');
         }
       } else if (arbId === 0x112 && data.length >= 1) {
-        const lightModes = ['OFF', 'DRL', 'LOW', 'HIGH'];
+        const lightModes = ['OFF', 'POS', 'LOW', 'HIGH'];
         const lMode = lightModes[data[0]];
         appendSerialLog('CAN-RX', `ID=${idHex} DLC=${data.length} DATA=[${dataHex}] → LIGHTS_${lMode || data[0]}`);
         if (lMode) setLightsMode(lMode, 'CAN');
         if (data.length >= 2) toggleHazardLights(Boolean(data[1] & 1), 'CAN');
-      } else if (arbId !== CAN_ID_BCM_STATUS) {
+      } else if (arbId === 0x113 && data.length >= 1) {
+        // VCU_EBS_CTRL: bits[1:0]=VCU_BrakePedalSts (1=Rel,2=Pressed), bits[3:2]=EBS_EmerBrakeReq (0=NoReq,1=Req), bits[7:4]=VCU_DriveGearSts (0=P,1=N,2=R,3=D)
+        const pedalCode = data[0] & 0x03;
+        const ebsCode   = (data[0] >> 2) & 0x03;
+        const gearCode  = (data[0] >> 4) & 0x0F;
+        const pLbl = pedalCode === 0x02 ? '0x02(Pressed)' : pedalCode === 0x01 ? '0x01(Released)' : `0x0${pedalCode}`;
+        const eLbl = ebsCode === 0x01 ? '0x01(Request)' : '0x00(NoReq)';
+        const gLbl = { 0: '0x00(P)', 1: '0x01(N)', 2: '0x02(R)', 3: '0x03(D)' }[gearCode] || `0x${gearCode.toString(16)}`;
+        appendSerialLog('CAN-RX', `ID=${idHex} DLC=${data.length} DATA=[${dataHex}] → Brake=${pLbl} EBS=${eLbl} Gear=${gLbl}`);
+        if (pedalCode === 0x01 || pedalCode === 0x02) bcmState.vcuBrakePedalSts = pedalCode;
+        bcmState.ebsEmerBrakeReq = (ebsCode === 0x01) ? 0x01 : 0x00;
+        if (gearCode <= 0x03) bcmState.vcuDriveGearSts = gearCode;
+        evaluateDaytimeRunningLamp(true);
+        syncUIWithState();
+      } else if (arbId !== CAN_ID_BCM_STATUS && arbId !== CAN_ID_BCM_LIGHT_STS) {
         appendSerialLog('CAN-RX', `ID=${idHex} DLC=${data.length} DATA=[${dataHex}] (${sourceLabel})`);
       }
     }
@@ -2424,6 +4021,30 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       }
     }
 
+    function buildBcmLightStsCanData() {
+      // Byte 0:
+      //   bits [1:0] = BCM_DaytimeLampSts      (0x00=OFF, 0x01=ON, 0x02=FAULT)
+      //   bits [3:2] = BCM_PositionLampSts     (0x00=OFF, 0x01=ON, 0x02=FAULT)
+      //   bits [5:4] = BCM_LicensePlateLampSts (0x00=OFF, 0x01=ON, 0x02=FAULT)
+      //   bits [7:6] = BCM_LowBeamLampSts      (0x00=OFF, 0x01=ON, 0x02=FAULT)
+      // Byte 1:
+      //   bits [1:0] = BCM_HighBeamLampSts     (0x00=OFF, 0x01=ON, 0x02=FAULT)
+      //   bits [3:2] = BCM_BrakeLampSts        (0x00=OFF, 0x01=ON, 0x02=FAULT)
+      //   bits [5:4] = BCM_ReverseLampSts      (0x00=OFF, 0x01=ON, 0x02=FAULT)
+      //   bits [7:6] = BCM_ReverseBuzzerSts    (0x00=OFF, 0x01=ON, 0x02=FAULT)
+      const byte0 =
+        (bcmState.bcmDaytimeLampSts & 0x03) |
+        ((bcmState.bcmPositionLampSts & 0x03) << 2) |
+        ((bcmState.bcmLicensePlateLampSts & 0x03) << 4) |
+        ((bcmState.bcmLowBeamLampSts & 0x03) << 6);
+      const byte1 =
+        (bcmState.bcmHighBeamLampSts & 0x03) |
+        ((bcmState.bcmBrakeLampSts & 0x03) << 2) |
+        ((bcmState.bcmReverseLampSts & 0x03) << 4) |
+        ((bcmState.bcmReverseBuzzerSts & 0x03) << 6);
+      return [byte0, byte1, 0x00, 0x00];
+    }
+
     function startCanCyclicStatus() {
       stopCanCyclicStatus();
       canStatusInterval = setInterval(() => {
@@ -2431,6 +4052,7 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         const chk = document.getElementById('chk-can-cyclic');
         if (chk && !chk.checked) return;
         sendCanFrame(CAN_ID_BCM_STATUS, buildBcmStatusCanData(), true);
+        sendCanFrame(CAN_ID_BCM_LIGHT_STS, buildBcmLightStsCanData(), true);
       }, 100);
     }
 
@@ -2790,6 +4412,42 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       bindHoldButton('side-btn-win-down', 'FOB_WINDOW_DOWN_CMD');
       bindHoldButton('side-btn-win-up', 'FOB_WINDOW_UP_CMD');
 
+      // Bind Position & License Plate Lamp Fault Toggles (Feature 1 & Feature 2 -> 0x02 FAULT)
+      ['chk-pos-lamp-fault', 'chk-pos-lamp-fault-f2'].forEach((id) => {
+        const chk = document.getElementById(id);
+        if (chk) {
+          chk.addEventListener('change', (e) => setPositionLampFault(e.target.checked, 'UI'));
+        }
+      });
+      const plateFaultChk = document.getElementById('chk-plate-lamp-fault');
+      if (plateFaultChk) {
+        plateFaultChk.addEventListener('change', (e) => setLicensePlateLampFault(e.target.checked, 'UI'));
+      }
+      const lowFaultChk = document.getElementById('chk-low-beam-fault');
+      if (lowFaultChk) {
+        lowFaultChk.addEventListener('change', (e) => setLowBeamLampFault(e.target.checked, 'UI'));
+      }
+      const highFaultChk = document.getElementById('chk-high-beam-fault');
+      if (highFaultChk) {
+        highFaultChk.addEventListener('change', (e) => setHighBeamLampFault(e.target.checked, 'UI'));
+      }
+      const brakeFaultChk = document.getElementById('chk-brake-lamp-fault');
+      if (brakeFaultChk) {
+        brakeFaultChk.addEventListener('change', (e) => setBrakeLampFault(e.target.checked, 'UI'));
+      }
+      const revBuzEqChk = document.getElementById('chk-rev-buzzer-equipped');
+      if (revBuzEqChk) {
+        revBuzEqChk.addEventListener('change', (e) => setReverseBuzzerEquipped(e.target.checked, 'UI'));
+      }
+      const revLampFaultChk = document.getElementById('chk-rev-lamp-fault');
+      if (revLampFaultChk) {
+        revLampFaultChk.addEventListener('change', (e) => setReverseLampFault(e.target.checked, 'UI'));
+      }
+      const revBuzFaultChk = document.getElementById('chk-rev-buzzer-fault');
+      if (revBuzFaultChk) {
+        revBuzFaultChk.addEventListener('change', (e) => setReverseBuzzerFault(e.target.checked, 'UI'));
+      }
+
       // Bind Windshield Dimmer Slider
       const dimSlider = document.getElementById('windshield-dim-slider');
       if (dimSlider) {
@@ -2879,26 +4537,46 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
       lastFrameTime = now;
 
-      // 1. Update Continuous Window Position (Hold-to-move or Auto Roll-up on Lock)
+      // 1. Update Continuous Window Position with Realistic Electric Regulator Acceleration & Soft Cushioning
       let windowChanged = false;
+      let targetWinVel = 0;
       if (bcmState.windowMotion === 'DOWN') {
-        bcmState.windowPos = Math.max(0, bcmState.windowPos - WINDOW_SPEED_PCT_PER_SEC * dt);
-        windowChanged = true;
-        if (bcmState.windowPos <= 0) {
-          bcmState.windowMotion = 'STOP';
-          syncUIWithState();
-        }
+        const softFactor = bcmState.windowPos < 6 ? Math.max(0.35, bcmState.windowPos / 6) : 1.0;
+        targetWinVel = -WINDOW_SPEED_PCT_PER_SEC * softFactor;
       } else if (bcmState.windowMotion === 'UP') {
-        bcmState.windowPos = Math.min(100, bcmState.windowPos + WINDOW_SPEED_PCT_PER_SEC * dt);
-        windowChanged = true;
-        if (bcmState.windowPos >= 100) {
+        const distTop = 100 - bcmState.windowPos;
+        const softFactor = distTop < 6 ? Math.max(0.35, distTop / 6) : 1.0;
+        targetWinVel = WINDOW_SPEED_PCT_PER_SEC * softFactor;
+      } else if (bcmState.autoRollUpActive) {
+        const distTop = 100 - bcmState.windowPos;
+        const softFactor = distTop < 6 ? Math.max(0.40, distTop / 6) : 1.0;
+        targetWinVel = WINDOW_SPEED_PCT_PER_SEC * 1.25 * softFactor;
+      }
+
+      const accelLerp = targetWinVel === 0 ? 0.42 : 0.22;
+      bcmState.windowVelocity += (targetWinVel - bcmState.windowVelocity) * accelLerp;
+      if (Math.abs(bcmState.windowVelocity) < 0.25 && targetWinVel === 0) {
+        bcmState.windowVelocity = 0;
+      }
+
+      if (bcmState.windowVelocity !== 0) {
+        const prevPos = bcmState.windowPos;
+        bcmState.windowPos = Math.max(0, Math.min(100, bcmState.windowPos + bcmState.windowVelocity * dt));
+        if (bcmState.windowPos !== prevPos) windowChanged = true;
+
+        if (bcmState.windowMotion === 'DOWN' && bcmState.windowPos <= 0) {
+          bcmState.windowPos = 0;
+          bcmState.windowVelocity = 0;
           bcmState.windowMotion = 'STOP';
           syncUIWithState();
-        }
-      } else if (bcmState.autoRollUpActive) {
-        bcmState.windowPos = Math.min(100, bcmState.windowPos + (WINDOW_SPEED_PCT_PER_SEC * 1.25) * dt);
-        windowChanged = true;
-        if (bcmState.windowPos >= 100) {
+        } else if (bcmState.windowMotion === 'UP' && bcmState.windowPos >= 100) {
+          bcmState.windowPos = 100;
+          bcmState.windowVelocity = 0;
+          bcmState.windowMotion = 'STOP';
+          syncUIWithState();
+        } else if (bcmState.autoRollUpActive && bcmState.windowPos >= 100) {
+          bcmState.windowPos = 100;
+          bcmState.windowVelocity = 0;
           bcmState.autoRollUpActive = false;
           syncUIWithState();
         }
@@ -2908,9 +4586,13 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         updateWindowHudBar();
       }
 
-      // Apply window vertical height to all 4 BMW door glasses
+      // Apply window vertical height, curved channel tracking, beveled top-edge reveal & beltline clipping
       // windowPos: 100% closed -> openFraction = 0; 0% closed -> openFraction = 1 (retracted inside door)
       const openFraction = 1 - bcmState.windowPos / 100;
+      const tmpBeltPt = new THREE.Vector3();
+      const tmpBeltNorm = new THREE.Vector3();
+      const tmpNormMat = new THREE.Matrix3();
+
       DOORS_CONFIG.forEach(door => {
         const d = bcmState.doors[door.id];
         const pivot = doorPivots[door.id];
@@ -2920,11 +4602,35 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         if (pivot) {
           d.currentAngle += (d.targetAngle - d.currentAngle) * 0.14;
           pivot.rotation.y = d.currentAngle;
+          pivot.updateMatrixWorld(true);
+
+          // Update dynamic world-space door beltline clipping plane (works cleanly whether door is open or closed!)
+          const clipPlane = windowClipPlanes[door.id];
+          if (clipPlane) {
+            if (door.isFront) {
+              tmpBeltPt.set(-0.65, 0.375, 0).applyMatrix4(pivot.matrixWorld);
+              tmpBeltNorm.set(0.055, 0.9985, 0).normalize();
+            } else {
+              tmpBeltPt.set(-0.46, 0.392, 0).applyMatrix4(pivot.matrixWorld);
+              tmpBeltNorm.set(0.042, 0.9991, 0).normalize();
+            }
+            tmpNormMat.getNormalMatrix(pivot.matrixWorld);
+            tmpBeltNorm.applyMatrix3(tmpNormMat).normalize();
+            clipPlane.setFromNormalAndCoplanarPoint(tmpBeltNorm, tmpBeltPt);
+          }
         }
         if (winMesh) {
-          const maxDrop = door.isFront ? 0.50 : 0.36;
+          const maxDrop = door.isFront ? 0.51 : 0.46;
           winMesh.position.y = -openFraction * maxDrop;
-          winMesh.position.z = sideSign * openFraction * 0.055;
+          // Follow the inward-curved BMW X5 door window track smoothly into the beltline slot
+          winMesh.position.z = sideSign * openFraction * 0.145;
+        }
+        const topEdgeMat = windowTopEdgeMats[door.id];
+        if (topEdgeMat) {
+          // Polished beveled glass rim pops clearly into view as soon as the window separates from the upper rubber seal
+          const reveal = Math.min(1.0, openFraction * 18.0);
+          topEdgeMat.opacity = 0.16 + reveal * 0.80;
+          topEdgeMat.emissiveIntensity = 0.20 + reveal * 0.42;
         }
       });
 
@@ -3099,42 +4805,63 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         washerRig.wetDirty = false;
       }
 
-      // 4. Exterior Lights Simulation (DRL / LOW / HIGH Beams, Lens Halos, Floor Pools & Taillights) + Engine Vibration
-      const lm = bcmState.lightsMode;
-      const targetDrl  = lm === 'HIGH' ? 1.0 : lm === 'LOW' ? 0.85 : lm === 'DRL' ? 0.55 : 0.0;
-      const targetBeam = lm === 'HIGH' ? 1.0 : lm === 'LOW' ? 0.62 : 0.0;
-      const targetTail = lm === 'HIGH' ? 1.0 : lm === 'LOW' ? 0.88 : lm === 'DRL' ? 0.42 : 0.0;
+      // 4. Exterior Lights: Feature 1 (DRL), Feature 2 (Position/Plate), Feature 3 (Low Beam + 500ms OFF) & Feature 4 (High Beam)
+      if (bcmState.lowBeamOffDelayActive) {
+        updateLowBeamDelayUI();
+      }
+      const posLit   = bcmState.positionLampActive;      // (POS | LOW | HIGH) && !positionLampFault
+      const plateLit = bcmState.licensePlateLampActive;  // (POS | LOW | HIGH) && !licensePlateLampFault
+      const lowLit   = bcmState.lowBeamActive;           // (LOW | HIGH | 500ms Turn-OFF delay) && !lowBeamFault
+      const highLit    = bcmState.highBeamActive;          // (HIGH) && !highBeamFault
+      const brakeLit   = bcmState.brakeLampActive;         // (VCU_Brake==0x02 || EBS==0x01) && !brakeLampFault
+      const reverseLit = bcmState.reverseLampActive;       // (VCU_DriveGearSts==0x02) && !reverseLampFault
+      // Feature 1: DRL rings glow crisp bright white ONLY when bcmState.drlActive is true.
+      // Feature 2: Position Lamp illuminates front markers & rear red position taillights (darkened on Position Lamp Fault).
+      // Feature 3: Low Beam stays illuminated during 500 ms Turn-OFF delay and turns OFF immediately on Low Beam Fault.
+      // Feature 4: High Beam illuminates long cool-blue Laserlight beam cones and turns OFF immediately on High Beam Fault.
+      // Feature 5: Brake Lamp flares rear brake lamps + roof-spoiler CHMSL 3rd brake light intensely red.
+      // Feature 6: Reverse Lamp illuminates twin white tailgate reversing LEDs & rear white ground spill.
+      const targetDrl     = bcmState.drlActive ? 0.92
+                          : (highLit ? 0.78 : lowLit ? 0.58 : (posLit ? 0.38 : 0.0));
+      const targetBeam    = highLit ? 1.0 : lowLit ? 0.62 : 0.0;
+      const targetTail    = posLit ? (highLit ? 1.0 : lowLit ? 0.88 : 0.60) : 0.0;
+      const targetPlate   = plateLit ? 1.0 : 0.0;
+      const targetBrake   = brakeLit ? 1.0 : 0.0;
+      const targetReverse = reverseLit ? 1.0 : 0.0;
 
-      lightRig.curDrlIntensity  += (targetDrl  - lightRig.curDrlIntensity)  * 0.16;
-      lightRig.curBeamIntensity += (targetBeam - lightRig.curBeamIntensity) * 0.16;
-      lightRig.curTailIntensity += (targetTail - lightRig.curTailIntensity) * 0.16;
+      lightRig.curDrlIntensity     += (targetDrl     - lightRig.curDrlIntensity)     * 0.16;
+      lightRig.curBeamIntensity    += (targetBeam    - lightRig.curBeamIntensity)    * 0.16;
+      lightRig.curTailIntensity    += (targetTail    - lightRig.curTailIntensity)    * 0.16;
+      lightRig.curPlateIntensity   += (targetPlate   - lightRig.curPlateIntensity)   * 0.18;
+      lightRig.curBrakeIntensity   += (targetBrake   - lightRig.curBrakeIntensity)   * 0.32;
+      lightRig.curReverseIntensity += (targetReverse - lightRig.curReverseIntensity) * 0.28;
 
       if (headlightMat) {
-        headlightMat.emissiveIntensity = 0.08 + lightRig.curDrlIntensity * 3.4;
+        headlightMat.emissiveIntensity = 0.08 + lightRig.curDrlIntensity * 3.6;
       }
       if (headlightInnerMat) {
         headlightInnerMat.emissiveIntensity = 0.04 + lightRig.curBeamIntensity * 2.8;
       }
       if (laserAccentMat) {
-        laserAccentMat.emissiveIntensity = 0.08 + (lm === 'HIGH' ? 2.6 : lightRig.curBeamIntensity * 0.9);
+        laserAccentMat.emissiveIntensity = 0.08 + (highLit ? 2.8 : lightRig.curBeamIntensity * 0.9);
       }
       if (taillightMat) {
-        taillightMat.emissiveIntensity = 0.10 + lightRig.curTailIntensity * 2.6;
+        taillightMat.emissiveIntensity = 0.10 + Math.max(lightRig.curTailIntensity * 2.6, lightRig.curBrakeIntensity * 4.8);
       }
       if (taillightGlassMat) {
-        taillightGlassMat.emissiveIntensity = 0.05 + lightRig.curTailIntensity * 1.1;
+        taillightGlassMat.emissiveIntensity = 0.05 + Math.max(lightRig.curTailIntensity * 1.1, lightRig.curBrakeIntensity * 2.2);
       }
 
-      // Headlight projector lens glow halos
+      // Headlight projector / DRL ring lens glow halos
       lightRig.headlightHalos.forEach((item) => {
-        item.sprite.material.opacity = lightRig.curDrlIntensity * 0.88;
-        const s = item.baseScale * (0.75 + lightRig.curBeamIntensity * 0.65);
+        item.sprite.material.opacity = lightRig.curDrlIntensity * (bcmState.drlActive ? 0.95 : 0.85);
+        const s = item.baseScale * (bcmState.drlActive ? 0.82 : (0.72 + lightRig.curBeamIntensity * 0.68));
         item.sprite.scale.set(s, s, 1);
-        item.sprite.material.color.setHex(lm === 'HIGH' ? 0xdbeafe : 0xffffff);
+        item.sprite.material.color.setHex(highLit ? 0xdbeafe : bcmState.drlActive ? 0xf0f9ff : 0xffffff);
       });
 
       // Volumetric headlight beam cones, floor pools & SpotLights
-      const isHighBeam = lm === 'HIGH';
+      const isHighBeam = highLit;
       lightRig.beamCones.forEach((cone) => {
         cone.visible = lightRig.curBeamIntensity > 0.02;
         cone.material.opacity = lightRig.curBeamIntensity * (isHighBeam ? 0.56 : 0.42);
@@ -3152,13 +4879,56 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         spot.intensity = lightRig.curBeamIntensity * (isHighBeam ? 3.2 : 2.0);
       });
 
-      // Rear taillight crimson halos & rear floor spill
+      // Rear taillight crimson halos, Feature 5 Brake Lamps & CHMSL 3rd Brake Light
       lightRig.taillightHalos.forEach((sp) => {
-        sp.material.opacity = lightRig.curTailIntensity * 0.82;
+        sp.material.opacity = Math.max(lightRig.curTailIntensity * 0.82, lightRig.curBrakeIntensity * 0.95);
       });
+      lightRig.brakeHalos.forEach((sp) => {
+        sp.material.opacity = lightRig.curBrakeIntensity * 0.94;
+      });
+      if (lightRig.chmslMat) {
+        lightRig.chmslMat.emissiveIntensity = lightRig.curBrakeIntensity * 5.8;
+      }
+      if (lightRig.chmslHalo) {
+        lightRig.chmslHalo.material.opacity = lightRig.curBrakeIntensity * 0.95;
+      }
+      if (lightRig.brakeLight) {
+        lightRig.brakeLight.intensity = lightRig.curBrakeIntensity * 2.8;
+      }
       if (lightRig.rearFloorPool) {
-        lightRig.rearFloorPool.visible = lightRig.curTailIntensity > 0.02;
-        lightRig.rearFloorPool.material.opacity = lightRig.curTailIntensity * 0.36;
+        const rearSpill = Math.max(lightRig.curTailIntensity * 0.36, lightRig.curBrakeIntensity * 0.68);
+        lightRig.rearFloorPool.visible = rearSpill > 0.02;
+        lightRig.rearFloorPool.material.opacity = rearSpill;
+      }
+
+      // Feature 2: Rear License Plate Lamp twin LEDs, downward warm plate wash & PointLight
+      lightRig.plateLampMats.forEach((mat) => {
+        mat.emissiveIntensity = lightRig.curPlateIntensity * 4.2;
+      });
+      lightRig.plateLampHalos.forEach((sp) => {
+        sp.material.opacity = lightRig.curPlateIntensity * 0.90;
+      });
+      if (lightRig.plateWashSprite) {
+        lightRig.plateWashSprite.visible = lightRig.curPlateIntensity > 0.02;
+        lightRig.plateWashSprite.material.opacity = lightRig.curPlateIntensity * 0.85;
+      }
+      if (lightRig.plateLight) {
+        lightRig.plateLight.intensity = lightRig.curPlateIntensity * 1.4;
+      }
+
+      // Feature 6: White LED Reverse Lamps, rear backup ground pool & PointLight
+      lightRig.reverseMats.forEach((mat) => {
+        mat.emissiveIntensity = lightRig.curReverseIntensity * 5.2;
+      });
+      lightRig.reverseHalos.forEach((sp) => {
+        sp.material.opacity = lightRig.curReverseIntensity * 0.94;
+      });
+      if (lightRig.reverseFloorPool) {
+        lightRig.reverseFloorPool.visible = lightRig.curReverseIntensity > 0.02;
+        lightRig.reverseFloorPool.material.opacity = lightRig.curReverseIntensity * 0.62;
+      }
+      if (lightRig.reverseLight) {
+        lightRig.reverseLight.intensity = lightRig.curReverseIntensity * 2.4;
       }
 
       if (chassisVibrationGroup) {
@@ -3169,22 +4939,34 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         }
       }
 
-      // 5. Turn Signal 1x Flash OR Continuous Hazard Blinkers (3D Amber LEDs + Halos + Top HUD Dot)
+      // 5. Turn Signal 1x Flash OR Continuous Hazard / Turn Test Blinkers
       const blinkerDot = document.getElementById('hud-blinker-dot');
       const blinkerPill = document.getElementById('hud-blinker-pill');
       let isBlinkerLit = false;
+      const wasBlinkTimerActive = bcmState.blinkerTimer > 0.08;
       if (bcmState.blinkerTimer > 0) {
         bcmState.blinkerTimer = Math.max(0, bcmState.blinkerTimer - dt);
         isBlinkerLit = bcmState.blinkerTimer > 0.08;
+        if (wasBlinkTimerActive && !isBlinkerLit) {
+          // Turn signal 1x pulse just ended -> re-evaluate DRL auto-restore!
+          evaluateDaytimeRunningLamp(false);
+          updateDrlSpecUI();
+        }
       }
-      if (bcmState.hazardOn) {
-        // ~1.35 Hz crisp automotive hazard blink cycle
-        isBlinkerLit = (Math.floor(now / 380) % 2) === 0;
+      if (bcmState.hazardOn || bcmState.leftTurnOn || bcmState.rightTurnOn) {
+        // 400 ms ON / 400 ms OFF (75 times/min)
+        isBlinkerLit = (Math.floor(now / 400) % 2) === 0;
       }
+
+      const blinkAllSides = (bcmState.blinkerTimer > 0.08) || bcmState.hazardOn;
+      const blinkLeftSide = blinkAllSides || bcmState.leftTurnOn;
+      const blinkRightSide = blinkAllSides || bcmState.rightTurnOn;
 
       if (blinkerMat) blinkerMat.emissiveIntensity = isBlinkerLit ? 2.8 : 0.0;
       lightRig.blinkerHalos.forEach((sp) => {
-        sp.material.opacity = isBlinkerLit ? 0.85 : 0.0;
+        const isLeftHalo = sp.position.z < 0;
+        const sideActive = isLeftHalo ? blinkLeftSide : blinkRightSide;
+        sp.material.opacity = (isBlinkerLit && sideActive) ? 0.85 : 0.0;
       });
       if (blinkerDot) {
         blinkerDot.className = isBlinkerLit

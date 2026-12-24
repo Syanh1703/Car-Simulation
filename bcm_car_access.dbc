@@ -40,6 +40,11 @@ BO_ 272 FOB_CMD_REQ: 2 KEYFOB_ECU
  SG_ Fob_CmdReqType : 0|8@1+ (1,0) [0|6] "" BCM_SIM
  SG_ Alive_Counter : 8|4@1+ (1,0) [0|15] "" BCM_SIM
 
+BO_ 275 VCU_EBS_CTRL: 2 KEYFOB_ECU
+ SG_ VCU_BrakePedalSts : 0|2@1+ (1,0) [1|2] "" BCM_SIM
+ SG_ EBS_EmerBrakeReq : 2|2@1+ (1,0) [0|1] "" BCM_SIM
+ SG_ VCU_DriveGearSts : 4|4@1+ (1,0) [0|3] "" BCM_SIM
+
 BO_ 528 BCM_STATUS_FB: 4 BCM_SIM
  SG_ DoorsLocked : 0|1@1+ (1,0) [0|1] "" KEYFOB_ECU
  SG_ EngineOn : 1|1@1+ (1,0) [0|1] "" KEYFOB_ECU
@@ -53,13 +58,36 @@ BO_ 528 BCM_STATUS_FB: 4 BCM_SIM
  SG_ WindowPos_Pct : 16|8@1+ (1,0) [0|100] "%" KEYFOB_ECU
  SG_ WindowMotion : 24|2@1+ (1,0) [0|2] "" KEYFOB_ECU
 
+BO_ 529 BCM_LIGHT_STS: 4 BCM_SIM
+ SG_ BCM_DaytimeLampSts : 0|2@1+ (1,0) [0|2] "" KEYFOB_ECU
+ SG_ BCM_PositionLampSts : 2|2@1+ (1,0) [0|2] "" KEYFOB_ECU
+ SG_ BCM_LicensePlateLampSts : 4|2@1+ (1,0) [0|2] "" KEYFOB_ECU
+ SG_ BCM_LowBeamLampSts : 6|2@1+ (1,0) [0|2] "" KEYFOB_ECU
+ SG_ BCM_HighBeamLampSts : 8|2@1+ (1,0) [0|2] "" KEYFOB_ECU
+ SG_ BCM_BrakeLampSts : 10|2@1+ (1,0) [0|2] "" KEYFOB_ECU
+ SG_ BCM_ReverseLampSts : 12|2@1+ (1,0) [0|2] "" KEYFOB_ECU
+ SG_ BCM_ReverseBuzzerSts : 14|2@1+ (1,0) [0|2] "" KEYFOB_ECU
+
 
 CM_ BO_ 272 "Remote Keyless Entry (RKE) Keyfob command request to Body Control Module (0x110).";
+CM_ BO_ 275 "VCU & EBS vehicle braking inputs to Body Control Module (0x113).";
 CM_ BO_ 528 "Cyclic Body Control Module live telemetry feedback frame (0x210, 100 ms cycle).";
+CM_ BO_ 529 "Body Control Module exterior lighting status feedback frame (0x211, 100 ms cycle).";
 CM_ SG_ 272 Fob_CmdReqType "Matches C enum Fob_CmdReqType (0..6).";
 CM_ SG_ 272 Alive_Counter "4-bit rolling alive counter (0..15).";
 CM_ SG_ 528 WindowPos_Pct "Window closure percentage (100 = fully closed, 0 = fully open).";
 CM_ SG_ 528 WindowMotion "Active window regulator movement direction.";
+CM_ SG_ 529 BCM_DaytimeLampSts "Daytime Running Lamp status per BCM_Specification.docx (0=OFF, 1=ON, 2=FAULT).";
+CM_ SG_ 529 BCM_PositionLampSts "Position Lamp status per BCM_Specification.docx (0=OFF, 1=ON, 2=FAULT).";
+CM_ SG_ 529 BCM_LicensePlateLampSts "License Plate Lamp status per BCM_Specification.docx (0=OFF, 1=ON, 2=FAULT).";
+CM_ SG_ 529 BCM_LowBeamLampSts "Low Beam Lamp status per BCM_Specification.docx (0=OFF, 1=ON, 2=FAULT; 500 ms Turn-OFF delay).";
+CM_ SG_ 529 BCM_HighBeamLampSts "High Beam Lamp status per BCM_Specification.docx (0=OFF, 1=ON, 2=FAULT).";
+CM_ SG_ 529 BCM_BrakeLampSts "Brake Lamp status per BCM_Specification.docx (0=OFF, 1=ON, 2=FAULT).";
+CM_ SG_ 529 BCM_ReverseLampSts "Reverse Lamp status per BCM_Specification.docx (0=OFF, 1=ON, 2=FAULT).";
+CM_ SG_ 529 BCM_ReverseBuzzerSts "Reverse Buzzer status per BCM_Specification.docx (0=OFF, 1=ON, 2=FAULT; active when equipped).";
+CM_ SG_ 275 VCU_BrakePedalSts "Brake pedal status from VCU (1=Released, 2=Pressed).";
+CM_ SG_ 275 EBS_EmerBrakeReq "Emergency braking request from EBS (0=No Request, 1=Request).";
+CM_ SG_ 275 VCU_DriveGearSts "Vehicle drive gear from VCU (0=Park, 1=Neutral, 2=Reverse, 3=Drive).";
 
 BA_DEF_ BO_ "GenMsgCycleTime" INT 0 10000;
 BA_DEF_ BO_ "GenMsgSendType" ENUM "Cyclic","Event","IfActive";
@@ -67,13 +95,27 @@ BA_DEF_DEF_ "GenMsgCycleTime" 0;
 BA_DEF_DEF_ "GenMsgSendType" "Event";
 
 BA_ "GenMsgSendType" BO_ 272 1;
+BA_ "GenMsgSendType" BO_ 275 1;
 BA_ "GenMsgSendType" BO_ 528 0;
 BA_ "GenMsgCycleTime" BO_ 528 100;
+BA_ "GenMsgSendType" BO_ 529 0;
+BA_ "GenMsgCycleTime" BO_ 529 100;
 
 VAL_ 272 Fob_CmdReqType 0 "FOB_DOOR_LOCK_CMD" 1 "FOB_DOOR_UNLOCK_CMD" 2 "FOB_WINDOW_DOWN_CMD" 3 "FOB_WINDOW_UP_CMD" 4 "FOB_TRUNK_LOCK_CMD" 5 "FOB_NO_REQ_CMD" 6 "FOB_START_CMD" ;
+VAL_ 275 VCU_BrakePedalSts 1 "RELEASED" 2 "PRESSED" ;
+VAL_ 275 EBS_EmerBrakeReq 0 "NO_REQUEST" 1 "REQUEST" ;
+VAL_ 275 VCU_DriveGearSts 0 "PARK" 1 "NEUTRAL" 2 "REVERSE" 3 "DRIVE" ;
 VAL_ 528 DoorsLocked 0 "UNLOCKED" 1 "LOCKED" ;
 VAL_ 528 EngineOn 0 "IGN_OFF" 1 "IGN_ON" ;
 VAL_ 528 MirrorsFolded 0 "UNFOLDED" 1 "FOLDED" ;
 VAL_ 528 TrunkOpen 0 "CLOSED" 1 "OPEN" ;
 VAL_ 528 BlinkerActive 0 "OFF" 1 "FLASHING" ;
 VAL_ 528 WindowMotion 0 "STOP" 1 "UP" 2 "DOWN" ;
+VAL_ 529 BCM_DaytimeLampSts 0 "OFF" 1 "ON" 2 "FAULT" ;
+VAL_ 529 BCM_PositionLampSts 0 "OFF" 1 "ON" 2 "FAULT" ;
+VAL_ 529 BCM_LicensePlateLampSts 0 "OFF" 1 "ON" 2 "FAULT" ;
+VAL_ 529 BCM_LowBeamLampSts 0 "OFF" 1 "ON" 2 "FAULT" ;
+VAL_ 529 BCM_HighBeamLampSts 0 "OFF" 1 "ON" 2 "FAULT" ;
+VAL_ 529 BCM_BrakeLampSts 0 "OFF" 1 "ON" 2 "FAULT" ;
+VAL_ 529 BCM_ReverseLampSts 0 "OFF" 1 "ON" 2 "FAULT" ;
+VAL_ 529 BCM_ReverseBuzzerSts 0 "OFF" 1 "ON" 2 "FAULT" ;

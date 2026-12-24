@@ -218,6 +218,38 @@ class CANWebSocketBridge:
                 f"  [lock={f0&1} ign={(f0>>1)&1} mir={(f0>>2)&1} trunk={(f0>>3)&1} "
                 f"win={win}% mot={mot} ajar=0x{f1:X}]"
             )
+        elif arb_id == 0x113 and len(data) >= 1:
+            p_code = data[0] & 0x03
+            e_code = (data[0] >> 2) & 0x03
+            g_code = (data[0] >> 4) & 0x0F
+            p_lbl = {1: "RELEASED", 2: "PRESSED"}.get(p_code, str(p_code))
+            e_lbl = {0: "NO_REQ", 1: "REQUEST"}.get(e_code, str(e_code))
+            g_lbl = {0: "P", 1: "N", 2: "R", 3: "D"}.get(g_code, str(g_code))
+            extra = (
+                f"  [VCU_BrakePedalSts=0x{p_code:02X}({p_lbl}) "
+                f"EBS_EmerBrakeReq=0x{e_code:02X}({e_lbl}) "
+                f"VCU_DriveGearSts=0x{g_code:02X}({g_lbl})]"
+            )
+        elif arb_id == 0x211 and len(data) >= 1:
+            lamp_map = {0: "OFF", 1: "ON", 2: "FAULT"}
+            drl_code   = data[0] & 0x03
+            pos_code   = (data[0] >> 2) & 0x03
+            plt_code   = (data[0] >> 4) & 0x03
+            low_code   = (data[0] >> 6) & 0x03
+            high_code  = (data[1] & 0x03) if len(data) >= 2 else 0
+            brake_code = ((data[1] >> 2) & 0x03) if len(data) >= 2 else 0
+            rev_code   = ((data[1] >> 4) & 0x03) if len(data) >= 2 else 0
+            buz_code   = ((data[1] >> 6) & 0x03) if len(data) >= 2 else 0
+            extra = (
+                f"  [BCM_DaytimeLampSts=0x{drl_code:02X}({lamp_map.get(drl_code, str(drl_code))}) "
+                f"BCM_PositionLampSts=0x{pos_code:02X}({lamp_map.get(pos_code, str(pos_code))}) "
+                f"BCM_LicensePlateLampSts=0x{plt_code:02X}({lamp_map.get(plt_code, str(plt_code))}) "
+                f"BCM_LowBeamLampSts=0x{low_code:02X}({lamp_map.get(low_code, str(low_code))}) "
+                f"BCM_HighBeamLampSts=0x{high_code:02X}({lamp_map.get(high_code, str(high_code))}) "
+                f"BCM_BrakeLampSts=0x{brake_code:02X}({lamp_map.get(brake_code, str(brake_code))}) "
+                f"BCM_ReverseLampSts=0x{rev_code:02X}({lamp_map.get(rev_code, str(rev_code))}) "
+                f"BCM_ReverseBuzzerSts=0x{buz_code:02X}({lamp_map.get(buz_code, str(buz_code))})]"
+            )
         return f"[{direction:6s}] ID=0x{arb_id:03X} DLC={len(data)} DATA={hex_data}{extra}"
 
     async def broadcast(self, msg_dict: dict, exclude: Optional[WSClient] = None) -> None:
@@ -279,7 +311,7 @@ class CANWebSocketBridge:
                     data = [int(b) & 0xFF for b in msg.get("data", [])][:8]
                     is_ext = bool(msg.get("extended", False))
 
-                    if not (self.quiet_feedback and arb_id == 0x210):
+                    if not (self.quiet_feedback and arb_id in (0x210, 0x211)):
                         print(self.format_frame_log("WS->BUS", arb_id, data))
 
                     # Forward to real CAN hardware (if attached)
@@ -311,7 +343,7 @@ class CANWebSocketBridge:
                 await asyncio.sleep(0.005)
                 continue
             data = list(msg.data)
-            if not (self.quiet_feedback and msg.arbitration_id == 0x210):
+            if not (self.quiet_feedback and msg.arbitration_id in (0x210, 0x211)):
                 print(self.format_frame_log("BUS->WS", msg.arbitration_id, data))
             await self.broadcast({
                 "type": "can_frame",
