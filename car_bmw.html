@@ -1294,6 +1294,8 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       doorsLocked: false,       // true = LOCKED, false = UNLOCKED
       mirrorsFolded: false,     // true = Folded inward, false = Unfolded outward
       trunkOpen: false,         // true = Open (~58 deg), false = Closed
+      trunkProgress: 0.0,       // 0.0 = Closed, 1.0 = Fully Open (motorized 2.5 s travel)
+      trunkDelayTimer: 0.0,     // Brief 0.20 s power-latch release delay before lifting
       // Window position: 100 = 100% Closed (Up), 0 = 0% Closed / Fully Open (Down)
       windowPos: 100,
       windowVelocity: 0,        // Smooth electric window regulator motor velocity (%/sec)
@@ -1398,6 +1400,9 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
 
     const MAX_DOOR_ANGLE = 0.96;
     const MAX_TRUNK_ANGLE = 1.02;
+    const TRUNK_UNLATCH_DELAY_SEC = 0.20; // Realistic latch-release pause before lift begins
+    const TRUNK_OPEN_TRAVEL_SEC = 2.30;   // 0.20 s unlatch + 2.30 s motorized lift = 2.50 s total
+    const TRUNK_CLOSE_TRAVEL_SEC = 2.50;  // 2.50 s smooth motorized close with soft cinch
     const WINDOW_SPEED_PCT_PER_SEC = 38.0; // Smooth realistic window regulator speed
 
     // =========================================================================
@@ -1886,7 +1891,7 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
               mat.roughness = 0.05;
               mat.depthWrite = false;
               mat.needsUpdate = true;
-            } else if (mName === 'red_glass' || mName === 'BMW_Taillight_Glass') {
+            } else if (mName === 'BMW_Taillight_Glass') {
               mat.opacity = 0.64;
               mat.roughness = 0.08;
               mat.depthWrite = false;
@@ -1920,6 +1925,28 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
             mat.color = new THREE.Color(0x991b1b);
             mat.emissive = new THREE.Color(0xff1e1e);
             mat.emissiveIntensity = 0.12;
+          } else if (mName === 'red_glass') {
+            // Factory BMW X5 lower rear-bumper crimson reflector / Rear Fog lenses (Spec #11)
+            // Replace glTF KHR_materials_transmission (transmission=1.0 made it invisible in r128)
+            // with an opaque glossy crimson automotive reflector material on the exact factory geometry.
+            const factoryRearFogMat = new THREE.MeshStandardMaterial({
+              name: 'BMW_Rear_Fog_Reflector',
+              color: new THREE.Color(0xc81e1e),
+              emissive: new THREE.Color(0xff1414),
+              emissiveIntensity: 0.22,
+              roughness: 0.10,
+              metalness: 0.15,
+              envMapIntensity: 1.45,
+              side: THREE.DoubleSide
+            });
+            if (Array.isArray(obj.material)) {
+              const idx = obj.material.indexOf(mat);
+              if (idx >= 0) obj.material[idx] = factoryRearFogMat;
+            } else {
+              obj.material = factoryRearFogMat;
+            }
+            isTransparentMesh = false;
+            lightRig.rearFogMats.push(factoryRearFogMat);
           } else if (mName === 'BMW_Taillight_Glass') {
             taillightGlassMat = mat;
             mat.emissive = new THREE.Color(0xef4444);
@@ -2455,28 +2482,13 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         lightRig.frontFogSpots.push(fSpot);
       });
 
-      // 9. Feature 11: Twin High-Intensity Ruby-Red Lower Rear-Bumper Rear Fog Lamps
+      // 9. Feature 11: High-Intensity Ruby-Red Rear Fog Halos aligned to factory BMW X5 lower bumper lenses (red_glass)
       const rearFogTex = createRadialGlowTexture(
         'rgba(255, 45, 45, 1.0)',
         'rgba(220, 20, 20, 0.82)',
         'rgba(153, 10, 10, 0.0)'
       );
-      [-0.72, 0.72].forEach((zPos) => {
-        const sideSign = zPos < 0 ? -1 : 1;
-        const rFogMat = new THREE.MeshStandardMaterial({
-          color: 0x7f1d1d,
-          emissive: new THREE.Color(0xff0d0d),
-          emissiveIntensity: 0.0,
-          roughness: 0.2,
-          metalness: 0.1
-        });
-        const rFogLens = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.034, 0.22), rFogMat);
-        // Positioned cleanly at the BMW X5 lower rear bumper red fog/reflector slots (Y ~ 0.77)
-        rFogLens.position.set(-2.285, 0.768, zPos);
-        rFogLens.rotation.y = -sideSign * 0.22;
-        chassisVibrationGroup.add(rFogLens);
-        lightRig.rearFogMats.push(rFogMat);
-
+      [-0.785, 0.785].forEach((zPos) => {
         const rFogHalo = new THREE.Sprite(new THREE.SpriteMaterial({
           map: rearFogTex,
           color: 0xff1414,
@@ -2485,8 +2497,8 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
           blending: THREE.AdditiveBlending,
           depthWrite: false
         }));
-        rFogHalo.position.set(-2.33, 0.768, zPos * 1.02);
-        rFogHalo.scale.set(0.58, 0.26, 1);
+        rFogHalo.position.set(-2.27, 0.77, zPos);
+        rFogHalo.scale.set(0.48, 0.22, 1);
         chassisVibrationGroup.add(rFogHalo);
         lightRig.rearFogHalos.push(rFogHalo);
       });
@@ -2949,6 +2961,31 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       });
     }
 
+    function updateTrunkHudLabel(hudTrunk) {
+      if (!hudTrunk) return;
+      const pct = Math.round(bcmState.trunkProgress * 100);
+      if (bcmState.trunkOpen) {
+        if (bcmState.trunkDelayTimer > 0) {
+          hudTrunk.textContent = 'MỞ KHÓA CỐP...';
+          hudTrunk.className = 'font-bold text-amber-500';
+        } else if (pct < 100) {
+          hudTrunk.textContent = `ĐANG MỞ (${pct}%)`;
+          hudTrunk.className = 'font-bold text-amber-500';
+        } else {
+          hudTrunk.textContent = 'MỞ (Open)';
+          hudTrunk.className = 'font-bold text-amber-600';
+        }
+      } else {
+        if (pct > 0) {
+          hudTrunk.textContent = `ĐANG ĐÓNG (${pct}%)`;
+          hudTrunk.className = 'font-bold text-sky-600';
+        } else {
+          hudTrunk.textContent = 'ĐÓNG (Closed)';
+          hudTrunk.className = 'font-bold text-slate-700';
+        }
+      }
+    }
+
     function syncUIWithState() {
       // 1. Update 3D Door Hotspots
       DOORS_CONFIG.forEach(door => {
@@ -3009,8 +3046,7 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       hudMirror.className = bcmState.mirrorsFolded ? 'font-bold text-amber-700' : 'font-bold text-slate-700';
 
       const hudTrunk = document.getElementById('hud-trunk');
-      hudTrunk.textContent = bcmState.trunkOpen ? 'MỞ (Open)' : 'ĐÓNG (Closed)';
-      hudTrunk.className = bcmState.trunkOpen ? 'font-bold text-amber-600' : 'font-bold text-slate-700';
+      updateTrunkHudLabel(hudTrunk);
 
       const hudWiper = document.getElementById('hud-wiper');
       const isSprayingNow = isWasherActivelySpraying();
@@ -5049,8 +5085,13 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         // -----------------------------------------------------------------
         case 'FOB_TRUNK_LOCK_CMD': {
           bcmState.trunkOpen = !bcmState.trunkOpen;
+          if (bcmState.trunkOpen && bcmState.trunkProgress <= 0.001) {
+            bcmState.trunkDelayTimer = TRUNK_UNLATCH_DELAY_SEC;
+          } else {
+            bcmState.trunkDelayTimer = 0;
+          }
           triggerTurnSignalBlink1x();
-          showToast(bcmState.trunkOpen ? '🚗 Mở cốp xe sau (Xi nhan 1x)' : '🚗 Đóng cốp xe sau (Xi nhan 1x)');
+          showToast(bcmState.trunkOpen ? '🚗 Đang mở cốp xe sau (2.5s • Xi nhan 1x)' : '🚗 Đang đóng cốp xe sau (2.5s • Xi nhan 1x)');
           break;
         }
 
@@ -5983,11 +6024,33 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         mirrorPivots.FR.rotation.y += (targetFR - mirrorPivots.FR.rotation.y) * 0.14;
       }
 
-      // 3. Smoothly Open / Close Hinged Rear Trunk Lid UPWARD (+Y) around front hinge
+      // 3. Realistic 2.5 s Motorized Power Tailgate (0.20 s latch release + 2.30 s eased lift / 2.50 s soft close)
       // Trunk extends toward -X; rotating Z by -MAX_TRUNK_ANGLE lifts the rear edge UPWARD cleanly
       if (trunkPivot) {
-        const targetTrunk = bcmState.trunkOpen ? -MAX_TRUNK_ANGLE : 0.0;
-        trunkPivot.rotation.z += (targetTrunk - trunkPivot.rotation.z) * 0.12;
+        const prevPct = Math.round(bcmState.trunkProgress * 100);
+        const wasDelaying = bcmState.trunkDelayTimer > 0;
+        if (bcmState.trunkOpen) {
+          if (bcmState.trunkDelayTimer > 0) {
+            bcmState.trunkDelayTimer = Math.max(0, bcmState.trunkDelayTimer - dt);
+          } else if (bcmState.trunkProgress < 1.0) {
+            bcmState.trunkProgress = Math.min(1.0, bcmState.trunkProgress + dt / TRUNK_OPEN_TRAVEL_SEC);
+          }
+        } else {
+          bcmState.trunkDelayTimer = 0;
+          if (bcmState.trunkProgress > 0.0) {
+            bcmState.trunkProgress = Math.max(0.0, bcmState.trunkProgress - dt / TRUNK_CLOSE_TRAVEL_SEC);
+          }
+        }
+        // Realistic spindle-drive ease-in/out curve (smooth ramp off latch, steady motorized travel, soft stop/cinch)
+        const p = bcmState.trunkProgress;
+        const smoothP = p * p * (3.0 - 2.0 * p);
+        const easedP = 0.30 * p + 0.70 * smoothP;
+        trunkPivot.rotation.z = -MAX_TRUNK_ANGLE * easedP;
+
+        const currPct = Math.round(bcmState.trunkProgress * 100);
+        if (currPct !== prevPct || (wasDelaying && bcmState.trunkDelayTimer === 0)) {
+          updateTrunkHudLabel(document.getElementById('hud-trunk'));
+        }
       }
 
       // 3B. Feature 12: Exact Spec Front Windshield Wiper & Washer Control
@@ -6341,7 +6404,7 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
 
       // Feature 11: Lower Rear-Bumper High-Intensity Ruby-Red Rear Fog Lamps
       lightRig.rearFogMats.forEach((mat) => {
-        mat.emissiveIntensity = lightRig.curRearFogIntensity * 6.0;
+        mat.emissiveIntensity = 0.22 + lightRig.curRearFogIntensity * 6.0;
       });
       lightRig.rearFogHalos.forEach((sp) => {
         sp.material.opacity = lightRig.curRearFogIntensity * 0.95;

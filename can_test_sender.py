@@ -182,10 +182,10 @@ async def run_sender(host: str, port: int, demo: bool, single_send: Optional[str
             await asyncio.sleep(1.8)
             await send_fob(5)  # Stop Window (FOB_NO_REQ_CMD)
             await asyncio.sleep(1.2)
-            await send_fob(4)  # Open Trunk
-            await asyncio.sleep(2.0)
-            await send_fob(4)  # Close Trunk
-            await asyncio.sleep(1.8)
+            await send_fob(4)  # Open Trunk (realistic 2.5 s power tailgate)
+            await asyncio.sleep(3.0)
+            await send_fob(4)  # Close Trunk (realistic 2.5 s power close)
+            await asyncio.sleep(3.0)
             await send_fob(0)  # Lock + fold mirrors + auto roll-up windows
             await asyncio.sleep(2.5)
             await send_fob(6)  # Remote Start (IGN ON + unfold mirrors)
