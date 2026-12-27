@@ -218,6 +218,17 @@ class CANWebSocketBridge:
                 f"  [lock={f0&1} ign={(f0>>1)&1} mir={(f0>>2)&1} trunk={(f0>>3)&1} "
                 f"win={win}% mot={mot} ajar=0x{f1:X}]"
             )
+        elif arb_id == 0x112 and len(data) >= 1:
+            sw_lbl = {0: "OFF", 1: "POS", 2: "LOW", 3: "HIGH"}.get(data[0], str(data[0]))
+            flags = data[1] if len(data) >= 2 else 0
+            haz = flags & 0x01
+            ffog = (flags >> 1) & 0x01
+            rfog = (flags >> 2) & 0x01
+            turn_part = ""
+            if len(data) >= 3:
+                t_lbl = {0: "OFF", 1: "LEFT", 2: "RIGHT"}.get(data[2], str(data[2]))
+                turn_part = f" Turn={t_lbl}"
+            extra = f"  [Switch={sw_lbl} Hazard={haz} FFog={ffog} RFog={rfog}{turn_part}]"
         elif arb_id == 0x113 and len(data) >= 1:
             p_code = data[0] & 0x03
             e_code = (data[0] >> 2) & 0x03
@@ -240,6 +251,14 @@ class CANWebSocketBridge:
             brake_code = ((data[1] >> 2) & 0x03) if len(data) >= 2 else 0
             rev_code   = ((data[1] >> 4) & 0x03) if len(data) >= 2 else 0
             buz_code   = ((data[1] >> 6) & 0x03) if len(data) >= 2 else 0
+            lturn_code = (data[2] & 0x03) if len(data) >= 3 else 0
+            rturn_code = ((data[2] >> 2) & 0x03) if len(data) >= 3 else 0
+            ffog_code  = ((data[2] >> 4) & 0x03) if len(data) >= 3 else 0
+            rfog_code  = ((data[2] >> 6) & 0x03) if len(data) >= 3 else 0
+            wiper_code = (data[3] & 0x03) if len(data) >= 4 else 0
+            wash_pump  = ((data[3] >> 2) & 0x01) if len(data) >= 4 else 0
+            wash_cut   = ((data[3] >> 3) & 0x01) if len(data) >= 4 else 0
+            w_map = {0: "PARK", 1: "LOW30", 2: "HIGH50"}
             extra = (
                 f"  [BCM_DaytimeLampSts=0x{drl_code:02X}({lamp_map.get(drl_code, str(drl_code))}) "
                 f"BCM_PositionLampSts=0x{pos_code:02X}({lamp_map.get(pos_code, str(pos_code))}) "
@@ -248,7 +267,12 @@ class CANWebSocketBridge:
                 f"BCM_HighBeamLampSts=0x{high_code:02X}({lamp_map.get(high_code, str(high_code))}) "
                 f"BCM_BrakeLampSts=0x{brake_code:02X}({lamp_map.get(brake_code, str(brake_code))}) "
                 f"BCM_ReverseLampSts=0x{rev_code:02X}({lamp_map.get(rev_code, str(rev_code))}) "
-                f"BCM_ReverseBuzzerSts=0x{buz_code:02X}({lamp_map.get(buz_code, str(buz_code))})]"
+                f"BCM_ReverseBuzzerSts=0x{buz_code:02X}({lamp_map.get(buz_code, str(buz_code))}) "
+                f"BCM_LeftTurnLampSts=0x{lturn_code:02X}({lamp_map.get(lturn_code, str(lturn_code))}) "
+                f"BCM_RightTurnLampSts=0x{rturn_code:02X}({lamp_map.get(rturn_code, str(rturn_code))}) "
+                f"BCM_FFogLampSts=0x{ffog_code:02X}({lamp_map.get(ffog_code, str(ffog_code))}) "
+                f"BCM_RFogLampSts=0x{rfog_code:02X}({lamp_map.get(rfog_code, str(rfog_code))}) "
+                f"Wiper={w_map.get(wiper_code, str(wiper_code))} Wash={wash_pump} Cut10s={wash_cut}]"
             )
         return f"[{direction:6s}] ID=0x{arb_id:03X} DLC={len(data)} DATA={hex_data}{extra}"
 

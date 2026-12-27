@@ -273,6 +273,35 @@
           <span class="text-[10px] font-semibold text-slate-600 shrink-0" title="CAN ID 0x211: BCM_ReverseBuzzerSts">Còi Lùi (Buzzer):</span>
           <span id="hud-rev-buzzer" class="font-mono-code font-bold text-slate-500 whitespace-nowrap">0x00 (OFF)</span>
         </div>
+        <!-- Feature 7: Left & Right Turn Lamp CAN Signal Status -->
+        <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-semibold text-slate-600 shrink-0" title="CAN ID 0x211: BCM_LeftTurnLampSts">Xi nhan Trái (L):</span>
+          <span id="hud-turn-left" class="font-mono-code font-bold text-slate-500 whitespace-nowrap">0x00 (OFF)</span>
+        </div>
+        <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-semibold text-slate-600 shrink-0" title="CAN ID 0x211: BCM_RightTurnLampSts">Xi nhan Phải (R):</span>
+          <span id="hud-turn-right" class="font-mono-code font-bold text-slate-500 whitespace-nowrap">0x00 (OFF)</span>
+        </div>
+        <!-- Feature 8: Hazard Warning Lamp Live Phase Status -->
+        <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-semibold text-slate-600 shrink-0" title="Feature 8: 75/min (400ms ON / 400ms OFF)">Hazard (Spec #8):</span>
+          <span id="hud-hazard" class="font-mono-code font-bold text-slate-500 whitespace-nowrap">OFF</span>
+        </div>
+        <!-- Feature 9: Emergency Braking Lamp (ESS) Live Status -->
+        <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-semibold text-slate-600 shrink-0" title="Feature 9: 150/min (200ms ON / 200ms OFF) + 3s post-flash">Phanh Khẩn (ESS):</span>
+          <span id="hud-ess" class="font-mono-code font-bold text-slate-500 whitespace-nowrap">OFF</span>
+        </div>
+        <!-- Feature 10: Front Fog Lamp CAN Signal Status -->
+        <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-semibold text-slate-600 shrink-0" title="CAN ID 0x211: BCM_FFogLampSts (POS + Front Fog Switch)">Sương Mù Trước:</span>
+          <span id="hud-ffog" class="font-mono-code font-bold text-slate-500 whitespace-nowrap">0x00 (OFF)</span>
+        </div>
+        <!-- Feature 11: Rear Fog Lamp CAN Signal Status -->
+        <div class="bg-slate-50 px-2 py-1 rounded-lg border border-slate-200/70 flex items-center justify-between gap-2">
+          <span class="text-[10px] font-semibold text-slate-600 shrink-0" title="CAN ID 0x211: BCM_RFogLampSts (POS + Rear Fog Switch)">Sương Mù Sau:</span>
+          <span id="hud-rfog" class="font-mono-code font-bold text-slate-500 whitespace-nowrap">0x00 (OFF)</span>
+        </div>
       </div>
 
       <!-- Bottom Floating Interactive Smart Keyfob Bar -->
@@ -481,40 +510,64 @@
           </div>
         </div>
 
-        <!-- Scenario 5: Front Windshield Wiper, Washer Spray & Windshield Dimmer -->
+        <!-- Scenario 5: Feature 12 Wiper - Washer Control (Exact Spec Timings) & Windshield Dimmer -->
         <div class="border border-cyan-200 rounded-xl p-3 space-y-2.5 bg-cyan-50/40 shadow-2xs">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-cyan-950">5. Gạt Mưa, Rửa Kính & Độ Tối Kính Lái</span>
-            <span id="side-wiper-badge" class="text-[10px] font-mono-code bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-bold">OFF</span>
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-bold text-cyan-950">5. Gạt Mưa &amp; Rửa Kính (Spec #12)</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="focusCameraPreset('windshield')" title="Xoay camera vào kính lái"
+                class="px-1.5 py-0.5 rounded text-[10px] font-semibold border border-cyan-300 bg-white hover:bg-cyan-100 text-cyan-900 cursor-pointer">
+                👀 Kính lái
+              </button>
+              <span id="side-wiper-badge" class="text-[10px] font-mono-code bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-bold">OFF</span>
+            </div>
           </div>
           <div class="grid grid-cols-5 gap-1">
             <button onclick="setWiperMode('OFF')" data-wiper="OFF" class="wiper-btn py-1.5 px-1 rounded-lg bg-slate-700 text-white font-semibold text-[10px] transition cursor-pointer">
-              Tắt
+              OFF
             </button>
             <button onclick="setWiperMode('SINGLE')" data-wiper="SINGLE" class="wiper-btn py-1.5 px-1 rounded-lg bg-white hover:bg-cyan-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer">
-              Gạt 1x
+              1x
             </button>
             <button onclick="setWiperMode('INT')" data-wiper="INT" class="wiper-btn py-1.5 px-1 rounded-lg bg-white hover:bg-cyan-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer">
-              INT
+              INT (3s)
             </button>
             <button onclick="setWiperMode('LOW')" data-wiper="LOW" class="wiper-btn py-1.5 px-1 rounded-lg bg-white hover:bg-cyan-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer">
-              LOW
+              LOW (30)
             </button>
             <button onclick="setWiperMode('HIGH')" data-wiper="HIGH" class="wiper-btn py-1.5 px-1 rounded-lg bg-white hover:bg-cyan-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer">
-              HIGH
+              HIGH (50)
             </button>
+          </div>
+
+          <!-- Feature 12 Live Motor & Washer Timing Telemetry -->
+          <div class="bg-white/90 px-2.5 py-1.5 rounded-lg border border-cyan-200/80 space-y-1">
+            <div class="flex items-center justify-between text-[10px] font-mono-code">
+              <span id="wiper-spec-state" class="font-bold text-slate-600">PARK • 0 wipes/min</span>
+              <span id="washer-timer-label" class="font-semibold text-sky-700">Spray: 0.0s / 10.0s</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
+              <div id="washer-cutoff-bar" class="h-full bg-sky-500 transition-none" style="width: 0%"></div>
+            </div>
+            <div class="text-[9px] text-slate-500 font-mono-code">
+              LOW=30/min • HIGH=50/min • INT=3s • Wash: +0.5s delay, max 10s, +1 wipe
+            </div>
           </div>
 
           <!-- Windshield Washer Spray Controls -->
           <div class="bg-sky-50/90 px-2.5 py-2 rounded-lg border border-sky-200/80 space-y-2">
-            <div class="grid grid-cols-2 gap-1.5">
+            <div class="grid grid-cols-3 gap-1">
               <button id="btn-hold-washer"
-                class="keyfob-btn py-1.5 px-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold text-[11px] transition cursor-pointer flex items-center justify-center gap-1">
-                <span>💦 Giữ Phun Nước</span>
+                class="keyfob-btn py-1.5 px-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold text-[10px] transition cursor-pointer flex items-center justify-center">
+                <span>💦 Giữ Phun</span>
+              </button>
+              <button id="btn-toggle-washer-switch" onclick="toggleWasherSwitchLatch()" title="Bật/Tắt giữ công tắc rửa kính liên tục để test mốc ngắt 10 giây & độ trễ 0.5s"
+                class="py-1.5 px-1.5 rounded-lg bg-white hover:bg-sky-100 text-sky-800 border border-sky-300 font-semibold text-[10px] transition cursor-pointer">
+                🔒 Switch Phun
               </button>
               <button onclick="triggerAutoWashCycle()"
-                class="py-1.5 px-2 rounded-lg bg-cyan-700 hover:bg-cyan-800 active:scale-95 text-white font-semibold text-[11px] transition cursor-pointer flex items-center justify-center gap-1">
-                <span>🚿 Rửa Kính (Auto)</span>
+                class="py-1.5 px-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-800 active:scale-95 text-white font-semibold text-[10px] transition cursor-pointer flex items-center justify-center">
+                <span>🚿 Auto Wash</span>
               </button>
             </div>
             <div class="flex items-center gap-2 text-[10px]">
@@ -543,7 +596,7 @@
         <!-- Scenario 6: Exterior Lights (Spec #1 DRL + Spec #2 Position/Plate + Spec #3 Low Beam + Spec #4 High Beam) -->
         <div class="border border-amber-200 rounded-xl p-3 space-y-2.5 bg-amber-50/40 shadow-2xs">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-amber-950">6. Hệ Thống Đèn Xe (Spec #1–#6)</span>
+            <span class="text-xs font-bold text-amber-950">6. Hệ Thống Đèn Xe (Spec #1–#11)</span>
             <span id="side-lights-badge" class="text-[10px] font-mono-code bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-bold">OFF</span>
           </div>
           <div class="grid grid-cols-5 gap-1">
@@ -837,6 +890,240 @@
               </div>
             </div>
           </div>
+
+          <!-- Feature 7: Turn Lamp (Left / Right) Spec Panel -->
+          <div class="bg-white/90 rounded-lg border border-amber-300/90 p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-slate-800">Turn Lamp L/R (Spec #7)</span>
+                <span id="turn-left-arrow" class="font-mono-code text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200">◀</span>
+                <span id="turn-right-arrow" class="font-mono-code text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200">▶</span>
+              </div>
+              <button onclick="focusCameraPreset('default')" title="Xoay camera 3/4 để quan sát xi nhan Trái / Phải"
+                class="px-1.5 py-0.5 rounded text-[10px] font-semibold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 cursor-pointer shrink-0">
+                👀 Toàn xe
+              </button>
+            </div>
+
+            <!-- 3-Way Turn Combination Switch (LEFT / OFF / RIGHT) -->
+            <div class="grid grid-cols-3 gap-1">
+              <button onclick="setTurnSwitchMode('LEFT')" data-turn="LEFT" class="turn-btn py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer">
+                ◀ Left Turn
+              </button>
+              <button onclick="setTurnSwitchMode('OFF')" data-turn="OFF" class="turn-btn py-1.5 px-1 rounded-lg bg-slate-700 text-white font-semibold text-[10px] transition cursor-pointer">
+                OFF
+              </button>
+              <button onclick="setTurnSwitchMode('RIGHT')" data-turn="RIGHT" class="turn-btn py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer">
+                Right Turn ▶
+              </button>
+            </div>
+
+            <div id="turn-priority-pill" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 text-slate-600 font-mono-code text-[10px] text-center">
+              Turn Switch: OFF → Left &amp; Right Turn OFF
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-1 text-[10px] font-mono-code">
+                <span class="text-slate-600 font-semibold">Left Turn:</span>
+                <span id="turn-left-can-badge" class="font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 border border-slate-300">
+                  BCM_LeftTurnLampSts = 0x00 (OFF)
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-1 text-[10px] font-mono-code">
+                <span class="text-slate-600 font-semibold">Right Turn:</span>
+                <span id="turn-right-can-badge" class="font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 border border-slate-300">
+                  BCM_RightTurnLampSts = 0x00 (OFF)
+                </span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
+              <label class="flex items-center gap-1.5 text-[10px] font-semibold text-rose-700 cursor-pointer select-none" title="Giả lập lỗi Left Turn Lamp → BCM_LeftTurnLampSts = 0x02 (FAULT)">
+                <input type="checkbox" id="chk-turn-left-fault" class="rounded accent-rose-600 cursor-pointer">
+                <span>Left Fault (0x02)</span>
+              </label>
+              <label class="flex items-center gap-1.5 text-[10px] font-semibold text-rose-700 cursor-pointer select-none" title="Giả lập lỗi Right Turn Lamp → BCM_RightTurnLampSts = 0x02 (FAULT)">
+                <input type="checkbox" id="chk-turn-right-fault" class="rounded accent-rose-600 cursor-pointer">
+                <span>Right Fault (0x02)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Feature 8: Hazard Warning Lamp Spec Panel (75/min: 400 ms ON / 400 ms OFF) -->
+          <div class="bg-white/90 rounded-lg border border-orange-300/90 p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-slate-800">Hazard Warning (Spec #8)</span>
+                <span id="hazard-phase-badge" class="font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200">
+                  OFF
+                </span>
+              </div>
+              <span class="font-mono-code text-[9px] font-semibold px-1.5 py-0.5 rounded bg-orange-50 text-orange-800 border border-orange-200 shrink-0">
+                75/min • 400ms
+              </span>
+            </div>
+
+            <button id="btn-hazard-spec-toggle" onclick="toggleHazardLights()" class="w-full py-1.5 px-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[10px] transition cursor-pointer">
+              ⚠️ Activate Hazard Warning Switch
+            </button>
+
+            <div id="hazard-priority-pill" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 text-slate-600 font-mono-code text-[10px] text-center">
+              Hazard Switch: OFF (400 ms ON / 400 ms OFF)
+            </div>
+
+            <!-- Live 400 ms Duty-Cycle Progress Bar -->
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
+              <div id="hazard-phase-bar" class="h-full bg-amber-500 transition-none" style="width: 0%"></div>
+            </div>
+
+            <div id="hazard-can-sync" class="px-2 py-1 rounded bg-slate-900 text-slate-200 font-mono-code text-[9.5px] text-center">
+              CAN 0x211: L=0x00 (OFF) | R=0x00 (OFF)
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
+              <label class="flex items-center gap-1.5 text-[10px] font-semibold text-rose-700 cursor-pointer select-none" title="Giả lập lỗi Left Turn Lamp → BCM_LeftTurnLampSts = 0x02 (FAULT)">
+                <input type="checkbox" id="chk-hazard-left-fault" class="rounded accent-rose-600 cursor-pointer">
+                <span>Left Fault (0x02)</span>
+              </label>
+              <label class="flex items-center gap-1.5 text-[10px] font-semibold text-rose-700 cursor-pointer select-none" title="Giả lập lỗi Right Turn Lamp → BCM_RightTurnLampSts = 0x02 (FAULT)">
+                <input type="checkbox" id="chk-hazard-right-fault" class="rounded accent-rose-600 cursor-pointer">
+                <span>Right Fault (0x02)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Feature 9: Emergency Braking Lamp (ESS: 200 ms ON/OFF + 3 s Post-Flash, Highest Priority) -->
+          <div class="bg-white/90 rounded-lg border border-rose-300/90 p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-slate-800">Emergency Braking (Spec #9)</span>
+                <span id="ess-phase-badge" class="font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200">
+                  OFF
+                </span>
+              </div>
+              <span class="font-mono-code text-[9px] font-semibold px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200 shrink-0">
+                200ms • +3s
+              </span>
+            </div>
+
+            <button id="btn-ess-toggle" onclick="toggleEbsBrakeReq()" class="w-full py-1.5 px-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-300 font-bold text-[10px] transition cursor-pointer">
+              🚨 Trigger EBS_EmerBrakeReq = 0x01 (ESS)
+            </button>
+
+            <div id="ess-priority-pill" class="px-2 py-1 rounded border border-slate-200 bg-slate-50 text-slate-600 font-mono-code text-[10px] text-center">
+              EBS_EmerBrakeReq: 0x00 → ESS OFF (Priority: ESS &gt; Hazard &gt; Turn)
+            </div>
+
+            <!-- Live 3-Second Post-Flash Countdown Bar -->
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
+              <div id="ess-post-bar" class="h-full bg-rose-600 transition-none" style="width: 0%"></div>
+            </div>
+
+            <div id="ess-can-sync" class="px-2 py-1 rounded bg-slate-900 text-slate-200 font-mono-code text-[9.5px] text-center">
+              CAN 0x211: L=0x00 (OFF) | R=0x00 (OFF)
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
+              <label class="flex items-center gap-1.5 text-[10px] font-semibold text-rose-700 cursor-pointer select-none" title="Giả lập lỗi Left Turn Lamp → BCM_LeftTurnLampSts = 0x02 (FAULT)">
+                <input type="checkbox" id="chk-ess-left-fault" class="rounded accent-rose-600 cursor-pointer">
+                <span>Left Fault (0x02)</span>
+              </label>
+              <label class="flex items-center gap-1.5 text-[10px] font-semibold text-rose-700 cursor-pointer select-none" title="Giả lập lỗi Right Turn Lamp → BCM_RightTurnLampSts = 0x02 (FAULT)">
+                <input type="checkbox" id="chk-ess-right-fault" class="rounded accent-rose-600 cursor-pointer">
+                <span>Right Fault (0x02)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Feature 10: Front Fog Lamp Spec Panel (Switch == POS AND Front Fog Switch ON) -->
+          <div class="bg-white/90 rounded-lg border border-yellow-300/90 p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-slate-800">Front Fog Lamp (Spec #10)</span>
+                <span id="ffog-telltale" class="font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200">
+                  FOG OFF
+                </span>
+              </div>
+              <button onclick="focusCameraPreset('default')" title="Xoay camera ra đầu xe để xem đèn sương mù cản trước"
+                class="px-1.5 py-0.5 rounded text-[10px] font-semibold border border-yellow-300 bg-yellow-50 hover:bg-yellow-100 text-yellow-900 cursor-pointer shrink-0">
+                👀 Đầu xe
+              </button>
+            </div>
+
+            <button id="btn-ffog-switch" onclick="toggleFrontFogSwitch()" class="w-full py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-yellow-100 text-slate-700 border border-slate-200 font-bold text-[10px] transition cursor-pointer">
+              🌫️ Front Fog Switch: OFF
+            </button>
+
+            <!-- Live 2-Condition AND Spec Check -->
+            <div class="grid grid-cols-2 gap-1 text-[9.5px] font-mono-code">
+              <div id="ffog-cond-pos" class="px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-600 text-center">
+                ✗ Switch ≠ POS
+              </div>
+              <div id="ffog-cond-sw" class="px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-600 text-center">
+                Fog Sw: OFF
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-1 text-[10px] font-mono-code">
+              <span class="text-slate-600 font-semibold">Front Fog:</span>
+              <span id="ffog-can-badge" class="font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 border border-slate-300">
+                BCM_FFogLampSts = 0x00 (OFF)
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
+              <span class="text-[9px] text-slate-500">ON: Switch=POS AND Fog Sw ON</span>
+              <label class="flex items-center gap-1.5 text-[10px] font-semibold text-rose-700 cursor-pointer select-none shrink-0" title="Giả lập lỗi Front Fog Lamp → BCM_FFogLampSts = 0x02 (FAULT)">
+                <input type="checkbox" id="chk-ffog-fault" class="rounded accent-rose-600 cursor-pointer">
+                <span>FFog Fault (0x02)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Feature 11: Rear Fog Lamp Spec Panel (Switch == POS AND Rear Fog Switch ON) -->
+          <div class="bg-white/90 rounded-lg border border-red-300/90 p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-slate-800">Rear Fog Lamp (Spec #11)</span>
+                <span id="rfog-telltale" class="font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200">
+                  RFOG OFF
+                </span>
+              </div>
+              <button onclick="focusCameraPreset('plate')" title="Xoay camera ra đuôi xe để xem đèn sương mù cản sau"
+                class="px-1.5 py-0.5 rounded text-[10px] font-semibold border border-red-300 bg-red-50 hover:bg-red-100 text-red-900 cursor-pointer shrink-0">
+                👀 Đuôi xe
+              </button>
+            </div>
+
+            <button id="btn-rfog-switch" onclick="toggleRearFogSwitch()" class="w-full py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-700 border border-slate-200 font-bold text-[10px] transition cursor-pointer">
+              🌫️ Rear Fog Switch: OFF
+            </button>
+
+            <!-- Live 2-Condition AND Spec Check -->
+            <div class="grid grid-cols-2 gap-1 text-[9.5px] font-mono-code">
+              <div id="rfog-cond-pos" class="px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-600 text-center">
+                ✗ Switch ≠ POS
+              </div>
+              <div id="rfog-cond-sw" class="px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-600 text-center">
+                RFog Sw: OFF
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-1 text-[10px] font-mono-code">
+              <span class="text-slate-600 font-semibold">Rear Fog:</span>
+              <span id="rfog-can-badge" class="font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 border border-slate-300">
+                BCM_RFogLampSts = 0x00 (OFF)
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
+              <span class="text-[9px] text-slate-500">ON: Switch=POS AND RFog Sw ON</span>
+              <label class="flex items-center gap-1.5 text-[10px] font-semibold text-rose-700 cursor-pointer select-none shrink-0" title="Giả lập lỗi Rear Fog Lamp → BCM_RFogLampSts = 0x02 (FAULT)">
+                <input type="checkbox" id="chk-rfog-fault" class="rounded accent-rose-600 cursor-pointer">
+                <span>RFog Fault (0x02)</span>
+              </label>
+            </div>
+          </div>
         </div>
 
       </div>
@@ -944,6 +1231,8 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
             <div class="pt-1"><span class="text-sky-400">0x211</span> <span class="text-emerald-400">BCM_LIGHT_STS</span> (DLC 4, Event + Cyclic 100ms)</div>
             <div class="text-slate-400 pl-2">B0: [1:0] DRL | [3:2] Pos | [5:4] Plate | [7:6] LowBeam (0=OFF,1=ON,2=FAULT)</div>
             <div class="text-slate-400 pl-2">B1: [1:0] HighBeam | [3:2] Brake | [5:4] RevLamp | [7:6] RevBuzzer</div>
+            <div class="text-slate-400 pl-2">B2: [1:0] LeftTurn | [3:2] RightTurn | [5:4] FrontFog | [7:6] RearFog</div>
+            <div class="text-slate-400 pl-2">B3: [1:0] WiperMotor (0=PARK,1=LOW30,2=HIGH50) | [2] WasherPump | [3] Cutoff10s</div>
           </div>
         </div>
 
@@ -1013,15 +1302,21 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       lastCmd: 'FOB_NO_REQ_CMD',
       // Turn signal blink timer (flashes 1 time cleanly on valid action)
       blinkerTimer: 0,
-      // Front windshield wiper, washer spray & front windshield dimmer
-      wiperMode: 'OFF',         // 'OFF' | 'SINGLE' | 'INT' | 'LOW' | 'HIGH'
-      wiperPhase: 0,            // 0..1 sweep progress (0=parked, 0.5=top, 1=parked)
-      wiperPauseTimer: 0,       // Intermittent pause countdown (seconds)
-      windshieldDimPct: 72,     // Dimmed front windshield opacity (30..92%)
-      washerHoldActive: false,  // True while holding spray button
-      washerAutoTimer: 0,       // Remaining seconds for 1-click auto wash burst
-      washerPostWipes: 0,       // Automatic clean-up wiper passes after spray stops
-      washerFluidPct: 100,      // Washer reservoir level (0..100%)
+      // Feature 12: Front windshield wiper, washer spray (exact spec timings) & front windshield dimmer
+      wiperMode: 'OFF',             // 'OFF' | 'SINGLE' | 'INT' | 'LOW' | 'HIGH'
+      wiperPhase: 0,                // 0..1 sweep progress (0=parked, 0.5=top, 1=parked)
+      wiperPauseTimer: 0,           // Intermittent pause countdown (exact 3.0 s per spec)
+      wiperStepDownToLowPark: false,// HIGH -> OFF transitions to LOW (30/min) until PARK
+      wiperMotorSts: 0x00,          // CAN 0x211 B3[1:0]: 0=PARK/OFF, 1=LOW(30/min), 2=HIGH(50/min)
+      windshieldDimPct: 72,         // Dimmed front windshield opacity (30..92%)
+      washerHoldActive: false,      // True while washer switch is pressed/latched
+      washerHoldElapsed: 0,         // Continuous press duration in seconds (max 10.0 s cutoff)
+      washerCutoffLatched: false,   // True once continuous press >= 10.0 s (until released & re-pressed)
+      washerWiperDelayTimer: 0,     // 0.5 s delay from spray start before wiper motor engages LOW
+      washerWiperActive: false,     // True once 0.5 s delay elapsed while switch remains pressed
+      washerAutoTimer: 0,           // Remaining seconds for 1-click Auto Wash simulated press
+      washerPostWipes: 0,           // Exact 1 additional LOW wipe cycle after washer switch release
+      washerFluidPct: 100,          // Washer reservoir level (0..100%)
       // Exterior lighting simulation: Feature 1 (DRL), Feature 2 (Position & License Plate), Feature 3 (Low Beam + 500ms OFF delay)
       lightsMode: 'OFF',            // Light combination switch: 'OFF' | 'POS' | 'LOW' | 'HIGH'
       positionLampOn: false,        // Switch demand for Position Lamp (POS | LOW | HIGH)
@@ -1051,11 +1346,33 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       reverseBuzzerEquipped: true,  // Optional equipment flag per spec
       reverseBuzzerActive: false,   // Physical Reverse Buzzer active (reverseLampOn && equipped && !fault)
       reverseBuzzerFault: false,    // Fault injection -> BCM_ReverseBuzzerSts = 0x02 (FAULT)
-      frontFogOn: false,
-      rearFogOn: false,
-      leftTurnOn: false,
-      rightTurnOn: false,
-      hazardOn: false,              // Continuous 4-way hazard blinkers
+      // Feature 10 & 11: Front & Rear Fog Lamps (Switch == POS AND respective Fog Switch ON)
+      frontFogSwitchOn: false,      // Front Fog Lamp switch state
+      frontFogOn: false,            // Logical Front Fog ON (lightsMode === 'POS' && frontFogSwitchOn)
+      frontFogActive: false,        // Physical Front Fog lit (frontFogOn && !frontFogFault)
+      frontFogFault: false,         // Fault injection -> BCM_FFogLampSts = 0x02 (FAULT)
+      rearFogSwitchOn: false,       // Rear Fog Lamp switch state
+      rearFogOn: false,             // Logical Rear Fog ON (lightsMode === 'POS' && rearFogSwitchOn)
+      rearFogActive: false,         // Physical Rear Fog lit (rearFogOn && !rearFogFault)
+      rearFogFault: false,          // Fault injection -> BCM_RFogLampSts = 0x02 (FAULT)
+      // Feature 7: Turn Lamp (Left / Right) switch, faults & priority over Hazard
+      turnSwitchMode: 'OFF',        // Light combination turn switch: 'OFF' | 'LEFT' | 'RIGHT'
+      leftTurnOn: false,            // Effective Left Turn demand (turnSwitchMode === 'LEFT' || hazardOn)
+      rightTurnOn: false,           // Effective Right Turn demand (turnSwitchMode === 'RIGHT' || hazardOn)
+      leftTurnActive: false,        // Physical Left Turn lit (!leftTurnLampFault && demand)
+      rightTurnActive: false,       // Physical Right Turn lit (!rightTurnLampFault && demand)
+      leftTurnLampFault: false,     // Fault injection -> BCM_LeftTurnLampSts = 0x02 (FAULT)
+      rightTurnLampFault: false,    // Fault injection -> BCM_RightTurnLampSts = 0x02 (FAULT)
+      hazardOn: false,              // Feature 8: Continuous 4-way hazard blinkers (prioritized over Turn Switch)
+      hazardFlashPhaseOn: false,    // Current 400 ms ON (true) / 400 ms OFF (false) phase state
+      hazardPhaseStart: 0,          // performance.now() timestamp of current 400 ms phase
+      hazardToggleCount: 0,         // Phase transition counter for live diagnostics
+      // Feature 9: Emergency Braking Lamp (ESS: 200 ms ON/OFF + 3 s post-flash, highest priority)
+      essActive: false,             // True while EBS=0x01 OR during 3-second post-flash
+      essPostFlashActive: false,    // True during 3-second post-flash after EBS returns to 0x00
+      essPostFlashDeadline: 0,      // performance.now() timestamp when 3 s post-flash expires
+      essFlashPhaseOn: false,       // Current 200 ms ON (true) / 200 ms OFF (false) phase state
+      essPhaseStart: 0,             // performance.now() timestamp of current 200 ms phase
       positionLampFault: false,     // Fault injection -> BCM_DaytimeLampSts & BCM_PositionLampSts = 0x02 (FAULT)
       licensePlateLampFault: false, // Fault injection -> BCM_LicensePlateLampSts = 0x02 (FAULT)
       drlActive: true,              // Computed physical DRL lamp state
@@ -1067,6 +1384,10 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       bcmBrakeLampSts: 0x00,        // CAN 0x211 Byte1 bits[3:2]: 0x00=OFF, 0x01=ON, 0x02=FAULT
       bcmReverseLampSts: 0x00,      // CAN 0x211 Byte1 bits[5:4]: 0x00=OFF, 0x01=ON, 0x02=FAULT
       bcmReverseBuzzerSts: 0x00,    // CAN 0x211 Byte1 bits[7:6]: 0x00=OFF, 0x01=ON, 0x02=FAULT
+      bcmLeftTurnLampSts: 0x00,     // CAN 0x211 Byte2 bits[1:0]: 0x00=OFF, 0x01=ON, 0x02=FAULT
+      bcmRightTurnLampSts: 0x00,    // CAN 0x211 Byte2 bits[3:2]: 0x00=OFF, 0x01=ON, 0x02=FAULT
+      bcmFFogLampSts: 0x00,         // CAN 0x211 Byte2 bits[5:4]: 0x00=OFF, 0x01=ON, 0x02=FAULT
+      bcmRFogLampSts: 0x00,         // CAN 0x211 Byte2 bits[7:6]: 0x00=OFF, 0x01=ON, 0x02=FAULT
       doors: {
         FL: { ajar: false, currentAngle: 0, targetAngle: 0 },
         FR: { ajar: false, currentAngle: 0, targetAngle: 0 },
@@ -1116,6 +1437,8 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       taillightHalos: [],
       rearFloorPool: null,
       blinkerHalos: [],
+      leftTurnLensMat: null,
+      rightTurnLensMat: null,
       plateLampHalos: [],
       plateLampMats: [],
       platePanelMat: null,
@@ -1129,12 +1452,21 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       reverseHalos: [],
       reverseFloorPool: null,
       reverseLight: null,
+      frontFogMats: [],
+      frontFogHalos: [],
+      frontFogPools: [],
+      frontFogSpots: [],
+      rearFogMats: [],
+      rearFogHalos: [],
+      rearFogLight: null,
       curBeamIntensity: 0,
       curDrlIntensity: 0,
       curTailIntensity: 0,
       curPlateIntensity: 0,
       curBrakeIntensity: 0,
-      curReverseIntensity: 0
+      curReverseIntensity: 0,
+      curFrontFogIntensity: 0,
+      curRearFogIntensity: 0
     };
 
     // 3D Windshield Washer Water Spray & Dynamic Wet-Glass Droplet System
@@ -1794,12 +2126,27 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       carGroup.add(rearPoolMesh);
       lightRig.rearFloorPool = rearPoolMesh;
 
-      // 4. Amber Turn-Signal / Hazard Glow Halos (Front Eyebrows + Rear Corners)
+      // 4. Amber Turn-Signal / Hazard Glow Halos & Side-Isolated LED Strips (Front, Mirrors & Rear Corners)
+      const leftTurnLensMat = new THREE.MeshStandardMaterial({
+        color: 0x92400e,
+        emissive: new THREE.Color(0xff9f0a),
+        emissiveIntensity: 0.0,
+        roughness: 0.2
+      });
+      const rightTurnLensMat = new THREE.MeshStandardMaterial({
+        color: 0x92400e,
+        emissive: new THREE.Color(0xff9f0a),
+        emissiveIntensity: 0.0,
+        roughness: 0.2
+      });
+      lightRig.leftTurnLensMat = leftTurnLensMat;
+      lightRig.rightTurnLensMat = rightTurnLensMat;
+
       const blinkCoords = [
-        { x: 2.20, y: 0.93, z: -0.76, s: 0.44 },
-        { x: 2.20, y: 0.93, z:  0.76, s: 0.44 },
-        { x: -2.28, y: 1.13, z: -0.76, s: 0.42 },
-        { x: -2.28, y: 1.13, z:  0.76, s: 0.42 }
+        { x: 2.20, y: 0.93, z: -0.76, s: 0.48, side: 'L', lx: 2.16, lz: -0.74, lens: [0.020, 0.022, 0.14] },
+        { x: 2.20, y: 0.93, z:  0.76, s: 0.48, side: 'R', lx: 2.16, lz:  0.74, lens: [0.020, 0.022, 0.14] },
+        { x: -2.28, y: 1.13, z: -0.76, s: 0.46, side: 'L', lx: -2.21, lz: -0.73, lens: [0.020, 0.024, 0.14] },
+        { x: -2.28, y: 1.13, z:  0.76, s: 0.46, side: 'R', lx: -2.21, lz:  0.73, lens: [0.020, 0.024, 0.14] }
       ];
       blinkCoords.forEach((c) => {
         const mat = new THREE.SpriteMaterial({
@@ -1813,8 +2160,38 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         const sp = new THREE.Sprite(mat);
         sp.position.set(c.x, c.y, c.z);
         sp.scale.set(c.s, c.s * 0.65, 1);
+        sp.userData.turnSide = c.side;
         chassisVibrationGroup.add(sp);
         lightRig.blinkerHalos.push(sp);
+
+        // Crisp side-isolated amber LED strip lens tucked flush inside headlight/taillight housing
+        const lMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(c.lens[0], c.lens[1], c.lens[2]),
+          c.side === 'L' ? leftTurnLensMat : rightTurnLensMat
+        );
+        lMesh.position.set(c.lx, c.y, c.lz);
+        chassisVibrationGroup.add(lMesh);
+      });
+
+      // Integrated side-mirror amber turn-signal repeaters (mounted on Mirror_FL & Mirror_FR so they fold cleanly)
+      [
+        { pivot: mirrorPivots.FL, side: 'L', zOff: -0.145 },
+        { pivot: mirrorPivots.FR, side: 'R', zOff:  0.145 }
+      ].forEach((m) => {
+        if (!m.pivot) return;
+        const mSp = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: amberHaloTex,
+          color: 0xffaa00,
+          transparent: true,
+          opacity: 0.0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        }));
+        mSp.position.set(0.05, 0.04, m.zOff);
+        mSp.scale.set(0.24, 0.14, 1);
+        mSp.userData.turnSide = m.side;
+        m.pivot.add(mSp);
+        lightRig.blinkerHalos.push(mSp);
       });
 
       // 5. Feature 2: Twin LED License Plate Lamps illuminating the BMW X5 rear plate (mounted on Trunk lid so they lift cleanly)
@@ -2017,6 +2394,107 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       revPtLight.position.set(-2.85, 0.96, 0.0);
       chassisVibrationGroup.add(revPtLight);
       lightRig.reverseLight = revPtLight;
+
+      // 8. Feature 10: Twin Lower-Bumper Warm-White LED Front Fog Lamps + Wide Ground Fog Pools
+      const fogWarmTex = createRadialGlowTexture(
+        'rgba(255, 253, 224, 1.0)',
+        'rgba(253, 224, 71, 0.72)',
+        'rgba(250, 204, 21, 0.0)'
+      );
+      [-0.70, 0.70].forEach((zPos) => {
+        const sideSign = zPos < 0 ? -1 : 1;
+        const fogMat = new THREE.MeshStandardMaterial({
+          color: 0xe2e8f0,
+          emissive: new THREE.Color(0xfef08a),
+          emissiveIntensity: 0.0,
+          roughness: 0.18,
+          metalness: 0.14
+        });
+        const fogLens = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.028, 0.16), fogMat);
+        fogLens.position.set(2.335, 0.565, zPos);
+        fogLens.rotation.y = sideSign * 0.24;
+        chassisVibrationGroup.add(fogLens);
+        lightRig.frontFogMats.push(fogMat);
+
+        const fogHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: fogWarmTex,
+          color: 0xfef9c3,
+          transparent: true,
+          opacity: 0.0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        }));
+        fogHalo.position.set(2.375, 0.565, zPos * 1.02);
+        fogHalo.scale.set(0.46, 0.28, 1);
+        chassisVibrationGroup.add(fogHalo);
+        lightRig.frontFogHalos.push(fogHalo);
+
+        // Low, wide warm-gold fog floor pool hugging the road right ahead of the bumper
+        const fPool = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.4, 1.75),
+          new THREE.MeshBasicMaterial({
+            map: fogWarmTex,
+            color: 0xfde68a,
+            transparent: true,
+            opacity: 0.0,
+            depthWrite: false
+          })
+        );
+        fPool.rotation.x = -Math.PI / 2;
+        fPool.position.set(3.35, 0.011, zPos * 1.15);
+        carGroup.add(fPool);
+        lightRig.frontFogPools.push(fPool);
+
+        const fSpot = new THREE.SpotLight(0xfef08a, 0.0, 6.2, Math.PI / 3.2, 0.65, 1.5);
+        fSpot.position.set(2.35, 0.56, zPos);
+        const fTarget = new THREE.Object3D();
+        fTarget.position.set(4.5, 0.0, zPos * 1.35);
+        chassisVibrationGroup.add(fTarget);
+        fSpot.target = fTarget;
+        chassisVibrationGroup.add(fSpot);
+        lightRig.frontFogSpots.push(fSpot);
+      });
+
+      // 9. Feature 11: Twin High-Intensity Ruby-Red Lower Rear-Bumper Rear Fog Lamps
+      const rearFogTex = createRadialGlowTexture(
+        'rgba(255, 45, 45, 1.0)',
+        'rgba(220, 20, 20, 0.82)',
+        'rgba(153, 10, 10, 0.0)'
+      );
+      [-0.72, 0.72].forEach((zPos) => {
+        const sideSign = zPos < 0 ? -1 : 1;
+        const rFogMat = new THREE.MeshStandardMaterial({
+          color: 0x7f1d1d,
+          emissive: new THREE.Color(0xff0d0d),
+          emissiveIntensity: 0.0,
+          roughness: 0.2,
+          metalness: 0.1
+        });
+        const rFogLens = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.034, 0.22), rFogMat);
+        // Positioned cleanly at the BMW X5 lower rear bumper red fog/reflector slots (Y ~ 0.77)
+        rFogLens.position.set(-2.285, 0.768, zPos);
+        rFogLens.rotation.y = -sideSign * 0.22;
+        chassisVibrationGroup.add(rFogLens);
+        lightRig.rearFogMats.push(rFogMat);
+
+        const rFogHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: rearFogTex,
+          color: 0xff1414,
+          transparent: true,
+          opacity: 0.0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        }));
+        rFogHalo.position.set(-2.33, 0.768, zPos * 1.02);
+        rFogHalo.scale.set(0.58, 0.26, 1);
+        chassisVibrationGroup.add(rFogHalo);
+        lightRig.rearFogHalos.push(rFogHalo);
+      });
+
+      const rFogPtLight = new THREE.PointLight(0xff0d0d, 0.0, 2.8, 1.8);
+      rFogPtLight.position.set(-2.72, 0.76, 0.0);
+      chassisVibrationGroup.add(rFogPtLight);
+      lightRig.rearFogLight = rFogPtLight;
     }
 
     function buildWasherSpraySystem(frontWindshieldNode) {
@@ -2538,21 +3016,24 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       const isSprayingNow = isWasherActivelySpraying();
       if (hudWiper) {
         const wiperLabels = {
-          OFF: 'OFF (Tắt)',
-          SINGLE: '1x (Gạt đơn)',
-          INT: 'INT (Chậm)',
-          LOW: 'LOW (Thường)',
-          HIGH: 'HIGH (Nhanh)'
+          OFF: bcmState.wiperStepDownToLowPark ? 'HIGH→LOW PARK' : (bcmState.wiperPhase > 0 ? 'PARKING (30/m)' : 'OFF (PARK)'),
+          SINGLE: '1x (30/min)',
+          INT: bcmState.wiperPauseTimer > 0 ? `INT (Pause ${bcmState.wiperPauseTimer.toFixed(1)}s)` : 'INT (30/min)',
+          LOW: 'LOW (30/min)',
+          HIGH: 'HIGH (50/min)'
         };
-        if (isSprayingNow) {
-          hudWiper.textContent = '💦 Đang phun rửa';
+        if (bcmState.washerCutoffLatched) {
+          hudWiper.textContent = '⛔ CUTOFF 10s';
+          hudWiper.className = 'font-mono-code font-bold text-rose-600';
+        } else if (isSprayingNow) {
+          hudWiper.textContent = bcmState.washerWiperDelayTimer > 0 ? '💦 Phun (+0.5s)' : '💦 Wash LOW (30/m)';
           hudWiper.className = 'font-mono-code font-bold text-sky-600';
-        } else if (bcmState.washerPostWipes > 0 && bcmState.wiperMode === 'OFF') {
-          hudWiper.textContent = `Gạt khô (${bcmState.washerPostWipes}x)`;
+        } else if (bcmState.washerPostWipes > 0) {
+          hudWiper.textContent = 'Gạt thêm 1x (30/m)';
           hudWiper.className = 'font-mono-code font-bold text-cyan-700';
         } else {
           hudWiper.textContent = wiperLabels[bcmState.wiperMode] || bcmState.wiperMode;
-          hudWiper.className = bcmState.wiperMode === 'OFF'
+          hudWiper.className = (bcmState.wiperMode === 'OFF' && bcmState.wiperPhase === 0)
             ? 'font-mono-code font-bold text-slate-600'
             : 'font-mono-code font-bold text-cyan-700';
         }
@@ -2560,16 +3041,29 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
 
       const sideWiperBadge = document.getElementById('side-wiper-badge');
       if (sideWiperBadge) {
-        sideWiperBadge.textContent = isSprayingNow ? 'WASH 💦'
-          : (bcmState.washerPostWipes > 0 && bcmState.wiperMode === 'OFF') ? `CLEAN (${bcmState.washerPostWipes}x)`
+        sideWiperBadge.textContent = bcmState.washerCutoffLatched ? '10s CUTOFF'
+          : isSprayingNow ? 'WASH 💦'
+          : bcmState.washerPostWipes > 0 ? 'POST +1x'
+          : bcmState.wiperStepDownToLowPark ? 'HIGH→LOW'
           : bcmState.wiperMode;
-        sideWiperBadge.className = (bcmState.wiperMode === 'OFF' && !isSprayingNow && bcmState.washerPostWipes === 0)
-          ? 'text-[10px] font-mono-code bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-bold'
-          : isSprayingNow
-            ? 'text-[10px] font-mono-code bg-sky-600 text-white px-2 py-0.5 rounded font-bold animate-pulse'
-            : 'text-[10px] font-mono-code bg-cyan-600 text-white px-2 py-0.5 rounded font-bold';
+        sideWiperBadge.className = bcmState.washerCutoffLatched
+          ? 'text-[10px] font-mono-code bg-rose-600 text-white px-2 py-0.5 rounded font-bold'
+          : (bcmState.wiperMode === 'OFF' && !isSprayingNow && bcmState.washerPostWipes === 0 && bcmState.wiperPhase === 0)
+            ? 'text-[10px] font-mono-code bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-bold'
+            : isSprayingNow
+              ? 'text-[10px] font-mono-code bg-sky-600 text-white px-2 py-0.5 rounded font-bold animate-pulse'
+              : 'text-[10px] font-mono-code bg-cyan-600 text-white px-2 py-0.5 rounded font-bold';
       }
 
+      const swWashBtn = document.getElementById('btn-toggle-washer-switch');
+      if (swWashBtn) {
+        swWashBtn.textContent = bcmState.washerHoldActive ? '⏹️ Nhả Switch' : '🔒 Switch Phun';
+        swWashBtn.className = bcmState.washerHoldActive
+          ? 'py-1.5 px-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white border border-rose-700 font-bold text-[10px] transition cursor-pointer shadow-xs'
+          : 'py-1.5 px-1.5 rounded-lg bg-white hover:bg-sky-100 text-sky-800 border border-sky-300 font-semibold text-[10px] transition cursor-pointer';
+      }
+
+      updateWiperSpecTelemetryUI();
       updateWasherFluidUI();
 
       document.querySelectorAll('.wiper-btn').forEach(btn => {
@@ -2640,7 +3134,13 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
     // Per BCM_Specification.docx
     // =========================================================================
     const LOW_BEAM_OFF_DELAY_MS = 500;
+    const HAZARD_PHASE_MS = 400;     // Feature 8: 75 times/min (400 ms ON - 400 ms OFF)
+    const ESS_PHASE_MS = 200;        // Feature 9: 150 times/min (200 ms ON - 200 ms OFF)
+    const ESS_POST_FLASH_MS = 3000;  // Feature 9: 3-second post-flash after EBS_EmerBrakeReq = 0x00
     let lowBeamOffTimerId = null;
+    let hazardTimerId = null;
+    let essTimerId = null;
+    let essPostTimeoutId = null;
 
     function formatLampStsCode(code) {
       return code === 0x01 ? '0x01 (ON)' : code === 0x02 ? '0x02 (FAULT)' : '0x00 (OFF)';
@@ -2673,6 +3173,85 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       const prevBrakeSts     = bcmState.bcmBrakeLampSts;
       const prevRevLampSts   = bcmState.bcmReverseLampSts;
       const prevRevBuzzerSts = bcmState.bcmReverseBuzzerSts;
+      const prevLeftTurnSts  = bcmState.bcmLeftTurnLampSts;
+      const prevRightTurnSts = bcmState.bcmRightTurnLampSts;
+      const prevFFogSts      = bcmState.bcmFFogLampSts;
+      const prevRFogSts      = bcmState.bcmRFogLampSts;
+
+      // --- Feature 11: Rear Fog Lamp ---
+      // Turn ON: Light combination switch is at Position Lamp mode ('POS') AND Rear Fog Lamp switch is activated.
+      // Turn OFF: Switch is not at Position Lamp mode OR Rear Fog Lamp switch is de-activated.
+      // Fault overrides CAN status to 0x02 (FAULT) in both ON and OFF states.
+      const rFogDemanded = (bcmState.lightsMode === 'POS') && bcmState.rearFogSwitchOn;
+      bcmState.rearFogOn = rFogDemanded;
+      if (bcmState.rearFogFault) {
+        bcmState.rearFogActive = false;
+        bcmState.bcmRFogLampSts = 0x02;
+      } else if (rFogDemanded) {
+        bcmState.rearFogActive = true;
+        bcmState.bcmRFogLampSts = 0x01;
+      } else {
+        bcmState.rearFogActive = false;
+        bcmState.bcmRFogLampSts = 0x00;
+      }
+
+      // --- Feature 10: Front Fog Lamp ---
+      // Turn ON: Light combination switch is at Position Lamp mode ('POS') AND Front Fog Lamp switch is activated.
+      // Turn OFF: Switch is not at Position Lamp mode OR Front Fog Lamp switch is de-activated.
+      // Fault overrides CAN status to 0x02 (FAULT) in both ON and OFF states.
+      const fFogDemanded = (bcmState.lightsMode === 'POS') && bcmState.frontFogSwitchOn;
+      bcmState.frontFogOn = fFogDemanded;
+      if (bcmState.frontFogFault) {
+        bcmState.frontFogActive = false;
+        bcmState.bcmFFogLampSts = 0x02;
+      } else if (fFogDemanded) {
+        bcmState.frontFogActive = true;
+        bcmState.bcmFFogLampSts = 0x01;
+      } else {
+        bcmState.frontFogActive = false;
+        bcmState.bcmFFogLampSts = 0x00;
+      }
+
+      // --- Feature 7 (Turn Lamp), Feature 8 (Hazard 400 ms) & Feature 9 (Emergency Braking ESS 200 ms + 3 s post-flash) ---
+      // Strict 3-tier priority: ESS (Feature 9) > Hazard (Feature 8) > Turn Switch (Feature 7).
+      // During ESS or Hazard, L & R CAN status toggle 0x01 (ON) / 0x00 (OFF) in sync with each flash phase (unless faulted -> 0x02).
+      bcmState.leftTurnOn  = (bcmState.turnSwitchMode === 'LEFT');
+      bcmState.rightTurnOn = (bcmState.turnSwitchMode === 'RIGHT');
+
+      let leftLitDemand = false;
+      let rightLitDemand = false;
+      if (bcmState.essActive) {
+        leftLitDemand  = bcmState.essFlashPhaseOn;
+        rightLitDemand = bcmState.essFlashPhaseOn;
+      } else if (bcmState.hazardOn) {
+        leftLitDemand  = bcmState.hazardFlashPhaseOn;
+        rightLitDemand = bcmState.hazardFlashPhaseOn;
+      } else {
+        leftLitDemand  = (bcmState.turnSwitchMode === 'LEFT');
+        rightLitDemand = (bcmState.turnSwitchMode === 'RIGHT');
+      }
+
+      if (bcmState.leftTurnLampFault) {
+        bcmState.leftTurnActive = false;
+        bcmState.bcmLeftTurnLampSts = 0x02;
+      } else if (leftLitDemand) {
+        bcmState.leftTurnActive = true;
+        bcmState.bcmLeftTurnLampSts = 0x01;
+      } else {
+        bcmState.leftTurnActive = false;
+        bcmState.bcmLeftTurnLampSts = 0x00;
+      }
+
+      if (bcmState.rightTurnLampFault) {
+        bcmState.rightTurnActive = false;
+        bcmState.bcmRightTurnLampSts = 0x02;
+      } else if (rightLitDemand) {
+        bcmState.rightTurnActive = true;
+        bcmState.bcmRightTurnLampSts = 0x01;
+      } else {
+        bcmState.rightTurnActive = false;
+        bcmState.bcmRightTurnLampSts = 0x00;
+      }
 
       // --- Feature 6: Reverse Lamp & Reverse Buzzer ---
       // Turn ON: VCU_DriveGearSts == 0x02 (Reverse). Turn OFF: VCU_DriveGearSts != 0x02.
@@ -2797,7 +3376,7 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       }
 
       // --- Feature 1: Daytime Running Lamp (DRL) ---
-      const turnActive = bcmState.leftTurnOn || bcmState.rightTurnOn || (bcmState.blinkerTimer > 0.08);
+      const turnActive = bcmState.leftTurnOn || bcmState.rightTurnOn || bcmState.essActive || (bcmState.blinkerTimer > 0.08);
       const fogActive  = bcmState.frontFogOn || bcmState.rearFogOn;
 
       // Spec Turn ON conditions: Position OFF & Low OFF & High OFF & Fog OFF & Hazard OFF & Turn L/R OFF
@@ -2845,6 +3424,18 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       }
       if (bcmState.bcmReverseBuzzerSts !== prevRevBuzzerSts) {
         changedSignals.push(`BCM_ReverseBuzzerSts = ${formatLampStsCode(bcmState.bcmReverseBuzzerSts)}`);
+      }
+      if (bcmState.bcmLeftTurnLampSts !== prevLeftTurnSts) {
+        changedSignals.push(`BCM_LeftTurnLampSts = ${formatLampStsCode(bcmState.bcmLeftTurnLampSts)}`);
+      }
+      if (bcmState.bcmRightTurnLampSts !== prevRightTurnSts) {
+        changedSignals.push(`BCM_RightTurnLampSts = ${formatLampStsCode(bcmState.bcmRightTurnLampSts)}`);
+      }
+      if (bcmState.bcmFFogLampSts !== prevFFogSts) {
+        changedSignals.push(`BCM_FFogLampSts = ${formatLampStsCode(bcmState.bcmFFogLampSts)}`);
+      }
+      if (bcmState.bcmRFogLampSts !== prevRFogSts) {
+        changedSignals.push(`BCM_RFogLampSts = ${formatLampStsCode(bcmState.bcmRFogLampSts)}`);
       }
 
       if (changedSignals.length > 0) {
@@ -2939,6 +3530,172 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       } else {
         applyHudSts('hud-rev-buzzer', bcmState.bcmReverseBuzzerSts);
       }
+      applyHudSts('hud-turn-left', bcmState.bcmLeftTurnLampSts);
+      applyHudSts('hud-turn-right', bcmState.bcmRightTurnLampSts);
+      applyHudSts('hud-ffog', bcmState.bcmFFogLampSts);
+      applyHudSts('hud-rfog', bcmState.bcmRFogLampSts);
+
+      // Feature 11: Rear Fog Lamp Panel UI sync
+      applyBadgeSts('rfog-can-badge', 'BCM_RFogLampSts', bcmState.bcmRFogLampSts);
+      const rfogTelltale = document.getElementById('rfog-telltale');
+      if (rfogTelltale) {
+        if (bcmState.rearFogActive) {
+          rfogTelltale.textContent = '🔴 ON';
+          rfogTelltale.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-600 text-white border border-red-700 shadow-2xs';
+        } else if (bcmState.rearFogFault) {
+          rfogTelltale.textContent = '⚠️ FAULT';
+          rfogTelltale.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-300';
+        } else {
+          rfogTelltale.textContent = 'RFOG OFF';
+          rfogTelltale.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200';
+        }
+      }
+      const rfogBtn = document.getElementById('btn-rfog-switch');
+      if (rfogBtn) {
+        rfogBtn.textContent = bcmState.rearFogSwitchOn ? '🔴 Rear Fog Switch: ON' : '🌫️ Rear Fog Switch: OFF';
+        rfogBtn.className = bcmState.rearFogSwitchOn
+          ? 'w-full py-1.5 px-2 rounded-lg bg-red-600 hover:bg-red-700 text-white border border-red-700 font-bold text-[10px] transition cursor-pointer shadow-xs'
+          : 'w-full py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-red-100 text-slate-700 border border-slate-200 font-bold text-[10px] transition cursor-pointer';
+      }
+      const rfogCondPos = document.getElementById('rfog-cond-pos');
+      if (rfogCondPos) {
+        const isPos = bcmState.lightsMode === 'POS';
+        rfogCondPos.textContent = isPos ? '✓ Switch: POS' : `✗ Switch: ${bcmState.lightsMode} (Need POS)`;
+        rfogCondPos.className = isPos
+          ? 'px-1.5 py-0.5 rounded border border-emerald-200 bg-emerald-50 text-emerald-700 font-bold text-center'
+          : 'px-1.5 py-0.5 rounded border border-amber-200 bg-amber-50 text-amber-800 text-center';
+      }
+      const rfogCondSw = document.getElementById('rfog-cond-sw');
+      if (rfogCondSw) {
+        rfogCondSw.textContent = bcmState.rearFogSwitchOn ? '✓ RFog Sw: ON' : 'RFog Sw: OFF';
+        rfogCondSw.className = bcmState.rearFogSwitchOn
+          ? 'px-1.5 py-0.5 rounded border border-emerald-200 bg-emerald-50 text-emerald-700 font-bold text-center'
+          : 'px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-600 text-center';
+      }
+
+      // Feature 10: Front Fog Lamp Panel UI sync
+      applyBadgeSts('ffog-can-badge', 'BCM_FFogLampSts', bcmState.bcmFFogLampSts);
+      const ffogTelltale = document.getElementById('ffog-telltale');
+      if (ffogTelltale) {
+        if (bcmState.frontFogActive) {
+          ffogTelltale.textContent = '🔆 ON';
+          ffogTelltale.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-yellow-400 text-slate-900 border border-yellow-500 shadow-2xs';
+        } else if (bcmState.frontFogFault) {
+          ffogTelltale.textContent = '⚠️ FAULT';
+          ffogTelltale.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-300';
+        } else {
+          ffogTelltale.textContent = 'FOG OFF';
+          ffogTelltale.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200';
+        }
+      }
+      const ffogBtn = document.getElementById('btn-ffog-switch');
+      if (ffogBtn) {
+        ffogBtn.textContent = bcmState.frontFogSwitchOn ? '🔆 Front Fog Switch: ON' : '🌫️ Front Fog Switch: OFF';
+        ffogBtn.className = bcmState.frontFogSwitchOn
+          ? 'w-full py-1.5 px-2 rounded-lg bg-yellow-400 hover:bg-yellow-500 text-slate-900 border border-yellow-500 font-bold text-[10px] transition cursor-pointer shadow-xs'
+          : 'w-full py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-yellow-100 text-slate-700 border border-slate-200 font-bold text-[10px] transition cursor-pointer';
+      }
+      const ffogCondPos = document.getElementById('ffog-cond-pos');
+      if (ffogCondPos) {
+        const isPos = bcmState.lightsMode === 'POS';
+        ffogCondPos.textContent = isPos ? '✓ Switch: POS' : `✗ Switch: ${bcmState.lightsMode} (Need POS)`;
+        ffogCondPos.className = isPos
+          ? 'px-1.5 py-0.5 rounded border border-emerald-200 bg-emerald-50 text-emerald-700 font-bold text-center'
+          : 'px-1.5 py-0.5 rounded border border-amber-200 bg-amber-50 text-amber-800 text-center';
+      }
+      const ffogCondSw = document.getElementById('ffog-cond-sw');
+      if (ffogCondSw) {
+        ffogCondSw.textContent = bcmState.frontFogSwitchOn ? '✓ Fog Sw: ON' : 'Fog Sw: OFF';
+        ffogCondSw.className = bcmState.frontFogSwitchOn
+          ? 'px-1.5 py-0.5 rounded border border-emerald-200 bg-emerald-50 text-emerald-700 font-bold text-center'
+          : 'px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-600 text-center';
+      }
+
+      // Feature 8: Hazard Warning Lamp HUD & Panel UI sync
+      const hudHazard = document.getElementById('hud-hazard');
+      if (hudHazard) {
+        if (bcmState.hazardOn && bcmState.essActive) {
+          hudHazard.textContent = 'STANDBY (ESS)';
+          hudHazard.className = 'font-mono-code font-bold text-rose-600 whitespace-nowrap';
+        } else if (bcmState.hazardOn) {
+          hudHazard.textContent = bcmState.hazardFlashPhaseOn ? 'ON • 400ms ON' : 'ON • 400ms OFF';
+          hudHazard.className = bcmState.hazardFlashPhaseOn
+            ? 'font-mono-code font-bold text-amber-600 whitespace-nowrap'
+            : 'font-mono-code font-bold text-slate-600 whitespace-nowrap';
+        } else {
+          hudHazard.textContent = 'OFF';
+          hudHazard.className = 'font-mono-code font-bold text-slate-500 whitespace-nowrap';
+        }
+      }
+      const hazSpecBtn = document.getElementById('btn-hazard-spec-toggle');
+      if (hazSpecBtn) {
+        hazSpecBtn.textContent = bcmState.hazardOn
+          ? '⏹️ Deactivate Hazard Warning Switch'
+          : '⚠️ Activate Hazard Warning Switch';
+        hazSpecBtn.className = bcmState.hazardOn
+          ? 'w-full py-1.5 px-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 font-bold text-[10px] transition cursor-pointer shadow-xs'
+          : 'w-full py-1.5 px-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[10px] transition cursor-pointer';
+      }
+      const hazPhaseBadge = document.getElementById('hazard-phase-badge');
+      if (hazPhaseBadge) {
+        if (bcmState.hazardOn && bcmState.essActive) {
+          hazPhaseBadge.textContent = '⚡ ESS PRIO';
+          hazPhaseBadge.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-300';
+        } else if (bcmState.hazardOn) {
+          hazPhaseBadge.textContent = bcmState.hazardFlashPhaseOn ? '▲ ON 400ms' : '△ OFF 400ms';
+          hazPhaseBadge.className = bcmState.hazardFlashPhaseOn
+            ? 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500 text-white border border-amber-600'
+            : 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-700 text-amber-200 border border-slate-600';
+        } else {
+          hazPhaseBadge.textContent = 'OFF';
+          hazPhaseBadge.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200';
+        }
+      }
+      const hazPrioPill = document.getElementById('hazard-priority-pill');
+      if (hazPrioPill) {
+        if (bcmState.hazardOn && bcmState.essActive) {
+          hazPrioPill.textContent = '⚡ Overridden by ESS (Spec #9 — Hazard preserved)';
+          hazPrioPill.className = 'px-2 py-1 rounded border border-rose-300 bg-rose-50 text-rose-800 font-mono-code font-bold text-[10px] text-center';
+        } else if (bcmState.hazardOn && bcmState.turnSwitchMode !== 'OFF') {
+          hazPrioPill.textContent = `⚠️ Priority: Hazard > Turn (${bcmState.turnSwitchMode} preserved)`;
+          hazPrioPill.className = 'px-2 py-1 rounded border border-amber-300 bg-amber-50 text-amber-900 font-mono-code font-bold text-[10px] text-center';
+        } else if (bcmState.hazardOn) {
+          hazPrioPill.textContent = bcmState.hazardFlashPhaseOn
+            ? '▲ Hazard ON Phase (400 ms) → All Turn Lamps ON'
+            : '△ Hazard OFF Phase (400 ms) → All Turn Lamps OFF';
+          hazPrioPill.className = bcmState.hazardFlashPhaseOn
+            ? 'px-2 py-1 rounded border border-amber-300 bg-amber-50 text-amber-900 font-mono-code font-bold text-[10px] text-center'
+            : 'px-2 py-1 rounded border border-slate-300 bg-slate-100 text-slate-700 font-mono-code font-bold text-[10px] text-center';
+        } else {
+          hazPrioPill.textContent = 'Hazard Switch: OFF (400 ms ON / 400 ms OFF)';
+          hazPrioPill.className = 'px-2 py-1 rounded border border-slate-200 bg-slate-50 text-slate-600 font-mono-code text-[10px] text-center';
+        }
+      }
+      const hazCanSync = document.getElementById('hazard-can-sync');
+      if (hazCanSync) {
+        hazCanSync.textContent = `CAN 0x211: L=${formatLampStsCode(bcmState.bcmLeftTurnLampSts)} | R=${formatLampStsCode(bcmState.bcmRightTurnLampSts)}`;
+      }
+      if (!bcmState.hazardOn || bcmState.essActive) {
+        const hazBar = document.getElementById('hazard-phase-bar');
+        if (hazBar) hazBar.style.width = '0%';
+      }
+
+      // Feature 9: Emergency Braking Lamp (ESS) HUD & Panel UI sync
+      const essBtn = document.getElementById('btn-ess-toggle');
+      if (essBtn) {
+        const ebsReq = bcmState.ebsEmerBrakeReq === 0x01;
+        essBtn.textContent = ebsReq
+          ? '⏹️ Release EBS (Start 3s Post-Flash)'
+          : (bcmState.essPostFlashActive ? '🚨 Re-Trigger EBS_EmerBrakeReq = 0x01' : '🚨 Trigger EBS_EmerBrakeReq = 0x01 (ESS)');
+        essBtn.className = ebsReq
+          ? 'w-full py-1.5 px-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white border border-rose-700 font-bold text-[10px] transition cursor-pointer shadow-xs animate-pulse'
+          : 'w-full py-1.5 px-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-300 font-bold text-[10px] transition cursor-pointer';
+      }
+      const essCanSync = document.getElementById('ess-can-sync');
+      if (essCanSync) {
+        essCanSync.textContent = `CAN 0x211: L=${formatLampStsCode(bcmState.bcmLeftTurnLampSts)} | R=${formatLampStsCode(bcmState.bcmRightTurnLampSts)}`;
+      }
+      updateEssCountdownUI();
 
       applyBadgeSts('drl-can-badge', 'BCM_DaytimeLampSts', bcmState.bcmDaytimeLampSts);
       applyBadgeSts('pos-can-badge', 'BCM_PositionLampSts', bcmState.bcmPositionLampSts);
@@ -2947,6 +3704,45 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       applyBadgeSts('high-beam-can-badge', 'BCM_HighBeamLampSts', bcmState.bcmHighBeamLampSts);
       applyBadgeSts('brake-can-badge', 'BCM_BrakeLampSts', bcmState.bcmBrakeLampSts);
       applyBadgeSts('rev-lamp-can-badge', 'BCM_ReverseLampSts', bcmState.bcmReverseLampSts);
+      applyBadgeSts('turn-left-can-badge', 'BCM_LeftTurnLampSts', bcmState.bcmLeftTurnLampSts);
+      applyBadgeSts('turn-right-can-badge', 'BCM_RightTurnLampSts', bcmState.bcmRightTurnLampSts);
+
+      // Feature 7: Turn Lamp (Left / Right) UI sync
+      document.querySelectorAll('.turn-btn').forEach((btn) => {
+        const mode = btn.dataset.turn;
+        const active = mode === bcmState.turnSwitchMode;
+        if (active) {
+          btn.className = mode === 'OFF'
+            ? 'turn-btn py-1.5 px-1 rounded-lg bg-slate-700 text-white font-semibold text-[10px] transition cursor-pointer shadow-xs'
+            : 'turn-btn py-1.5 px-1 rounded-lg bg-amber-500 text-white font-bold text-[10px] transition cursor-pointer shadow-xs';
+        } else {
+          btn.className = 'turn-btn py-1.5 px-1 rounded-lg bg-white hover:bg-amber-100 text-slate-700 border border-slate-200 font-semibold text-[10px] transition cursor-pointer';
+        }
+      });
+      const turnPrioPill = document.getElementById('turn-priority-pill');
+      if (turnPrioPill) {
+        if (bcmState.essActive) {
+          turnPrioPill.textContent = bcmState.turnSwitchMode !== 'OFF'
+            ? `⚡ Priority: ESS > Turn (${bcmState.turnSwitchMode} preserved)`
+            : '⚡ ESS Active → All 4 Turn Lamps Fast-Flashing (200 ms)';
+          turnPrioPill.className = 'px-2 py-1 rounded border border-rose-300 bg-rose-50 text-rose-800 font-mono-code font-bold text-[10px] text-center';
+        } else if (bcmState.hazardOn && bcmState.turnSwitchMode !== 'OFF') {
+          turnPrioPill.textContent = `⚠️ Priority: Hazard Overrides Turn (${bcmState.turnSwitchMode} preserved)`;
+          turnPrioPill.className = 'px-2 py-1 rounded border border-amber-300 bg-amber-50 text-amber-900 font-mono-code font-bold text-[10px] text-center';
+        } else if (bcmState.hazardOn) {
+          turnPrioPill.textContent = '⚠️ Hazard Active → All 4 Turn Lamps Blinking';
+          turnPrioPill.className = 'px-2 py-1 rounded border border-amber-300 bg-amber-50 text-amber-900 font-mono-code font-bold text-[10px] text-center';
+        } else if (bcmState.turnSwitchMode === 'LEFT') {
+          turnPrioPill.textContent = '✓ Switch: LEFT → Left Turn Lamp ON';
+          turnPrioPill.className = 'px-2 py-1 rounded border border-emerald-200 bg-emerald-50 text-emerald-800 font-mono-code font-bold text-[10px] text-center';
+        } else if (bcmState.turnSwitchMode === 'RIGHT') {
+          turnPrioPill.textContent = '✓ Switch: RIGHT → Right Turn Lamp ON';
+          turnPrioPill.className = 'px-2 py-1 rounded border border-emerald-200 bg-emerald-50 text-emerald-800 font-mono-code font-bold text-[10px] text-center';
+        } else {
+          turnPrioPill.textContent = 'Turn Switch: OFF → Left & Right Turn OFF';
+          turnPrioPill.className = 'px-2 py-1 rounded border border-slate-200 bg-slate-50 text-slate-600 font-mono-code text-[10px] text-center';
+        }
+      }
       const revBuzBadge = document.getElementById('rev-buzzer-can-badge');
       if (!bcmState.reverseBuzzerEquipped && revBuzBadge) {
         revBuzBadge.textContent = 'BCM_ReverseBuzzerSts = N/A (Unequipped)';
@@ -3088,7 +3884,7 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
           : 'px-1.5 py-0.5 rounded border border-rose-200 bg-rose-50 text-rose-700 font-bold text-center';
       };
 
-      const turnActive = bcmState.leftTurnOn || bcmState.rightTurnOn || (bcmState.blinkerTimer > 0.08);
+      const turnActive = bcmState.leftTurnOn || bcmState.rightTurnOn || bcmState.essActive || (bcmState.blinkerTimer > 0.08);
       setPill('drl-cond-pos',  !bcmState.positionLampOn, 'Pos');
       setPill('drl-cond-low',  !bcmState.lowBeamOn,      'Low');
       setPill('drl-cond-high', !bcmState.highBeamOn,     'High');
@@ -3136,26 +3932,277 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         revBuzFaultChk.checked = bcmState.reverseBuzzerFault;
         revBuzFaultChk.disabled = !bcmState.reverseBuzzerEquipped;
       }
+      const turnLeftFaultChk = document.getElementById('chk-turn-left-fault');
+      if (turnLeftFaultChk) turnLeftFaultChk.checked = bcmState.leftTurnLampFault;
+      const turnRightFaultChk = document.getElementById('chk-turn-right-fault');
+      if (turnRightFaultChk) turnRightFaultChk.checked = bcmState.rightTurnLampFault;
+      const hazLeftFaultChk = document.getElementById('chk-hazard-left-fault');
+      if (hazLeftFaultChk) hazLeftFaultChk.checked = bcmState.leftTurnLampFault;
+      const hazRightFaultChk = document.getElementById('chk-hazard-right-fault');
+      if (hazRightFaultChk) hazRightFaultChk.checked = bcmState.rightTurnLampFault;
+      const essLeftFaultChk = document.getElementById('chk-ess-left-fault');
+      if (essLeftFaultChk) essLeftFaultChk.checked = bcmState.leftTurnLampFault;
+      const essRightFaultChk = document.getElementById('chk-ess-right-fault');
+      if (essRightFaultChk) essRightFaultChk.checked = bcmState.rightTurnLampFault;
+      const ffogFaultChk = document.getElementById('chk-ffog-fault');
+      if (ffogFaultChk) ffogFaultChk.checked = bcmState.frontFogFault;
+      const rfogFaultChk = document.getElementById('chk-rfog-fault');
+      if (rfogFaultChk) rfogFaultChk.checked = bcmState.rearFogFault;
+    }
+
+    function updateEssCountdownUI() {
+      const hudEss   = document.getElementById('hud-ess');
+      const essBadge = document.getElementById('ess-phase-badge');
+      const essPill  = document.getElementById('ess-priority-pill');
+      const essBar   = document.getElementById('ess-post-bar');
+
+      if (bcmState.essPostFlashActive) {
+        const remMs = Math.max(0, Math.ceil(bcmState.essPostFlashDeadline - performance.now()));
+        const remSec = (remMs / 1000).toFixed(1);
+        const pct = Math.max(0, Math.min(100, (remMs / ESS_POST_FLASH_MS) * 100));
+        if (hudEss) {
+          hudEss.textContent = `POST ${remSec}s (200ms)`;
+          hudEss.className = 'font-mono-code font-bold text-rose-600 whitespace-nowrap';
+        }
+        if (essBadge) {
+          essBadge.textContent = `⏳ POST ${remSec}s`;
+          essBadge.className = bcmState.essFlashPhaseOn
+            ? 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white border border-rose-700'
+            : 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-700 text-rose-200 border border-slate-600';
+        }
+        if (essPill) {
+          essPill.textContent = `⏳ Post-Flash (3.0 s): ${remSec} s left • 200ms ON/OFF`;
+          essPill.className = 'px-2 py-1 rounded border border-rose-300 bg-rose-50 text-rose-900 font-mono-code font-bold text-[10px] text-center';
+        }
+        if (essBar) {
+          essBar.style.width = `${pct}%`;
+          essBar.className = 'h-full bg-rose-500 transition-none';
+        }
+      } else if (bcmState.essActive) {
+        if (hudEss) {
+          hudEss.textContent = bcmState.essFlashPhaseOn ? 'ON • 200ms ON' : 'ON • 200ms OFF';
+          hudEss.className = bcmState.essFlashPhaseOn
+            ? 'font-mono-code font-bold text-rose-600 whitespace-nowrap'
+            : 'font-mono-code font-bold text-slate-600 whitespace-nowrap';
+        }
+        if (essBadge) {
+          essBadge.textContent = bcmState.essFlashPhaseOn ? '⚡ ON 200ms' : '⚡ OFF 200ms';
+          essBadge.className = bcmState.essFlashPhaseOn
+            ? 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white border border-rose-700'
+            : 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-700 text-rose-200 border border-slate-600';
+        }
+        if (essPill) {
+          const overrideParts = [];
+          if (bcmState.hazardOn) overrideParts.push('Hazard');
+          if (bcmState.turnSwitchMode !== 'OFF') overrideParts.push(`Turn ${bcmState.turnSwitchMode}`);
+          essPill.textContent = overrideParts.length > 0
+            ? `⚡ ESS Active (200ms) — Overrides ${overrideParts.join(' & ')}`
+            : '⚡ EBS_EmerBrakeReq = 0x01 → Fast Flash (200ms/200ms)';
+          essPill.className = 'px-2 py-1 rounded border border-rose-300 bg-rose-50 text-rose-900 font-mono-code font-bold text-[10px] text-center';
+        }
+        if (essBar) {
+          essBar.style.width = '100%';
+          essBar.className = bcmState.essFlashPhaseOn ? 'h-full bg-rose-600 transition-none' : 'h-full bg-rose-300 transition-none';
+        }
+      } else {
+        if (hudEss) {
+          hudEss.textContent = 'OFF';
+          hudEss.className = 'font-mono-code font-bold text-slate-500 whitespace-nowrap';
+        }
+        if (essBadge) {
+          essBadge.textContent = 'OFF';
+          essBadge.className = 'font-mono-code text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200';
+        }
+        if (essPill) {
+          essPill.textContent = 'EBS_EmerBrakeReq: 0x00 → ESS OFF (Priority: ESS > Hazard > Turn)';
+          essPill.className = 'px-2 py-1 rounded border border-slate-200 bg-slate-50 text-slate-600 font-mono-code text-[10px] text-center';
+        }
+        if (essBar) {
+          essBar.style.width = '0%';
+          essBar.className = 'h-full bg-rose-600 transition-none';
+        }
+      }
+    }
+
+    function stopEssFlasher() {
+      if (essTimerId !== null) {
+        clearInterval(essTimerId);
+        essTimerId = null;
+      }
+      if (essPostTimeoutId !== null) {
+        clearTimeout(essPostTimeoutId);
+        essPostTimeoutId = null;
+      }
+      bcmState.essActive = false;
+      bcmState.essPostFlashActive = false;
+      bcmState.essPostFlashDeadline = 0;
+      bcmState.essFlashPhaseOn = false;
+      bcmState.essPhaseStart = 0;
+    }
+
+    function handleEbsEssTransition(isRequested, emitLog = true) {
+      if (isRequested) {
+        // Cancel any pending 3-second post-flash countdown and ensure 200 ms ESS flasher is running
+        if (essPostTimeoutId !== null) {
+          clearTimeout(essPostTimeoutId);
+          essPostTimeoutId = null;
+        }
+        bcmState.essPostFlashActive = false;
+        bcmState.essPostFlashDeadline = 0;
+        if (!bcmState.essActive) {
+          bcmState.essActive = true;
+          bcmState.essFlashPhaseOn = true; // Start immediately on 200 ms ON phase
+          bcmState.essPhaseStart = performance.now();
+          essTimerId = setInterval(() => {
+            if (!bcmState.essActive) {
+              stopEssFlasher();
+              return;
+            }
+            bcmState.essFlashPhaseOn = !bcmState.essFlashPhaseOn;
+            bcmState.essPhaseStart = performance.now();
+            evaluateDaytimeRunningLamp(true);
+            updateDrlSpecUI();
+          }, ESS_PHASE_MS);
+        }
+      } else if (bcmState.essActive && !bcmState.essPostFlashActive) {
+        // Spec #9 Turn OFF: continue flashing all Turn Lamps for 3 seconds, then turn OFF (or fall back to Hazard/Turn)
+        bcmState.essPostFlashActive = true;
+        bcmState.essPostFlashDeadline = performance.now() + ESS_POST_FLASH_MS;
+        if (emitLog) {
+          appendSerialLog('TIMER', `Emergency Braking Lamp 3 s post-flash started (${ESS_PHASE_MS} ms ON/OFF)`);
+        }
+        essPostTimeoutId = setTimeout(() => {
+          essPostTimeoutId = null;
+          stopEssFlasher();
+          // Priority handback: if Hazard is active, cleanly restart its 400 ms phase oscillator
+          if (bcmState.hazardOn) {
+            startHazardFlasher();
+          }
+          evaluateDaytimeRunningLamp(true);
+          syncUIWithState();
+        }, ESS_POST_FLASH_MS);
+      }
+    }
+
+    function setFrontFogSwitch(enabled, source = 'UI') {
+      bcmState.frontFogSwitchOn = Boolean(enabled);
+      if (source === 'UI') {
+        appendSerialLog('CMD', bcmState.frontFogSwitchOn ? 'FFOG_ON' : 'FFOG_OFF');
+      }
+      evaluateDaytimeRunningLamp(true);
+      showToast(
+        bcmState.frontFogSwitchOn
+          ? (bcmState.lightsMode === 'POS'
+              ? '🔆 Bật đèn sương mù trước (BCM_FFogLampSts = 0x01)'
+              : '🌫️ Đã bật công tắc sương mù trước (cần chuyển đèn sang Position để sáng)')
+          : '⏹️ Tắt công tắc đèn sương mù trước'
+      );
+      syncUIWithState();
+    }
+
+    function toggleFrontFogSwitch() {
+      setFrontFogSwitch(!bcmState.frontFogSwitchOn, 'UI');
+    }
+
+    function setFrontFogLampFault(faulted, source = 'UI') {
+      bcmState.frontFogFault = Boolean(faulted);
+      if (source === 'UI') {
+        appendSerialLog('CMD', bcmState.frontFogFault ? 'FFOG_FAULT_ON' : 'FFOG_FAULT_OFF');
+      }
+      evaluateDaytimeRunningLamp(true);
+      showToast(
+        bcmState.frontFogFault
+          ? '⚠️ Front Fog Lamp FAULT → BCM_FFogLampSts = 0x02 (FAULT)'
+          : '✅ Đã xóa lỗi Front Fog Lamp',
+        bcmState.frontFogFault ? 'error' : 'info'
+      );
+      syncUIWithState();
+    }
+
+    function setRearFogSwitch(enabled, source = 'UI') {
+      bcmState.rearFogSwitchOn = Boolean(enabled);
+      if (source === 'UI') {
+        appendSerialLog('CMD', bcmState.rearFogSwitchOn ? 'RFOG_ON' : 'RFOG_OFF');
+      }
+      evaluateDaytimeRunningLamp(true);
+      showToast(
+        bcmState.rearFogSwitchOn
+          ? (bcmState.lightsMode === 'POS'
+              ? '🔴 Bật đèn sương mù sau (BCM_RFogLampSts = 0x01)'
+              : '🌫️ Đã bật công tắc sương mù sau (cần chuyển đèn sang Position để sáng)')
+          : '⏹️ Tắt công tắc đèn sương mù sau'
+      );
+      syncUIWithState();
+    }
+
+    function toggleRearFogSwitch() {
+      setRearFogSwitch(!bcmState.rearFogSwitchOn, 'UI');
+    }
+
+    function setRearFogLampFault(faulted, source = 'UI') {
+      bcmState.rearFogFault = Boolean(faulted);
+      if (source === 'UI') {
+        appendSerialLog('CMD', bcmState.rearFogFault ? 'RFOG_FAULT_ON' : 'RFOG_FAULT_OFF');
+      }
+      evaluateDaytimeRunningLamp(true);
+      showToast(
+        bcmState.rearFogFault
+          ? '⚠️ Rear Fog Lamp FAULT → BCM_RFogLampSts = 0x02 (FAULT)'
+          : '✅ Đã xóa lỗi Rear Fog Lamp',
+        bcmState.rearFogFault ? 'error' : 'info'
+      );
+      syncUIWithState();
     }
 
     function toggleFogTest() {
-      const next = !(bcmState.frontFogOn || bcmState.rearFogOn);
-      bcmState.frontFogOn = next;
-      bcmState.rearFogOn = next;
+      const anyFog = bcmState.frontFogSwitchOn || bcmState.rearFogSwitchOn;
+      setFrontFogSwitch(!anyFog, 'UI');
+      setRearFogSwitch(!anyFog, 'UI');
+    }
+
+    function setTurnSwitchMode(mode, source = 'UI') {
+      const upper = String(mode || 'OFF').toUpperCase();
+      if (!['OFF', 'LEFT', 'RIGHT'].includes(upper)) return;
+      bcmState.turnSwitchMode = upper;
+      if (source === 'UI') {
+        appendSerialLog('CMD', `TURN_${upper}`);
+      }
       evaluateDaytimeRunningLamp(true);
+      const msgs = {
+        OFF: '⏹️ Tắt công tắc xi nhan (Turn OFF)',
+        LEFT: bcmState.hazardOn ? '⚠️ Hazard đang ưu tiên (đã lưu công tắc xi nhan Trái)' : '◀ Bật xi nhan Trái (BCM_LeftTurnLampSts = 0x01)',
+        RIGHT: bcmState.hazardOn ? '⚠️ Hazard đang ưu tiên (đã lưu công tắc xi nhan Phải)' : '▶ Bật xi nhan Phải (BCM_RightTurnLampSts = 0x01)'
+      };
+      showToast(msgs[upper]);
+      syncUIWithState();
+    }
+
+    function setTurnLampFault(side, faulted, source = 'UI') {
+      const isLeft = side === 'L';
+      if (isLeft) bcmState.leftTurnLampFault = Boolean(faulted);
+      else bcmState.rightTurnLampFault = Boolean(faulted);
+      if (source === 'UI') {
+        const tag = isLeft ? 'TURN_L_FAULT' : 'TURN_R_FAULT';
+        appendSerialLog('CMD', Boolean(faulted) ? `${tag}_ON` : `${tag}_OFF`);
+      }
+      evaluateDaytimeRunningLamp(true);
+      const sigName = isLeft ? 'BCM_LeftTurnLampSts' : 'BCM_RightTurnLampSts';
+      const label   = isLeft ? 'Left Turn Lamp' : 'Right Turn Lamp';
+      showToast(
+        Boolean(faulted)
+          ? `⚠️ ${label} FAULT → ${sigName} = 0x02 (FAULT)`
+          : `✅ Đã xóa lỗi ${label}`,
+        Boolean(faulted) ? 'error' : 'info'
+      );
       syncUIWithState();
     }
 
     function toggleTurnTest(side) {
       if (side === 'L') {
-        bcmState.leftTurnOn = !bcmState.leftTurnOn;
-        if (bcmState.leftTurnOn) bcmState.rightTurnOn = false;
+        setTurnSwitchMode(bcmState.turnSwitchMode === 'LEFT' ? 'OFF' : 'LEFT', 'UI');
       } else {
-        bcmState.rightTurnOn = !bcmState.rightTurnOn;
-        if (bcmState.rightTurnOn) bcmState.leftTurnOn = false;
+        setTurnSwitchMode(bcmState.turnSwitchMode === 'RIGHT' ? 'OFF' : 'RIGHT', 'UI');
       }
-      evaluateDaytimeRunningLamp(true);
-      syncUIWithState();
     }
 
     function setPositionLampFault(faulted, source = 'UI') {
@@ -3237,16 +4284,20 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
     }
 
     function setEbsBrakeRequest(requested, source = 'UI') {
-      bcmState.ebsEmerBrakeReq = requested ? 0x01 : 0x00;
+      const reqBool = Boolean(requested);
+      bcmState.ebsEmerBrakeReq = reqBool ? 0x01 : 0x00;
       if (source === 'UI') {
-        appendSerialLog('CMD', requested ? 'EBS_EmerBrakeReq = 0x01 (Request)' : 'EBS_EmerBrakeReq = 0x00 (No Request)');
+        appendSerialLog('CMD', reqBool ? 'EBS_EmerBrakeReq = 0x01 (Request)' : 'EBS_EmerBrakeReq = 0x00 (No Request)');
       }
+      handleEbsEssTransition(reqBool, true);
       evaluateDaytimeRunningLamp(true);
       showToast(
-        requested
-          ? '🚨 Phanh khẩn cấp (EBS_EmerBrakeReq = 0x01) → Bật đèn phanh!'
-          : '✅ Tắt yêu cầu phanh khẩn cấp (EBS_EmerBrakeReq = 0x00)',
-        requested ? 'warning' : 'info'
+        reqBool
+          ? '🚨 Phanh khẩn cấp (EBS = 0x01) → Bật đèn phanh & nháy ESS 200ms!'
+          : (bcmState.essPostFlashActive
+              ? '⏳ Tắt EBS (0x00) → Tiếp tục nháy ESS thêm 3 giây (Spec #9)'
+              : '✅ Tắt yêu cầu phanh khẩn cấp (EBS_EmerBrakeReq = 0x00)'),
+        reqBool ? 'warning' : 'info'
       );
       syncUIWithState();
     }
@@ -3420,42 +4471,184 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       syncUIWithState();
     }
 
+    function stopHazardFlasher() {
+      if (hazardTimerId !== null) {
+        clearInterval(hazardTimerId);
+        hazardTimerId = null;
+      }
+      bcmState.hazardFlashPhaseOn = false;
+      bcmState.hazardPhaseStart = 0;
+    }
+
+    function startHazardFlasher() {
+      stopHazardFlasher();
+      bcmState.hazardFlashPhaseOn = true; // Start immediately on 400 ms ON phase
+      bcmState.hazardPhaseStart = performance.now();
+      bcmState.hazardToggleCount = 1;
+      hazardTimerId = setInterval(() => {
+        if (!bcmState.hazardOn) {
+          stopHazardFlasher();
+          return;
+        }
+        // Priority: while ESS (Feature 9) is active, defer Hazard CAN toggling to ESS
+        if (bcmState.essActive) return;
+        bcmState.hazardFlashPhaseOn = !bcmState.hazardFlashPhaseOn;
+        bcmState.hazardPhaseStart = performance.now();
+        bcmState.hazardToggleCount++;
+        evaluateDaytimeRunningLamp(true);
+        updateDrlSpecUI();
+      }, HAZARD_PHASE_MS);
+    }
+
     function toggleHazardLights(forceState = null, source = 'UI') {
-      bcmState.hazardOn = forceState !== null ? Boolean(forceState) : !bcmState.hazardOn;
+      const next = forceState !== null ? Boolean(forceState) : !bcmState.hazardOn;
+      const changed = (next !== bcmState.hazardOn);
+      bcmState.hazardOn = next;
+      if (bcmState.hazardOn) {
+        if (changed || hazardTimerId === null) startHazardFlasher();
+      } else {
+        stopHazardFlasher();
+      }
       if (source === 'UI') {
-        appendSerialLog('CMD', bcmState.hazardOn ? 'HAZARD_ON' : 'HAZARD_OFF');
+        appendSerialLog('CMD', bcmState.hazardOn ? 'HAZARD_ON (400ms ON / 400ms OFF)' : 'HAZARD_OFF');
       }
       evaluateDaytimeRunningLamp(true);
-      showToast(bcmState.hazardOn ? '⚠️ Bật Hazard 4 xi nhan → Tắt DRL (0x00)' : '⏹️ Tắt đèn cảnh báo Hazard');
+      showToast(
+        bcmState.hazardOn
+          ? '⚠️ Bật Hazard (75 lần/phút • 400ms ON / 400ms OFF) → Tắt DRL'
+          : (bcmState.turnSwitchMode !== 'OFF'
+              ? `⏹️ Tắt Hazard → Tiếp tục xi nhan ${bcmState.turnSwitchMode}`
+              : '⏹️ Tắt đèn cảnh báo Hazard')
+      );
       syncUIWithState();
     }
+
+    // =========================================================================
+    // FEATURE 12 (BCM_Specification.docx): WIPER - WASHER CONTROL
+    //   LOW = 30 wipes/min (0.50 cyc/s), HIGH = 50 wipes/min (0.8333 cyc/s),
+    //   INT = 30 wipes/min every 3.0 s, HIGH -> OFF steps down to LOW until PARK,
+    //   Washer: max 10.0 s cutoff (latch until release), 0.5 s wiper start delay,
+    //   LOW wipe during wash regardless of mode, 1 extra LOW wipe on release
+    //   (re-press during extra wipe immediately restarts spray + continuous LOW).
+    // =========================================================================
+    const WIPER_LOW_CPS = 30 / 60;         // 0.50 wipes/sec (30 wipes/min = 2.0 s/wipe)
+    const WIPER_HIGH_CPS = 50 / 60;        // 0.8333 wipes/sec (50 wipes/min = 1.2 s/wipe)
+    const WIPER_INT_PAUSE_SEC = 3.0;       // 3 seconds interval between wipes
+    const WASHER_MAX_SPRAY_SEC = 10.0;     // 10 s maximum continuous washer spray
+    const WASHER_WIPER_DELAY_SEC = 0.5;    // 0.5 ± 0.1 s delay from spray start to LOW wiper
+    const WASHER_POST_WIPES_SPEC = 1;      // 1 additional wipe cycle in LOW speed after release
 
     function setWiperMode(mode, source = 'UI') {
       const validModes = ['OFF', 'SINGLE', 'INT', 'LOW', 'HIGH'];
       const upper = String(mode || 'OFF').toUpperCase();
       if (!validModes.includes(upper)) return;
 
+      const prevMode = bcmState.wiperMode;
       bcmState.wiperMode = upper;
-      bcmState.wiperPauseTimer = 0;
-      if (upper === 'SINGLE' && bcmState.wiperPhase === 0) {
-        bcmState.wiperPhase = 0.001;
+
+      if (upper === 'OFF') {
+        bcmState.wiperPauseTimer = 0;
+        if (prevMode === 'HIGH' && bcmState.wiperPhase > 0) {
+          // Spec #12: HIGH -> OFF transitions to LOW speed (30/min) and deactivates at PARK
+          bcmState.wiperStepDownToLowPark = true;
+          appendSerialLog('BCM', 'Wiper HIGH → OFF: stepping down to LOW (30 wipes/min) until PARK');
+        } else {
+          bcmState.wiperStepDownToLowPark = false;
+        }
+      } else {
+        // Immediate transition to requested active mode
+        bcmState.wiperStepDownToLowPark = false;
+        bcmState.wiperPauseTimer = 0;
+        if ((upper === 'SINGLE' || upper === 'INT' || upper === 'LOW' || upper === 'HIGH') && bcmState.wiperPhase === 0) {
+          bcmState.wiperPhase = 0.001;
+        }
       }
+
       if (source === 'UI') {
         appendSerialLog('CMD', `WIPER_${upper}`);
       }
       const modeToast = {
-        OFF: '⏹️ Tắt gạt mưa kính lái (về vị trí nghỉ)',
-        SINGLE: '🌧️ Gạt mưa kính lái 1 lần (Mist)',
-        INT: '🌧️ Gạt mưa kính lái chế độ gián đoạn (INT)',
-        LOW: '🌧️ Gạt mưa kính lái tốc độ thường (LOW)',
-        HIGH: '⛈️ Gạt mưa kính lái tốc độ nhanh (HIGH)'
+        OFF: bcmState.wiperStepDownToLowPark
+          ? '⬇️ HIGH → OFF: Hạ về tốc độ LOW (30/phút) đến vị trí PARK'
+          : '⏹️ Tắt gạt mưa kính lái (dừng tại vị trí PARK)',
+        SINGLE: '🌧️ Gạt mưa kính lái 1 lần (30 lần/phút)',
+        INT: '🌧️ Gạt mưa gián đoạn INT (30 lần/phút • nghỉ 3 giây)',
+        LOW: '🌧️ Gạt mưa tốc độ thấp LOW (30 lần/phút)',
+        HIGH: '⛈️ Gạt mưa tốc độ cao HIGH (50 lần/phút)'
       };
       showToast(modeToast[upper]);
       syncUIWithState();
     }
 
+    function isWasherSwitchPressed() {
+      return bcmState.washerHoldActive || bcmState.washerAutoTimer > 0;
+    }
+
     function isWasherActivelySpraying() {
-      return (bcmState.washerHoldActive || bcmState.washerAutoTimer > 0) && bcmState.washerFluidPct > 0;
+      return isWasherSwitchPressed() && !bcmState.washerCutoffLatched && bcmState.washerFluidPct > 0;
+    }
+
+    function updateWiperSpecTelemetryUI() {
+      const stateEl = document.getElementById('wiper-spec-state');
+      const timerEl = document.getElementById('washer-timer-label');
+      const barEl   = document.getElementById('washer-cutoff-bar');
+
+      const spraying = isWasherActivelySpraying();
+      if (stateEl) {
+        let txt = 'PARK • 0 wipes/min';
+        let cls = 'font-bold text-slate-600';
+        if (bcmState.washerCutoffLatched) {
+          txt = bcmState.washerWiperActive ? '⛔ CUTOFF 10s • LOW (30/min)' : '⛔ CUTOFF 10s (Release)';
+          cls = 'font-bold text-rose-600';
+        } else if (spraying && bcmState.washerWiperDelayTimer > 0) {
+          txt = `💦 SPRAY (+${bcmState.washerWiperDelayTimer.toFixed(2)}s → LOW)`;
+          cls = 'font-bold text-sky-700';
+        } else if (bcmState.washerWiperActive) {
+          txt = '💦 WASH • LOW (30/min)';
+          cls = 'font-bold text-sky-700';
+        } else if (bcmState.washerPostWipes > 0) {
+          txt = 'POST-WIPE (+1x) • LOW (30/min)';
+          cls = 'font-bold text-cyan-700';
+        } else if (bcmState.wiperStepDownToLowPark) {
+          txt = 'HIGH→LOW PARK • 30/min';
+          cls = 'font-bold text-amber-700';
+        } else if (bcmState.wiperMode === 'OFF' && bcmState.wiperPhase > 0) {
+          txt = 'RETURNING TO PARK • 30/min';
+          cls = 'font-bold text-cyan-700';
+        } else if (bcmState.wiperMode === 'INT') {
+          txt = bcmState.wiperPauseTimer > 0
+            ? `INT PAUSE (${bcmState.wiperPauseTimer.toFixed(1)}s / 3.0s)`
+            : 'INT WIPE • LOW (30/min)';
+          cls = 'font-bold text-cyan-700';
+        } else if (bcmState.wiperMode === 'LOW' || bcmState.wiperMode === 'SINGLE') {
+          txt = `${bcmState.wiperMode} • 30 wipes/min`;
+          cls = 'font-bold text-cyan-700';
+        } else if (bcmState.wiperMode === 'HIGH') {
+          txt = 'HIGH • 50 wipes/min';
+          cls = 'font-bold text-indigo-700';
+        }
+        stateEl.textContent = txt;
+        stateEl.className = cls;
+      }
+
+      if (timerEl) {
+        const sec = Math.min(WASHER_MAX_SPRAY_SEC, bcmState.washerHoldElapsed).toFixed(1);
+        timerEl.textContent = bcmState.washerCutoffLatched
+          ? `⛔ ${sec}s / 10.0s CUTOFF`
+          : `Spray: ${sec}s / 10.0s`;
+        timerEl.className = bcmState.washerCutoffLatched
+          ? 'font-bold text-rose-600'
+          : spraying
+            ? 'font-bold text-sky-700'
+            : 'font-semibold text-slate-500';
+      }
+      if (barEl) {
+        const pct = Math.max(0, Math.min(100, (bcmState.washerHoldElapsed / WASHER_MAX_SPRAY_SEC) * 100));
+        barEl.style.width = `${pct}%`;
+        barEl.className = bcmState.washerCutoffLatched
+          ? 'h-full bg-rose-600 transition-none'
+          : 'h-full bg-sky-500 transition-none';
+      }
     }
 
     function updateWasherFluidUI() {
@@ -3476,24 +4669,62 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       }
     }
 
+    function handleWasherSwitchRelease(source = 'UI') {
+      const wasWipingFromWash = bcmState.washerWiperActive;
+      bcmState.washerHoldActive = false;
+      bcmState.washerAutoTimer = 0;
+      bcmState.washerHoldElapsed = 0;
+      bcmState.washerCutoffLatched = false;
+      bcmState.washerWiperDelayTimer = 0;
+      bcmState.washerWiperActive = false;
+
+      if (wasWipingFromWash) {
+        // Spec #12: Execute 1 additional wipe cycle in LOW speed (30/min), then return to active mode or PARK
+        bcmState.washerPostWipes = WASHER_POST_WIPES_SPEC;
+        appendSerialLog('BCM', 'Washer released → executing 1 additional LOW (30/min) wipe cycle');
+      }
+      if (source === 'UI') appendSerialLog('CMD', 'WASHER_OFF');
+      syncUIWithState();
+    }
+
     function setWasherSprayHold(active, source = 'UI') {
       if (active) {
         if (bcmState.washerFluidPct <= 0) {
           showToast('⚠️ Hết nước rửa kính! Nhấn "Nạp" để đổ đầy bình.', 'warning');
           return;
         }
+        if (bcmState.washerHoldActive) return;
+        const pressedDuringExtraWipe = bcmState.washerPostWipes > 0;
         bcmState.washerHoldActive = true;
-        bcmState.washerPostWipes = 2;
-        if (bcmState.wiperPhase === 0) bcmState.wiperPhase = 0.001;
+        bcmState.washerAutoTimer = 0;
+        bcmState.washerHoldElapsed = 0;
+        bcmState.washerCutoffLatched = false;
+
+        if (pressedDuringExtraWipe) {
+          // Spec #12: Re-pressing during the 1 extra wipe immediately restarts spray + continuous LOW speed
+          bcmState.washerPostWipes = 0;
+          bcmState.washerWiperDelayTimer = 0;
+          bcmState.washerWiperActive = true;
+          if (bcmState.wiperPhase === 0) bcmState.wiperPhase = 0.001;
+          appendSerialLog('BCM', 'Washer re-pressed during extra wipe → immediate spray + continuous LOW (30/min)');
+          showToast('💦 Phun lại trong lượt gạt thêm → Phun ngay + giữ LOW (30/phút)');
+        } else {
+          // Spec #12: 0.5 ± 0.1 s delay from spray start before wiper motor engages LOW (30/min)
+          bcmState.washerWiperDelayTimer = WASHER_WIPER_DELAY_SEC;
+          bcmState.washerWiperActive = false;
+          appendSerialLog('TIMER', 'Washer ON: 0.5 s wiper start delay (max 10 s continuous cutoff)');
+          showToast('💦 Bắt đầu phun rửa kính (gạt LOW sau 0.5s, tối đa 10s)');
+        }
         if (source === 'UI') appendSerialLog('CMD', 'WASHER_ON');
-        showToast('💦 Đang phun nước rửa kính lái + tự động gạt...');
+        syncUIWithState();
       } else {
         if (!bcmState.washerHoldActive) return;
-        bcmState.washerHoldActive = false;
-        bcmState.washerPostWipes = Math.max(bcmState.washerPostWipes, 2);
-        if (source === 'UI') appendSerialLog('CMD', 'WASHER_OFF');
+        handleWasherSwitchRelease(source);
       }
-      syncUIWithState();
+    }
+
+    function toggleWasherSwitchLatch() {
+      setWasherSprayHold(!bcmState.washerHoldActive, 'UI');
     }
 
     function triggerAutoWashCycle(source = 'UI') {
@@ -3501,11 +4732,21 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         showToast('⚠️ Hết nước rửa kính! Nhấn "Nạp" để đổ đầy bình.', 'warning');
         return;
       }
-      bcmState.washerAutoTimer = 1.65;
-      bcmState.washerPostWipes = 2;
-      if (bcmState.wiperPhase === 0) bcmState.wiperPhase = 0.001;
-      if (source === 'UI') appendSerialLog('CMD', 'WASHER_AUTO');
-      showToast('🚿 Phun nước rửa kính tự động + gạt sạch 2 lượt');
+      const pressedDuringExtraWipe = bcmState.washerPostWipes > 0;
+      bcmState.washerHoldActive = false;
+      bcmState.washerAutoTimer = 1.8;
+      bcmState.washerHoldElapsed = 0;
+      bcmState.washerCutoffLatched = false;
+      if (pressedDuringExtraWipe) {
+        bcmState.washerPostWipes = 0;
+        bcmState.washerWiperDelayTimer = 0;
+        bcmState.washerWiperActive = true;
+      } else {
+        bcmState.washerWiperDelayTimer = WASHER_WIPER_DELAY_SEC;
+        bcmState.washerWiperActive = false;
+      }
+      if (source === 'UI') appendSerialLog('CMD', 'WASHER_AUTO (1.8s spray + 0.5s delay + 1 extra wipe)');
+      showToast('🚿 Auto Wash: Phun 1.8s (+0.5s bắt đầu gạt LOW) + 1 lượt gạt thêm');
       syncUIWithState();
     }
 
@@ -3683,6 +4924,55 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         document.getElementById('rx-counter-badge').textContent = rxPacketCount;
         if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
         setReverseBuzzerFault(upperRaw === 'BUZZER_FAULT_ON', source);
+        return;
+      }
+      if (/^TURN_(OFF|LEFT|RIGHT)$/.test(upperRaw)) {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        setTurnSwitchMode(upperRaw.replace('TURN_', ''), source);
+        return;
+      }
+      if (upperRaw === 'TURN_L_FAULT_ON' || upperRaw === 'TURN_L_FAULT_OFF') {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        setTurnLampFault('L', upperRaw === 'TURN_L_FAULT_ON', source);
+        return;
+      }
+      if (upperRaw === 'TURN_R_FAULT_ON' || upperRaw === 'TURN_R_FAULT_OFF') {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        setTurnLampFault('R', upperRaw === 'TURN_R_FAULT_ON', source);
+        return;
+      }
+      if (upperRaw === 'FFOG_ON' || upperRaw === 'FFOG_OFF') {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        setFrontFogSwitch(upperRaw === 'FFOG_ON', source);
+        return;
+      }
+      if (upperRaw === 'FFOG_FAULT_ON' || upperRaw === 'FFOG_FAULT_OFF') {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        setFrontFogLampFault(upperRaw === 'FFOG_FAULT_ON', source);
+        return;
+      }
+      if (upperRaw === 'RFOG_ON' || upperRaw === 'RFOG_OFF') {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        setRearFogSwitch(upperRaw === 'RFOG_ON', source);
+        return;
+      }
+      if (upperRaw === 'RFOG_FAULT_ON' || upperRaw === 'RFOG_FAULT_OFF') {
+        rxPacketCount++;
+        document.getElementById('rx-counter-badge').textContent = rxPacketCount;
+        if (source !== 'CAN') appendSerialLog(source === 'UART' ? 'RX' : 'CMD', upperRaw);
+        setRearFogLampFault(upperRaw === 'RFOG_FAULT_ON', source);
         return;
       }
       if (upperRaw === 'HAZARD_ON' || upperRaw === 'HAZARD_OFF') {
@@ -3970,10 +5260,19 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         }
       } else if (arbId === 0x112 && data.length >= 1) {
         const lightModes = ['OFF', 'POS', 'LOW', 'HIGH'];
+        const turnModes  = ['OFF', 'LEFT', 'RIGHT'];
         const lMode = lightModes[data[0]];
-        appendSerialLog('CAN-RX', `ID=${idHex} DLC=${data.length} DATA=[${dataHex}] → LIGHTS_${lMode || data[0]}`);
+        const tMode = data.length >= 3 ? turnModes[data[2]] : null;
+        const fFogBit = data.length >= 2 ? Boolean((data[1] >> 1) & 1) : null;
+        const rFogBit = data.length >= 2 ? Boolean((data[1] >> 2) & 1) : null;
+        appendSerialLog('CAN-RX', `ID=${idHex} DLC=${data.length} DATA=[${dataHex}] → LIGHTS_${lMode || data[0]}${fFogBit ? ' FFOG_ON' : ''}${rFogBit ? ' RFOG_ON' : ''}${tMode ? ' TURN_' + tMode : ''}`);
         if (lMode) setLightsMode(lMode, 'CAN');
-        if (data.length >= 2) toggleHazardLights(Boolean(data[1] & 1), 'CAN');
+        if (data.length >= 2) {
+          toggleHazardLights(Boolean(data[1] & 1), 'CAN');
+          setFrontFogSwitch(fFogBit, 'CAN');
+          setRearFogSwitch(rFogBit, 'CAN');
+        }
+        if (tMode) setTurnSwitchMode(tMode, 'CAN');
       } else if (arbId === 0x113 && data.length >= 1) {
         // VCU_EBS_CTRL: bits[1:0]=VCU_BrakePedalSts (1=Rel,2=Pressed), bits[3:2]=EBS_EmerBrakeReq (0=NoReq,1=Req), bits[7:4]=VCU_DriveGearSts (0=P,1=N,2=R,3=D)
         const pedalCode = data[0] & 0x03;
@@ -3984,7 +5283,11 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         const gLbl = { 0: '0x00(P)', 1: '0x01(N)', 2: '0x02(R)', 3: '0x03(D)' }[gearCode] || `0x${gearCode.toString(16)}`;
         appendSerialLog('CAN-RX', `ID=${idHex} DLC=${data.length} DATA=[${dataHex}] → Brake=${pLbl} EBS=${eLbl} Gear=${gLbl}`);
         if (pedalCode === 0x01 || pedalCode === 0x02) bcmState.vcuBrakePedalSts = pedalCode;
-        bcmState.ebsEmerBrakeReq = (ebsCode === 0x01) ? 0x01 : 0x00;
+        const nextEbs = (ebsCode === 0x01) ? 0x01 : 0x00;
+        if (nextEbs !== bcmState.ebsEmerBrakeReq) {
+          bcmState.ebsEmerBrakeReq = nextEbs;
+          handleEbsEssTransition(nextEbs === 0x01, true);
+        }
         if (gearCode <= 0x03) bcmState.vcuDriveGearSts = gearCode;
         evaluateDaytimeRunningLamp(true);
         syncUIWithState();
@@ -4032,6 +5335,11 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       //   bits [3:2] = BCM_BrakeLampSts        (0x00=OFF, 0x01=ON, 0x02=FAULT)
       //   bits [5:4] = BCM_ReverseLampSts      (0x00=OFF, 0x01=ON, 0x02=FAULT)
       //   bits [7:6] = BCM_ReverseBuzzerSts    (0x00=OFF, 0x01=ON, 0x02=FAULT)
+      // Byte 2:
+      //   bits [1:0] = BCM_LeftTurnLampSts     (0x00=OFF, 0x01=ON, 0x02=FAULT)
+      //   bits [3:2] = BCM_RightTurnLampSts    (0x00=OFF, 0x01=ON, 0x02=FAULT)
+      //   bits [5:4] = BCM_FFogLampSts         (0x00=OFF, 0x01=ON, 0x02=FAULT)
+      //   bits [7:6] = BCM_RFogLampSts         (0x00=OFF, 0x01=ON, 0x02=FAULT)
       const byte0 =
         (bcmState.bcmDaytimeLampSts & 0x03) |
         ((bcmState.bcmPositionLampSts & 0x03) << 2) |
@@ -4042,7 +5350,20 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         ((bcmState.bcmBrakeLampSts & 0x03) << 2) |
         ((bcmState.bcmReverseLampSts & 0x03) << 4) |
         ((bcmState.bcmReverseBuzzerSts & 0x03) << 6);
-      return [byte0, byte1, 0x00, 0x00];
+      const byte2 =
+        (bcmState.bcmLeftTurnLampSts & 0x03) |
+        ((bcmState.bcmRightTurnLampSts & 0x03) << 2) |
+        ((bcmState.bcmFFogLampSts & 0x03) << 4) |
+        ((bcmState.bcmRFogLampSts & 0x03) << 6);
+      // Byte 3 (Feature 12: Wiper & Washer status):
+      //   bits [1:0] = BCM_WiperMotorSts       (0=PARK/OFF, 1=LOW 30/min, 2=HIGH 50/min)
+      //   bit  [2]   = BCM_WasherPumpSts       (0=OFF, 1=SPRAYING)
+      //   bit  [3]   = BCM_WasherCutoffSts     (0=NORMAL, 1=CUTOFF_10S)
+      const byte3 =
+        (bcmState.wiperMotorSts & 0x03) |
+        ((isWasherActivelySpraying() ? 1 : 0) << 2) |
+        ((bcmState.washerCutoffLatched ? 1 : 0) << 3);
+      return [byte0, byte1, byte2, byte3];
     }
 
     function startCanCyclicStatus() {
@@ -4447,6 +5768,22 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       if (revBuzFaultChk) {
         revBuzFaultChk.addEventListener('change', (e) => setReverseBuzzerFault(e.target.checked, 'UI'));
       }
+      ['chk-turn-left-fault', 'chk-hazard-left-fault', 'chk-ess-left-fault'].forEach((id) => {
+        const chk = document.getElementById(id);
+        if (chk) chk.addEventListener('change', (e) => setTurnLampFault('L', e.target.checked, 'UI'));
+      });
+      ['chk-turn-right-fault', 'chk-hazard-right-fault', 'chk-ess-right-fault'].forEach((id) => {
+        const chk = document.getElementById(id);
+        if (chk) chk.addEventListener('change', (e) => setTurnLampFault('R', e.target.checked, 'UI'));
+      });
+      const ffogFaultChk = document.getElementById('chk-ffog-fault');
+      if (ffogFaultChk) {
+        ffogFaultChk.addEventListener('change', (e) => setFrontFogLampFault(e.target.checked, 'UI'));
+      }
+      const rfogFaultChk = document.getElementById('chk-rfog-fault');
+      if (rfogFaultChk) {
+        rfogFaultChk.addEventListener('change', (e) => setRearFogLampFault(e.target.checked, 'UI'));
+      }
 
       // Bind Windshield Dimmer Slider
       const dimSlider = document.getElementById('windshield-dim-slider');
@@ -4653,17 +5990,41 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         trunkPivot.rotation.z += (targetTrunk - trunkPivot.rotation.z) * 0.12;
       }
 
-      // 3B. Smoothly Animate Front Windshield Washer Spray & Wipers (Driver L & Passenger R)
+      // 3B. Feature 12: Exact Spec Front Windshield Wiper & Washer Control
       if (bcmState.washerAutoTimer > 0) {
         bcmState.washerAutoTimer = Math.max(0, bcmState.washerAutoTimer - dt);
         if (bcmState.washerAutoTimer === 0 && !bcmState.washerHoldActive) {
+          handleWasherSwitchRelease('AUTO');
+        }
+      }
+
+      // Continuous press duration tracker & exact 10.0 s max spray cutoff latch
+      if (isWasherSwitchPressed() && !bcmState.washerCutoffLatched && bcmState.washerFluidPct > 0) {
+        bcmState.washerHoldElapsed += dt;
+        if (bcmState.washerHoldElapsed >= WASHER_MAX_SPRAY_SEC) {
+          bcmState.washerHoldElapsed = WASHER_MAX_SPRAY_SEC;
+          bcmState.washerCutoffLatched = true;
+          appendSerialLog('TIMER', 'Washer 10.0 s max continuous spray cutoff reached — release switch to re-arm');
+          showToast('⛔ Quá 10 giây phun liên tục — Tự ngắt bơm nước! Nhả nút để dùng lại.', 'warning');
           syncUIWithState();
         }
       }
+
+      // 0.5 ± 0.1 s delay from spray start before wiper motor engages LOW speed (30 wipes/min)
+      if (isWasherSwitchPressed() && bcmState.washerWiperDelayTimer > 0) {
+        bcmState.washerWiperDelayTimer = Math.max(0, bcmState.washerWiperDelayTimer - dt);
+        if (bcmState.washerWiperDelayTimer === 0) {
+          bcmState.washerWiperActive = true;
+          if (bcmState.wiperPhase === 0) bcmState.wiperPhase = 0.001;
+          appendSerialLog('BCM', 'Washer 0.5 s delay elapsed → Wiper motor LOW (30 wipes/min)');
+          syncUIWithState();
+        }
+      }
+
       const spraying = isWasherActivelySpraying();
       if (spraying) {
         const prevPct = Math.round(bcmState.washerFluidPct);
-        bcmState.washerFluidPct = Math.max(0, bcmState.washerFluidPct - 6.0 * dt);
+        bcmState.washerFluidPct = Math.max(0, bcmState.washerFluidPct - 3.5 * dt);
         if (Math.round(bcmState.washerFluidPct) !== prevPct) {
           updateWasherFluidUI();
         }
@@ -4723,49 +6084,74 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         washerRig.points.geometry.attributes.position.needsUpdate = true;
       }
 
-      // Wiper phase update (automatically wipes while spraying + completes post-spray clean-up passes)
-      const wiperSpeeds = { SINGLE: 0.85, INT: 0.80, LOW: 0.85, HIGH: 1.45 };
-      if (spraying || bcmState.washerPostWipes > 0) {
-        const washSpeed = bcmState.wiperMode === 'HIGH' ? 1.45 : 1.02;
-        bcmState.wiperPhase += washSpeed * dt;
+      // Feature 12: Exact Spec Wiper Motor Control (LOW=30/min, HIGH=50/min, INT=3s pause, HIGH->OFF step-down to LOW->PARK)
+      let activeMotorSts = 0x00;
+      if (bcmState.washerWiperActive || bcmState.washerPostWipes > 0) {
+        // Washer operation forces LOW speed (30 wipes/min) regardless of active wiper mode
+        activeMotorSts = 0x01;
+        bcmState.wiperPhase += WIPER_LOW_CPS * dt;
         if (bcmState.wiperPhase >= 1.0) {
           bcmState.wiperPhase %= 1.0;
-          if (!spraying && bcmState.washerPostWipes > 0) {
+          if (!bcmState.washerWiperActive && bcmState.washerPostWipes > 0) {
             bcmState.washerPostWipes--;
-            if (bcmState.washerPostWipes === 0 && bcmState.wiperMode === 'OFF') {
-              bcmState.wiperPhase = 0;
+            if (bcmState.washerPostWipes === 0) {
+              if (bcmState.wiperMode === 'OFF') {
+                bcmState.wiperPhase = 0;
+                activeMotorSts = 0x00;
+              } else if (bcmState.wiperMode === 'INT') {
+                bcmState.wiperPhase = 0;
+                bcmState.wiperPauseTimer = WIPER_INT_PAUSE_SEC;
+              }
+              appendSerialLog('BCM', `Washer extra wipe complete → returning to WIPER_${bcmState.wiperMode}`);
+              syncUIWithState();
             }
-            syncUIWithState();
           }
         }
       } else if (bcmState.wiperMode === 'OFF') {
         if (bcmState.wiperPhase > 0) {
-          // Return smoothly to parked position (auto-park switch behavior)
-          bcmState.wiperPhase += 1.05 * dt;
+          // Return smoothly to PARK at LOW speed (30/min) — satisfies both LOW/INT->OFF & HIGH->LOW->PARK!
+          activeMotorSts = 0x01;
+          bcmState.wiperPhase += WIPER_LOW_CPS * dt;
           if (bcmState.wiperPhase >= 1.0) {
             bcmState.wiperPhase = 0;
+            bcmState.wiperStepDownToLowPark = false;
+            activeMotorSts = 0x00;
+            appendSerialLog('BCM', 'Wiper blade reached PARK → motor deactivated');
+            syncUIWithState();
           }
         }
       } else if (bcmState.wiperMode === 'SINGLE') {
-        bcmState.wiperPhase += wiperSpeeds.SINGLE * dt;
+        activeMotorSts = 0x01;
+        bcmState.wiperPhase += WIPER_LOW_CPS * dt;
         if (bcmState.wiperPhase >= 1.0) {
           bcmState.wiperPhase = 0;
           bcmState.wiperMode = 'OFF';
+          activeMotorSts = 0x00;
           syncUIWithState();
         }
       } else if (bcmState.wiperMode === 'INT') {
         if (bcmState.wiperPauseTimer > 0) {
+          activeMotorSts = 0x00;
           bcmState.wiperPauseTimer = Math.max(0, bcmState.wiperPauseTimer - dt);
         } else {
-          bcmState.wiperPhase += wiperSpeeds.INT * dt;
+          activeMotorSts = 0x01;
+          bcmState.wiperPhase += WIPER_LOW_CPS * dt;
           if (bcmState.wiperPhase >= 1.0) {
             bcmState.wiperPhase = 0;
-            bcmState.wiperPauseTimer = 2.1;
+            bcmState.wiperPauseTimer = WIPER_INT_PAUSE_SEC; // Exact 3.0 s pause
           }
         }
-      } else {
-        const spd = wiperSpeeds[bcmState.wiperMode] || 0.85;
-        bcmState.wiperPhase = (bcmState.wiperPhase + spd * dt) % 1.0;
+      } else if (bcmState.wiperMode === 'LOW') {
+        activeMotorSts = 0x01;
+        bcmState.wiperPhase = (bcmState.wiperPhase + WIPER_LOW_CPS * dt) % 1.0;
+      } else if (bcmState.wiperMode === 'HIGH') {
+        activeMotorSts = 0x02;
+        bcmState.wiperPhase = (bcmState.wiperPhase + WIPER_HIGH_CPS * dt) % 1.0;
+      }
+      bcmState.wiperMotorSts = activeMotorSts;
+
+      if (isWasherSwitchPressed() || bcmState.wiperPauseTimer > 0 || bcmState.washerPostWipes > 0 || bcmState.wiperStepDownToLowPark) {
+        updateWiperSpecTelemetryUI();
       }
 
       // Sinusoidal ease: 0 (parked) -> 1 (max sweep up to A-pillar) -> 0 (parked)
@@ -4813,28 +6199,35 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
       const plateLit = bcmState.licensePlateLampActive;  // (POS | LOW | HIGH) && !licensePlateLampFault
       const lowLit   = bcmState.lowBeamActive;           // (LOW | HIGH | 500ms Turn-OFF delay) && !lowBeamFault
       const highLit    = bcmState.highBeamActive;          // (HIGH) && !highBeamFault
-      const brakeLit   = bcmState.brakeLampActive;         // (VCU_Brake==0x02 || EBS==0x01) && !brakeLampFault
-      const reverseLit = bcmState.reverseLampActive;       // (VCU_DriveGearSts==0x02) && !reverseLampFault
+      const brakeLit    = bcmState.brakeLampActive;         // (VCU_Brake==0x02 || EBS==0x01) && !brakeLampFault
+      const reverseLit  = bcmState.reverseLampActive;       // (VCU_DriveGearSts==0x02) && !reverseLampFault
+      const frontFogLit = bcmState.frontFogActive;          // (Switch==POS && FrontFogSw) && !frontFogFault
+      const rearFogLit  = bcmState.rearFogActive;           // (Switch==POS && RearFogSw) && !rearFogFault
       // Feature 1: DRL rings glow crisp bright white ONLY when bcmState.drlActive is true.
       // Feature 2: Position Lamp illuminates front markers & rear red position taillights (darkened on Position Lamp Fault).
       // Feature 3: Low Beam stays illuminated during 500 ms Turn-OFF delay and turns OFF immediately on Low Beam Fault.
       // Feature 4: High Beam illuminates long cool-blue Laserlight beam cones and turns OFF immediately on High Beam Fault.
       // Feature 5: Brake Lamp flares rear brake lamps + roof-spoiler CHMSL 3rd brake light intensely red.
       // Feature 6: Reverse Lamp illuminates twin white tailgate reversing LEDs & rear white ground spill.
-      const targetDrl     = bcmState.drlActive ? 0.92
-                          : (highLit ? 0.78 : lowLit ? 0.58 : (posLit ? 0.38 : 0.0));
-      const targetBeam    = highLit ? 1.0 : lowLit ? 0.62 : 0.0;
-      const targetTail    = posLit ? (highLit ? 1.0 : lowLit ? 0.88 : 0.60) : 0.0;
-      const targetPlate   = plateLit ? 1.0 : 0.0;
-      const targetBrake   = brakeLit ? 1.0 : 0.0;
-      const targetReverse = reverseLit ? 1.0 : 0.0;
+      // Feature 10 & 11: Front & Rear Fog Lamps illuminate lower front/rear bumper fog units.
+      const targetDrl      = bcmState.drlActive ? 0.92
+                           : (highLit ? 0.78 : lowLit ? 0.58 : (posLit ? 0.38 : 0.0));
+      const targetBeam     = highLit ? 1.0 : lowLit ? 0.62 : 0.0;
+      const targetTail     = posLit ? (highLit ? 1.0 : lowLit ? 0.88 : 0.60) : 0.0;
+      const targetPlate    = plateLit ? 1.0 : 0.0;
+      const targetBrake    = brakeLit ? 1.0 : 0.0;
+      const targetReverse  = reverseLit ? 1.0 : 0.0;
+      const targetFrontFog = frontFogLit ? 1.0 : 0.0;
+      const targetRearFog  = rearFogLit ? 1.0 : 0.0;
 
-      lightRig.curDrlIntensity     += (targetDrl     - lightRig.curDrlIntensity)     * 0.16;
-      lightRig.curBeamIntensity    += (targetBeam    - lightRig.curBeamIntensity)    * 0.16;
-      lightRig.curTailIntensity    += (targetTail    - lightRig.curTailIntensity)    * 0.16;
-      lightRig.curPlateIntensity   += (targetPlate   - lightRig.curPlateIntensity)   * 0.18;
-      lightRig.curBrakeIntensity   += (targetBrake   - lightRig.curBrakeIntensity)   * 0.32;
-      lightRig.curReverseIntensity += (targetReverse - lightRig.curReverseIntensity) * 0.28;
+      lightRig.curDrlIntensity      += (targetDrl      - lightRig.curDrlIntensity)      * 0.16;
+      lightRig.curBeamIntensity     += (targetBeam     - lightRig.curBeamIntensity)     * 0.16;
+      lightRig.curTailIntensity     += (targetTail     - lightRig.curTailIntensity)     * 0.16;
+      lightRig.curPlateIntensity    += (targetPlate    - lightRig.curPlateIntensity)    * 0.18;
+      lightRig.curBrakeIntensity    += (targetBrake    - lightRig.curBrakeIntensity)    * 0.32;
+      lightRig.curReverseIntensity  += (targetReverse  - lightRig.curReverseIntensity)  * 0.28;
+      lightRig.curFrontFogIntensity += (targetFrontFog - lightRig.curFrontFogIntensity) * 0.24;
+      lightRig.curRearFogIntensity  += (targetRearFog  - lightRig.curRearFogIntensity)  * 0.26;
 
       if (headlightMat) {
         headlightMat.emissiveIntensity = 0.08 + lightRig.curDrlIntensity * 3.6;
@@ -4931,6 +6324,32 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         lightRig.reverseLight.intensity = lightRig.curReverseIntensity * 2.4;
       }
 
+      // Feature 10: Lower-Bumper Warm-White LED Front Fog Lamps, wide road pools & SpotLights
+      lightRig.frontFogMats.forEach((mat) => {
+        mat.emissiveIntensity = lightRig.curFrontFogIntensity * 5.2;
+      });
+      lightRig.frontFogHalos.forEach((sp) => {
+        sp.material.opacity = lightRig.curFrontFogIntensity * 0.94;
+      });
+      lightRig.frontFogPools.forEach((pool) => {
+        pool.visible = lightRig.curFrontFogIntensity > 0.02;
+        pool.material.opacity = lightRig.curFrontFogIntensity * 0.64;
+      });
+      lightRig.frontFogSpots.forEach((spot) => {
+        spot.intensity = lightRig.curFrontFogIntensity * 1.9;
+      });
+
+      // Feature 11: Lower Rear-Bumper High-Intensity Ruby-Red Rear Fog Lamps
+      lightRig.rearFogMats.forEach((mat) => {
+        mat.emissiveIntensity = lightRig.curRearFogIntensity * 6.0;
+      });
+      lightRig.rearFogHalos.forEach((sp) => {
+        sp.material.opacity = lightRig.curRearFogIntensity * 0.95;
+      });
+      if (lightRig.rearFogLight) {
+        lightRig.rearFogLight.intensity = lightRig.curRearFogIntensity * 2.2;
+      }
+
       if (chassisVibrationGroup) {
         if (bcmState.engineOn) {
           chassisVibrationGroup.position.y = Math.sin(now * 0.055) * 0.0045;
@@ -4939,42 +6358,91 @@ void Send_FobCmd_String(Fob_CmdReqType cmd) {
         }
       }
 
-      // 5. Turn Signal 1x Flash OR Continuous Hazard / Turn Test Blinkers
+      // 5. Turn Signal 1x Flash OR Feature 7 Turn Lamp (L/R) & Hazard Priority Blinkers
       const blinkerDot = document.getElementById('hud-blinker-dot');
       const blinkerPill = document.getElementById('hud-blinker-pill');
-      let isBlinkerLit = false;
+      let isFlashPhaseOn = false;
       const wasBlinkTimerActive = bcmState.blinkerTimer > 0.08;
       if (bcmState.blinkerTimer > 0) {
         bcmState.blinkerTimer = Math.max(0, bcmState.blinkerTimer - dt);
-        isBlinkerLit = bcmState.blinkerTimer > 0.08;
-        if (wasBlinkTimerActive && !isBlinkerLit) {
+        isFlashPhaseOn = bcmState.blinkerTimer > 0.08;
+        if (wasBlinkTimerActive && !isFlashPhaseOn) {
           // Turn signal 1x pulse just ended -> re-evaluate DRL auto-restore!
           evaluateDaytimeRunningLamp(false);
           updateDrlSpecUI();
         }
       }
-      if (bcmState.hazardOn || bcmState.leftTurnOn || bcmState.rightTurnOn) {
-        // 400 ms ON / 400 ms OFF (75 times/min)
-        isBlinkerLit = (Math.floor(now / 400) % 2) === 0;
+      if (bcmState.essActive) {
+        // Feature 9 (Highest Priority): 200 ms ON / 200 ms OFF fast flash + 3 s post-flash countdown
+        isFlashPhaseOn = bcmState.essFlashPhaseOn;
+        if (bcmState.essPostFlashActive) {
+          updateEssCountdownUI();
+        }
+      } else if (bcmState.hazardOn) {
+        // Feature 8: Lock 3D flash strictly to the 400 ms ON / 400 ms OFF Hazard oscillator & CAN signals
+        isFlashPhaseOn = bcmState.hazardFlashPhaseOn;
+        const hazBar = document.getElementById('hazard-phase-bar');
+        if (hazBar && bcmState.hazardPhaseStart > 0) {
+          const pct = Math.max(0, Math.min(100, ((now - bcmState.hazardPhaseStart) / HAZARD_PHASE_MS) * 100));
+          hazBar.style.width = `${pct}%`;
+          hazBar.className = bcmState.hazardFlashPhaseOn ? 'h-full bg-amber-500 transition-none' : 'h-full bg-slate-500 transition-none';
+        }
+      } else if (bcmState.turnSwitchMode !== 'OFF') {
+        // Feature 7: 400 ms ON / 400 ms OFF visual blinker for Left/Right Turn Switch
+        isFlashPhaseOn = (Math.floor(now / 400) % 2) === 0;
       }
 
-      const blinkAllSides = (bcmState.blinkerTimer > 0.08) || bcmState.hazardOn;
-      const blinkLeftSide = blinkAllSides || bcmState.leftTurnOn;
-      const blinkRightSide = blinkAllSides || bcmState.rightTurnOn;
+      const keyfobFlashActive = bcmState.blinkerTimer > 0.08;
+      // Independent L/R fault protection: faulted side NEVER lights physically
+      const blinkLeftSide  = !bcmState.leftTurnLampFault  && (keyfobFlashActive || bcmState.leftTurnActive);
+      const blinkRightSide = !bcmState.rightTurnLampFault && (keyfobFlashActive || bcmState.rightTurnActive);
+      const leftLitNow  = bcmState.essActive
+        ? (!bcmState.leftTurnLampFault && bcmState.essFlashPhaseOn)
+        : bcmState.hazardOn
+          ? (!bcmState.leftTurnLampFault && bcmState.hazardFlashPhaseOn)
+          : (isFlashPhaseOn && blinkLeftSide);
+      const rightLitNow = bcmState.essActive
+        ? (!bcmState.rightTurnLampFault && bcmState.essFlashPhaseOn)
+        : bcmState.hazardOn
+          ? (!bcmState.rightTurnLampFault && bcmState.hazardFlashPhaseOn)
+          : (isFlashPhaseOn && blinkRightSide);
+      const anyBlinkerLitNow = leftLitNow || rightLitNow;
 
-      if (blinkerMat) blinkerMat.emissiveIntensity = isBlinkerLit ? 2.8 : 0.0;
+      // Only drive shared GLB blinkerMat when BOTH sides are actively lit so L/R never cross-bleed
+      if (blinkerMat) blinkerMat.emissiveIntensity = (leftLitNow && rightLitNow) ? 2.8 : 0.0;
+      if (lightRig.leftTurnLensMat)  lightRig.leftTurnLensMat.emissiveIntensity  = leftLitNow  ? 5.0 : 0.0;
+      if (lightRig.rightTurnLensMat) lightRig.rightTurnLensMat.emissiveIntensity = rightLitNow ? 5.0 : 0.0;
+
       lightRig.blinkerHalos.forEach((sp) => {
-        const isLeftHalo = sp.position.z < 0;
-        const sideActive = isLeftHalo ? blinkLeftSide : blinkRightSide;
-        sp.material.opacity = (isBlinkerLit && sideActive) ? 0.85 : 0.0;
+        const isLeftHalo = sp.userData.turnSide ? (sp.userData.turnSide === 'L') : (sp.position.z < 0);
+        sp.material.opacity = (isLeftHalo ? leftLitNow : rightLitNow) ? 0.90 : 0.0;
       });
+
+      // Live flashing directional telltale arrows in Spec #7 panel
+      const leftArrowEl = document.getElementById('turn-left-arrow');
+      if (leftArrowEl) {
+        leftArrowEl.className = bcmState.leftTurnLampFault
+          ? 'font-mono-code text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-600 border border-rose-300'
+          : leftLitNow
+            ? 'font-mono-code text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500 text-white border border-emerald-600 shadow-[0_0_6px_#10b981]'
+            : 'font-mono-code text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200';
+      }
+      const rightArrowEl = document.getElementById('turn-right-arrow');
+      if (rightArrowEl) {
+        rightArrowEl.className = bcmState.rightTurnLampFault
+          ? 'font-mono-code text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-600 border border-rose-300'
+          : rightLitNow
+            ? 'font-mono-code text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500 text-white border border-emerald-600 shadow-[0_0_6px_#10b981]'
+            : 'font-mono-code text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200';
+      }
+
       if (blinkerDot) {
-        blinkerDot.className = isBlinkerLit
+        blinkerDot.className = anyBlinkerLitNow
           ? 'w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]'
           : 'w-2.5 h-2.5 rounded-full bg-slate-400';
       }
       if (blinkerPill) {
-        blinkerPill.className = isBlinkerLit
+        blinkerPill.className = anyBlinkerLitNow
           ? 'flex items-center gap-1.5 bg-amber-500/35 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-amber-300/60 transition-colors'
           : 'flex items-center gap-1.5 bg-black/25 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-white/15 transition-colors';
       }

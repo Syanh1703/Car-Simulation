@@ -40,6 +40,13 @@ BO_ 272 FOB_CMD_REQ: 2 KEYFOB_ECU
  SG_ Fob_CmdReqType : 0|8@1+ (1,0) [0|6] "" BCM_SIM
  SG_ Alive_Counter : 8|4@1+ (1,0) [0|15] "" BCM_SIM
 
+BO_ 274 LIGHTS_CMD_REQ: 3 KEYFOB_ECU
+ SG_ LightSwitchReq : 0|8@1+ (1,0) [0|3] "" BCM_SIM
+ SG_ HazardSwitchReq : 8|1@1+ (1,0) [0|1] "" BCM_SIM
+ SG_ FrontFogSwitchReq : 9|1@1+ (1,0) [0|1] "" BCM_SIM
+ SG_ RearFogSwitchReq : 10|1@1+ (1,0) [0|1] "" BCM_SIM
+ SG_ TurnSwitchReq : 16|8@1+ (1,0) [0|2] "" BCM_SIM
+
 BO_ 275 VCU_EBS_CTRL: 2 KEYFOB_ECU
  SG_ VCU_BrakePedalSts : 0|2@1+ (1,0) [1|2] "" BCM_SIM
  SG_ EBS_EmerBrakeReq : 2|2@1+ (1,0) [0|1] "" BCM_SIM
@@ -67,9 +74,17 @@ BO_ 529 BCM_LIGHT_STS: 4 BCM_SIM
  SG_ BCM_BrakeLampSts : 10|2@1+ (1,0) [0|2] "" KEYFOB_ECU
  SG_ BCM_ReverseLampSts : 12|2@1+ (1,0) [0|2] "" KEYFOB_ECU
  SG_ BCM_ReverseBuzzerSts : 14|2@1+ (1,0) [0|2] "" KEYFOB_ECU
+ SG_ BCM_LeftTurnLampSts : 16|2@1+ (1,0) [0|2] "" KEYFOB_ECU
+ SG_ BCM_RightTurnLampSts : 18|2@1+ (1,0) [0|2] "" KEYFOB_ECU
+ SG_ BCM_FFogLampSts : 20|2@1+ (1,0) [0|2] "" KEYFOB_ECU
+ SG_ BCM_RFogLampSts : 22|2@1+ (1,0) [0|2] "" KEYFOB_ECU
+ SG_ BCM_WiperMotorSts : 24|2@1+ (1,0) [0|2] "" KEYFOB_ECU
+ SG_ BCM_WasherPumpSts : 26|1@1+ (1,0) [0|1] "" KEYFOB_ECU
+ SG_ BCM_WasherCutoffSts : 27|1@1+ (1,0) [0|1] "" KEYFOB_ECU
 
 
 CM_ BO_ 272 "Remote Keyless Entry (RKE) Keyfob command request to Body Control Module (0x110).";
+CM_ BO_ 274 "Exterior lighting switch & fog/hazard/turn command request to Body Control Module (0x112).";
 CM_ BO_ 275 "VCU & EBS vehicle braking inputs to Body Control Module (0x113).";
 CM_ BO_ 528 "Cyclic Body Control Module live telemetry feedback frame (0x210, 100 ms cycle).";
 CM_ BO_ 529 "Body Control Module exterior lighting status feedback frame (0x211, 100 ms cycle).";
@@ -85,6 +100,13 @@ CM_ SG_ 529 BCM_HighBeamLampSts "High Beam Lamp status per BCM_Specification.doc
 CM_ SG_ 529 BCM_BrakeLampSts "Brake Lamp status per BCM_Specification.docx (0=OFF, 1=ON, 2=FAULT).";
 CM_ SG_ 529 BCM_ReverseLampSts "Reverse Lamp status per BCM_Specification.docx (0=OFF, 1=ON, 2=FAULT).";
 CM_ SG_ 529 BCM_ReverseBuzzerSts "Reverse Buzzer status per BCM_Specification.docx (0=OFF, 1=ON, 2=FAULT; active when equipped).";
+CM_ SG_ 529 BCM_LeftTurnLampSts "Left Turn Lamp status per BCM_Specification.docx (0=OFF, 1=ON, 2=FAULT; 400 ms Hazard / 200 ms + 3 s post-flash ESS).";
+CM_ SG_ 529 BCM_RightTurnLampSts "Right Turn Lamp status per BCM_Specification.docx (0=OFF, 1=ON, 2=FAULT; 400 ms Hazard / 200 ms + 3 s post-flash ESS).";
+CM_ SG_ 529 BCM_FFogLampSts "Front Fog Lamp status per BCM_Specification.docx (0=OFF, 1=ON, 2=FAULT; active when Switch=POS and Front Fog Switch ON).";
+CM_ SG_ 529 BCM_RFogLampSts "Rear Fog Lamp status per BCM_Specification.docx (0=OFF, 1=ON, 2=FAULT; active when Switch=POS and Rear Fog Switch ON).";
+CM_ SG_ 529 BCM_WiperMotorSts "Front wiper motor operating speed per Spec #12 (0=PARK/OFF, 1=LOW 30 wipes/min, 2=HIGH 50 wipes/min).";
+CM_ SG_ 529 BCM_WasherPumpSts "Windshield washer pump status per Spec #12 (0=OFF, 1=SPRAYING).";
+CM_ SG_ 529 BCM_WasherCutoffSts "Windshield washer 10-second continuous spray cutoff latch (0=NORMAL, 1=CUTOFF_10S).";
 CM_ SG_ 275 VCU_BrakePedalSts "Brake pedal status from VCU (1=Released, 2=Pressed).";
 CM_ SG_ 275 EBS_EmerBrakeReq "Emergency braking request from EBS (0=No Request, 1=Request).";
 CM_ SG_ 275 VCU_DriveGearSts "Vehicle drive gear from VCU (0=Park, 1=Neutral, 2=Reverse, 3=Drive).";
@@ -95,6 +117,7 @@ BA_DEF_DEF_ "GenMsgCycleTime" 0;
 BA_DEF_DEF_ "GenMsgSendType" "Event";
 
 BA_ "GenMsgSendType" BO_ 272 1;
+BA_ "GenMsgSendType" BO_ 274 1;
 BA_ "GenMsgSendType" BO_ 275 1;
 BA_ "GenMsgSendType" BO_ 528 0;
 BA_ "GenMsgCycleTime" BO_ 528 100;
@@ -102,6 +125,8 @@ BA_ "GenMsgSendType" BO_ 529 0;
 BA_ "GenMsgCycleTime" BO_ 529 100;
 
 VAL_ 272 Fob_CmdReqType 0 "FOB_DOOR_LOCK_CMD" 1 "FOB_DOOR_UNLOCK_CMD" 2 "FOB_WINDOW_DOWN_CMD" 3 "FOB_WINDOW_UP_CMD" 4 "FOB_TRUNK_LOCK_CMD" 5 "FOB_NO_REQ_CMD" 6 "FOB_START_CMD" ;
+VAL_ 274 LightSwitchReq 0 "OFF" 1 "POS" 2 "LOW" 3 "HIGH" ;
+VAL_ 274 TurnSwitchReq 0 "OFF" 1 "LEFT" 2 "RIGHT" ;
 VAL_ 275 VCU_BrakePedalSts 1 "RELEASED" 2 "PRESSED" ;
 VAL_ 275 EBS_EmerBrakeReq 0 "NO_REQUEST" 1 "REQUEST" ;
 VAL_ 275 VCU_DriveGearSts 0 "PARK" 1 "NEUTRAL" 2 "REVERSE" 3 "DRIVE" ;
@@ -119,3 +144,10 @@ VAL_ 529 BCM_HighBeamLampSts 0 "OFF" 1 "ON" 2 "FAULT" ;
 VAL_ 529 BCM_BrakeLampSts 0 "OFF" 1 "ON" 2 "FAULT" ;
 VAL_ 529 BCM_ReverseLampSts 0 "OFF" 1 "ON" 2 "FAULT" ;
 VAL_ 529 BCM_ReverseBuzzerSts 0 "OFF" 1 "ON" 2 "FAULT" ;
+VAL_ 529 BCM_LeftTurnLampSts 0 "OFF" 1 "ON" 2 "FAULT" ;
+VAL_ 529 BCM_RightTurnLampSts 0 "OFF" 1 "ON" 2 "FAULT" ;
+VAL_ 529 BCM_FFogLampSts 0 "OFF" 1 "ON" 2 "FAULT" ;
+VAL_ 529 BCM_RFogLampSts 0 "OFF" 1 "ON" 2 "FAULT" ;
+VAL_ 529 BCM_WiperMotorSts 0 "PARK_OFF" 1 "LOW_30WPM" 2 "HIGH_50WPM" ;
+VAL_ 529 BCM_WasherPumpSts 0 "OFF" 1 "SPRAYING" ;
+VAL_ 529 BCM_WasherCutoffSts 0 "NORMAL" 1 "CUTOFF_10S" ;

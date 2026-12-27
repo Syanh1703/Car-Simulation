@@ -12,15 +12,19 @@ Interactive 3D automotive **Body Control Module (BCM)** simulator built with Thr
   - Left & right folding side mirrors with integrated amber turn-signal LED strips
   - Hinged rear liftgate / tailgate (opens upward with rear glass, spoiler, CHMSL 3rd brake light, badges, inner taillights, twin license plate lamps & white reverse lamps)
   - **Top-Left `ENGINE START STOP` Push-Button:** Brushed metallic circular ignition button with glowing emerald LED; starting the engine automatically turns ON `LOW` beam headlights & taillights, and stopping turns them OFF
-  - **BCM Exterior Lighting Suite (`BCM_Specification.docx` Features #1–#6):**
+  - **BCM Exterior Lighting & Wiper-Washer Suite (`BCM_Specification.docx` — Complete 12/12 Features):**
     - **Spec #1 — Daytime Running Lamp (DRL):** Automatic 6-lamp interlock (`Position`, `Low`, `High`, `Fog`, `Hazard`, `L/R Turn` OFF → `BCM_DaytimeLampSts = 0x01`), side-isolated left/right amber turn blinkers, and `Pos Fault (0x02)`
     - **Spec #2 — Position Lamp & License Plate Lamp:** Active in `POS`/`LOW`/`HIGH` (`BCM_PositionLampSts` & `BCM_LicensePlateLampSts`), twin 3D warm-white LED rear license plate lamps on `Trunk` with **`👀 Góc biển số`** camera view, and independent `Pos` / `Plate` faults (`0x02`)
     - **Spec #3 — Low Beam Lamp (500 ms Turn-OFF Delay):** Immediate ON in `LOW`/`HIGH`, exact **500 ms Turn-OFF delay** when switching to `POS`/`OFF` (live countdown progress bar + DRL interlock coordination), and `Low Fault (0x02)`
     - **Spec #4 — High Beam Lamp:** Active in `HIGH` (`BCM_HighBeamLampSts = 0x01`, blue `≡D ON` telltale, BMW Laserlight long-range cones), OFF in `LOW`/`POS`/`OFF` (`0x00`), and `High Fault (0x02)`
     - **Spec #5 — Brake Lamp:** Active when `VCU_BrakePedalSts = 0x02 (Pressed)` **OR** `EBS_EmerBrakeReq = 0x01 (Request)`, 3D rear roof-spoiler **CHMSL (3rd Brake Light)** + high-intensity crimson brake halos & rear `PointLight`, and `Brake Fault (0x02)`
     - **Spec #6 — Reverse Lamp & Reverse Buzzer:** Active in `VCU_DriveGearSts = 0x02 (R)` (`P`/`N`/`R`/`D` selector), twin 3D white LED tailgate reversing lamps + rear ground illumination, optional Reverse Buzzer (`Buzzer Equipped` toggle, visual `🔊 BEEP!` pulse & gentle Web Audio chime), and independent `Rev` / `Buz` faults (`0x02`)
-  - **Dimmed Front Windshield & Wiper System:** Dedicated smoked/dimmed front windshield (`30%–92%` live Dimmer slider) with rigged factory front wipers (`Wiper_L` & `Wiper_R`: `OFF` with auto-park, `SINGLE 1×`, `INT`, `LOW`, `HIGH`) and a **`Kính Lái`** front camera preset
-  - **Windshield Washer Water Spray System:** Dual hood-cowl fan-spray jets, 340 animated 3D water-droplet particles, live wet-glass droplet overlay cleared along the exact swept arcs of both wiper blades, Hold-to-Spray & Auto-Wash (2 clean-up passes), and a depleting/refillable washer fluid gauge
+    - **Spec #7 — Turn Lamp (Left / Right):** 3-way turn switch (`LEFT` / `OFF` / `RIGHT`), side-isolated front eyebrow, side-mirror (`Mirror_FL`/`Mirror_FR`), and rear corner amber LEDs, DRL interlock, Hazard/ESS priority preservation, and independent `Left Fault` / `Right Fault` (`0x02`)
+    - **Spec #8 — Hazard Warning Lamp:** Deterministic **`400 ms ON / 400 ms OFF`** (`75 cycles/min`) oscillator toggling `BCM_LeftTurnLampSts` & `BCM_RightTurnLampSts` (`0x01 ↔ 0x00`, or `0x02` on fault) in lockstep with all 3D blinkers, DRL interlock, and `Hazard > Turn` priority
+    - **Spec #9 — Emergency Braking Lamp (ESS):** Triggered by `EBS_EmerBrakeReq = 0x01`; fast **`200 ms ON / 200 ms OFF`** (`150 cycles/min`) all-turn flash + exact **`3.0 s` post-flash countdown** when `EBS_EmerBrakeReq` drops `0x01 → 0x00`, strict 3-tier priority **`ESS > Hazard > Turn`** with automatic handback, and synchronized L/R fault override
+    - **Spec #10 — Front Fog Lamp:** Active when **`Switch == POS` AND `Front Fog Switch ON`** (`BCM_FFogLampSts = 0x01`), twin 3D warm-white lower M-Sport bumper fog LEDs + wide road light pools, **`👀 Đầu xe`** camera shortcut, and `FFog Fault (0x02)`
+    - **Spec #11 — Rear Fog Lamp:** Active when **`Switch == POS` AND `Rear Fog Switch ON`** (`BCM_RFogLampSts = 0x01`), twin 3D ruby-red lower rear-bumper fog LED bars + crimson rear glow halos, **`👀 Đuôi xe`** camera shortcut, and `RFog Fault (0x02)`
+    - **Spec #12 — Wiper & Washer Control (Exact Spec Timings):** Smoked/dimmed front windshield (`30%–92%` live Dimmer slider) with rigged front wipers (`Wiper_L` & `Wiper_R`) at exact spec rates (**`INT`** `3.0 s` pause at `30 wipes/min`, **`LOW`** `30 wipes/min`, **`HIGH`** `50 wipes/min`, **`HIGH → OFF`** step-down to `LOW 30 wipes/min` until `PARK`), plus dual hood-cowl fan-spray washer jets (340 animated droplets, swept wet-glass clearing, fluid gauge) with **`0.5 s` wiper start delay**, **`10.0 s` max continuous spray cutoff latch**, **`1` additional LOW-speed wipe cycle** on release, and instant continuous LOW spray when re-pressed during the extra wipe!
   - Works directly via `file://` double-click (via `bmw_x5_model.js`) or over HTTP (`bmw_x5_rigged.glb`)
 - **Three Communication Modes**
   1. **UART (Web Serial):** Direct connection to MCU UART (`ASCII \n`, `Auto`, or `Raw Enum Byte 0x00..0x06`)
@@ -46,11 +50,11 @@ Interactive 3D automotive **Body Control Module (BCM)** simulator built with Thr
 | Category | ASCII Commands | Behavior |
 | :--- | :--- | :--- |
 | **Ignition** | `ENGINE_START`, `ENGINE_STOP`, `ENGINE_TOGGLE` | Mirrors the top-left `ENGINE START STOP` button (auto turns lights ON `LOW` / OFF) |
-| **Wipers** | `WIPER_OFF`, `WIPER_SINGLE`, `WIPER_INT`, `WIPER_LOW`, `WIPER_HIGH` | Controls driver & passenger front wipers with automatic return-to-park |
-| **Washer Spray** | `WASHER_ON`, `WASHER_OFF`, `WASHER_AUTO`, `WASHER_REFILL` | Dual cowl water spray jets + automatic wash-wipe cycle + fluid reservoir refill |
-| **Exterior Lights (Spec #1–#4)** | `LIGHTS_OFF`, `LIGHTS_POS`, `LIGHTS_LOW`, `LIGHTS_HIGH`, `HAZARD_ON`, `HAZARD_OFF` | Controls Position, License Plate, Low Beam (500 ms OFF delay), High Beam, auto DRL, and 4-way Hazard |
-| **Braking & Gear (Spec #5–#6)** | `BRAKE_ON`, `BRAKE_OFF`, `EBS_ON`, `EBS_OFF`, `GEAR_P`, `GEAR_N`, `GEAR_R`, `GEAR_D` | Controls `VCU_BrakePedalSts`, `EBS_EmerBrakeReq`, and `VCU_DriveGearSts` (`R` activates Reverse Lamps & Buzzer) |
-| **Fault Injection (`0x02`)** | `POS_FAULT_ON/OFF`, `PLATE_FAULT_ON/OFF`, `LOW_FAULT_ON/OFF`, `HIGH_FAULT_ON/OFF`, `BRAKE_FAULT_ON/OFF`, `REV_FAULT_ON/OFF`, `BUZZER_FAULT_ON/OFF` | Injects or clears `0x02 (FAULT)` status independently for each BCM lighting / buzzer output |
+| **Wipers (Spec #12)** | `WIPER_OFF`, `WIPER_SINGLE`, `WIPER_INT`, `WIPER_LOW`, `WIPER_HIGH` | Exact spec speeds (`INT 3s`, `LOW 30/min`, `HIGH 50/min`) + `HIGH → OFF` step-down to LOW until `PARK` |
+| **Washer Spray (Spec #12)** | `WASHER_ON`, `WASHER_OFF`, `WASHER_AUTO`, `WASHER_REFILL` | Dual cowl jets with `0.5 s` wiper start delay, `10.0 s` max continuous spray cutoff, `1` extra LOW wipe on release, & fluid refill |
+| **Exterior Lights (Spec #1–#4, #7–#11)** | `LIGHTS_OFF`, `LIGHTS_POS`, `LIGHTS_LOW`, `LIGHTS_HIGH`, `TURN_LEFT`, `TURN_RIGHT`, `TURN_OFF`, `HAZARD_ON`, `HAZARD_OFF`, `FFOG_ON`, `FFOG_OFF`, `RFOG_ON`, `RFOG_OFF` | Controls DRL, Position, Plate, Low Beam (500 ms OFF delay), High Beam, L/R Turn, 400 ms Hazard, Front Fog, and Rear Fog (`Switch == POS`) |
+| **Braking & Gear (Spec #5–#6, #9)** | `BRAKE_ON`, `BRAKE_OFF`, `EBS_ON`, `EBS_OFF`, `GEAR_P`, `GEAR_N`, `GEAR_R`, `GEAR_D` | Controls `VCU_BrakePedalSts`, `EBS_EmerBrakeReq` (Brake + 200 ms ESS + 3 s post-flash), and `VCU_DriveGearSts` (`R` Reverse Lamp & Buzzer) |
+| **Fault Injection (`0x02`)** | `POS_FAULT_ON/OFF`, `PLATE_FAULT_ON/OFF`, `LOW_FAULT_ON/OFF`, `HIGH_FAULT_ON/OFF`, `BRAKE_FAULT_ON/OFF`, `REV_FAULT_ON/OFF`, `BUZZER_FAULT_ON/OFF`, `LTURN_FAULT_ON/OFF`, `RTURN_FAULT_ON/OFF`, `FFOG_FAULT_ON/OFF`, `RFOG_FAULT_ON/OFF` | Injects or clears `0x02 (FAULT)` status independently for every BCM lighting / buzzer output |
 
 ---
 
@@ -81,10 +85,10 @@ Standard 11-bit CAN IDs (import `bcm_car_access.dbc` into **Vector CANoe**, **Sa
 | :--- | :--- | :--- | :--- | :---: | :--- |
 | **`0x110`** | `FOB_CMD_REQ` | Keyfob / ECU → BCM | Event | `2` | **Byte 0:** `Fob_CmdReqType` (`0x00..0x06`)<br>**Byte 1 `[3:0]`:** `Alive_Counter` (`0..15`) |
 | **`0x111`** | `WIPER_WASH_REQ` *(ext.)* | ECU → BCM | Event | `2` | **Byte 0:** Wiper (`0=OFF`, `1=SINGLE`, `2=INT`, `3=LOW`, `4=HIGH`)<br>**Byte 1:** Washer (`0=OFF`, `1=Hold ON`, `2=Auto Wash`) |
-| **`0x112`** | `LIGHTS_CMD_REQ` *(ext.)* | ECU → BCM | Event | `2` | **Byte 0:** Light Switch (`0=OFF`, `1=POS`, `2=LOW`, `3=HIGH`)<br>**Byte 1:** Hazard (`0=OFF`, `1=ON`) |
+| **`0x112`** | `LIGHTS_CMD_REQ` | ECU → BCM | Event | `3` | **Byte 0:** `LightSwitchReq` (`0=OFF`, `1=POS`, `2=LOW`, `3=HIGH`)<br>**Byte 1:** `b0:HazardSwitchReq`, `b1:FrontFogSwitchReq`, `b2:RearFogSwitchReq`<br>**Byte 2 *(opt.)*:** `TurnSwitchReq` (`0=OFF`, `1=LEFT`, `2=RIGHT`) |
 | **`0x113`** | `VCU_EBS_CTRL` | VCU / EBS → BCM | Event | `2` | **Byte 0 `[1:0]`:** `VCU_BrakePedalSts` (`1=Released`, `2=Pressed`)<br>**Byte 0 `[3:2]`:** `EBS_EmerBrakeReq` (`0=NoReq`, `1=Request`)<br>**Byte 0 `[7:4]`:** `VCU_DriveGearSts` (`0=P`, `1=N`, `2=R`, `3=D`) |
 | **`0x210`** | `BCM_STATUS_FB` | BCM → CAN Bus | Cyclic `100 ms` | `4` | **Byte 0:** Flags (`b0:Locked`, `b1:EngineOn`, `b2:MirrorsFolded`, `b3:TrunkOpen`, `b4:BlinkerActive`)<br>**Byte 1:** Door Ajar (`b0:FL`, `b1:FR`, `b2:RL`, `b3:RR`)<br>**Byte 2:** `WindowPos_Pct` (`0..100`)<br>**Byte 3:** `WindowMotion` (`0=STOP`, `1=UP`, `2=DOWN`) |
-| **`0x211`** | `BCM_LIGHT_STS` | BCM → CAN Bus | Event + Cyclic `100 ms` | `4` | *(2-bit enum per signal: `0=OFF`, `1=ON`, `2=FAULT`)*<br>**Byte 0:** `[1:0]` `BCM_DaytimeLampSts`, `[3:2]` `BCM_PositionLampSts`, `[5:4]` `BCM_LicensePlateLampSts`, `[7:6]` `BCM_LowBeamLampSts`<br>**Byte 1:** `[1:0]` `BCM_HighBeamLampSts`, `[3:2]` `BCM_BrakeLampSts`, `[5:4]` `BCM_ReverseLampSts`, `[7:6]` `BCM_ReverseBuzzerSts` |
+| **`0x211`** | `BCM_LIGHT_STS` | BCM → CAN Bus | Event + Cyclic `100 ms` | `4` | *(2-bit lamp enum: `0=OFF`, `1=ON`, `2=FAULT`)*<br>**Byte 0:** `[1:0]` `BCM_DaytimeLampSts`, `[3:2]` `BCM_PositionLampSts`, `[5:4]` `BCM_LicensePlateLampSts`, `[7:6]` `BCM_LowBeamLampSts`<br>**Byte 1:** `[1:0]` `BCM_HighBeamLampSts`, `[3:2]` `BCM_BrakeLampSts`, `[5:4]` `BCM_ReverseLampSts`, `[7:6]` `BCM_ReverseBuzzerSts`<br>**Byte 2:** `[1:0]` `BCM_LeftTurnLampSts`, `[3:2]` `BCM_RightTurnLampSts`, `[5:4]` `BCM_FFogLampSts`, `[7:6]` `BCM_RFogLampSts`<br>**Byte 3:** `[1:0]` `BCM_WiperMotorSts` (`0=PARK`, `1=LOW_30WPM`, `2=HIGH_50WPM`), `[2]` `BCM_WasherPumpSts`, `[3]` `BCM_WasherCutoffSts` |
 
 ---
 
@@ -116,7 +120,7 @@ Standard 11-bit CAN IDs (import `bcm_car_access.dbc` into **Vector CANoe**, **Sa
      ```bash
      python can_test_sender.py --send 110#0401
      ```
-   - You can also type raw CAN frames directly inside the **Bus Monitor** tab in `car_bmw.html` (e.g., `110#0600` for Remote Start, `113#02` for Brake Pressed, `113#21` for Gear R Reverse, or `113#22` for Brake + Reverse together).
+   - You can also type raw CAN frames directly inside the **Bus Monitor** tab in `car_bmw.html` (e.g., `110#0600` for Remote Start, `112#000001` for Left Turn, `112#0102` for POS + Front Fog, `112#0104` for POS + Rear Fog, `113#02` for Brake Pressed, `113#05` for EBS Emergency Braking ESS, `113#21` for Gear R Reverse, or `113#22` for Brake + Reverse together).
 
 ---
 
@@ -191,12 +195,12 @@ void Send_FobCmd_CAN(Fob_CmdReqType cmd) {
 
 | File | Description |
 | :--- | :--- |
-| `car_bmw.html` | Main 3D BMW X5 BCM simulator UI, Three.js scene, realistic tinted door windows with beltline clipping, engine start/stop, BCM Spec Features #1–#6 exterior lighting & reverse buzzer, dimmed windshield, wipers, washer spray, UART & CAN (WebSocket/SLCAN) transport |
+| `car_bmw.html` | Main 3D BMW X5 BCM simulator UI, Three.js scene, realistic tinted door windows with beltline clipping, engine start/stop, complete BCM Spec Features #1–#12 (exterior lighting, ESS, fog lamps, exact-timing wipers & washer spray), UART & CAN (WebSocket/SLCAN) transport |
 | `bmw_x5_rigged.glb` | Pre-rigged 2019 BMW X5 GLB model with pivoted doors, roll-down windows, folding mirrors, tailgate, separate front windshield, front wipers & light materials |
 | `bmw_x5_model.js` | Base64-encoded bundle of `bmw_x5_rigged.glb` for zero-CORS `file://` loading |
 | `2019_bmw_x5_xdrive30d.glb` | Original unmodified Sketchfab 2019 BMW X5 source GLB |
-| `bcm_car_access.dbc` | CAN database defining `0x110 FOB_CMD_REQ`, `0x113 VCU_EBS_CTRL`, `0x210 BCM_STATUS_FB`, and `0x211 BCM_LIGHT_STS` signals and value tables |
-| `can_bridge.py` | Local CAN ↔ WebSocket bridge (built-in Virtual CAN + optional `python-can` hardware support, live decoders for `0x110`/`0x113`/`0x210`/`0x211`) |
+| `bcm_car_access.dbc` | CAN database defining `0x110 FOB_CMD_REQ`, `0x112 LIGHTS_CMD_REQ`, `0x113 VCU_EBS_CTRL`, `0x210 BCM_STATUS_FB`, and `0x211 BCM_LIGHT_STS` (4-byte lighting + wiper/washer telemetry) signals and value tables |
+| `can_bridge.py` | Local CAN ↔ WebSocket bridge (built-in Virtual CAN + optional `python-can` hardware support, live decoders for `0x110`/`0x112`/`0x113`/`0x210`/`0x211`) |
 | `can_test_sender.py` | Interactive / automated CAN frame injector and `0x210` telemetry monitor |
 | `requirements.txt` | Optional `python-can` and `cantools` dependencies for real CAN hardware |
 | `BCM_Specification.docx` | Body Control Module functional specification document |
